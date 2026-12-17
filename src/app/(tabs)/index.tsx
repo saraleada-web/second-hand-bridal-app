@@ -8,7 +8,7 @@ import { Chip } from '../../components/Chip';
 import { FilterIcon, PinIcon, SucheIcon } from '../../components/Icons';
 import { LogoQuer } from '../../components/Logo';
 import { KATEGORIEN } from '../../daten';
-import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
+import { farben, MAX_UMKREIS_KM, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 export default function Entdecken() {
   const { filter, setFilter, gefilterteArtikel } = useAppZustand();
@@ -17,8 +17,8 @@ export default function Entdecken() {
     <View style={styles.kopf}>
       <View style={styles.zeile}>
         <LogoQuer />
-        <Link href="/karte" asChild>
-          <Pressable style={styles.ort}>
+        <Link href="/umkreis" asChild>
+          <Pressable style={styles.ort} accessibilityLabel={`Umkreis ${filter.umkreisKm} Kilometer ändern`}>
             <PinIcon farbe={farben.bordeaux} groesse={16} />
             <Text style={styles.ortText}>{filter.umkreisKm} km</Text>
           </Pressable>
@@ -70,7 +70,7 @@ export default function Entdecken() {
         numColumns={2}
         ListHeaderComponent={kopf}
         columnWrapperStyle={{ gap: 12 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24, gap: 18 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: PLATZ_FUER_LEISTE, gap: 18 }}
         renderItem={({ item }) => <ArtikelKarte artikel={item} />}
         ListEmptyComponent={<Text style={styles.leer}>Keine Artikel gefunden. Probier einen größeren Umkreis oder weniger Filter.</Text>}
       />

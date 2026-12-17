@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
-import { farben, schrift } from '../../theme';
+import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, filter } = useAppZustand();
@@ -78,7 +78,7 @@ function Zeile({ links, rechts }: { links: string; rechts: string }) {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
-  inhalt: { padding: 20, gap: 20 },
+  inhalt: { padding: 20, gap: 20, paddingBottom: PLATZ_FUER_LEISTE },
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: farben.weiss, fontSize: 22, fontWeight: '600' },

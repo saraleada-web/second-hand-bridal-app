@@ -41,6 +41,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="filter" options={{ title: 'Filter', presentation: 'modal' }} />
+        <Stack.Screen name="umkreis" options={{ title: 'Umkreis', presentation: 'modal' }} />
         <Stack.Screen name="artikel/[id]" options={{ title: '' }} />
       </Stack>
     </AppZustandProvider>

@@ -82,3 +82,27 @@ export function ArtikelZeichnung({ kategorie, farbe, groesse = 120 }: { kategori
     </Svg>
   );
 }
+
+export function HausIcon({ farbe, groesse = 22, gefuellt }: IconProps) {
+  return (
+    <Svg width={groesse} height={groesse} viewBox="0 0 24 24" fill={gefuellt ? farbe : 'none'} stroke={farbe} strokeWidth={2} strokeLinejoin="round">
+      <Path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
+    </Svg>
+  );
+}
+
+export function KachelnIcon({ farbe, groesse = 22 }: IconProps) {
+  return (
+    <Svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke={farbe} strokeWidth={2}>
+      <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function ChatIcon({ farbe, groesse = 22 }: IconProps) {
+  return (
+    <Svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke={farbe} strokeWidth={2} strokeLinejoin="round">
+      <Path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4A8 8 0 1 1 20 12z" />
+    </Svg>
+  );
+}

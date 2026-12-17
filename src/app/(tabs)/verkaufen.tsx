@@ -7,7 +7,7 @@ import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { Kategorie, KATEGORIEN, Material, Zustand, ZUSTAENDE } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
-import { APP_NAME, farben, MAX_UMKREIS_KM, schrift } from '../../theme';
+import { APP_NAME, farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
@@ -225,7 +225,7 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
-  inhalt: { padding: 20, gap: 22, paddingBottom: 40 },
+  inhalt: { padding: 20, gap: 22, paddingBottom: PLATZ_FUER_LEISTE },
   ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   titel: { fontSize: 15, fontWeight: '600', color: farben.text },
   klein: { fontSize: 12, color: farben.grau },

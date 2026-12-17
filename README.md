@@ -42,10 +42,13 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
 ## Wo liegt was?
 
 - `src/app/`: alle Bildschirme. Jede Datei ist ein Bildschirm.
-  - `(tabs)/index.tsx`: Startseite „Entdecken“
-  - `(tabs)/karte.tsx`: Karte mit Umkreis
+  - `(tabs)/_layout.tsx`: die Leiste unten (Home, Entdecken, Verkaufen, Chat, Profil)
+  - `(tabs)/index.tsx`: Startseite „Home“
+  - `(tabs)/entdecken.tsx`: nach Kategorien stöbern
   - `(tabs)/verkaufen.tsx`: Artikel einstellen
+  - `(tabs)/chat.tsx`: Nachrichten
   - `(tabs)/profil.tsx`: Profil
+  - `umkreis.tsx`: „Wie weit würdest du fahren?“ mit Karte (öffnet sich über die km-Bubble)
   - `filter.tsx`: Filter
   - `artikel/[id].tsx`: Artikel-Detail
 - `src/theme.ts`: App-Name, Farben und die 150-km-Grenze

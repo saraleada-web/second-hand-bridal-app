@@ -30,3 +30,6 @@ export const schrift = {
   text: 'Inter_400Regular',
   textMittel: 'Inter_500Medium',
 };
+
+/** Platz unten, damit die schwebende Leiste keinen Inhalt verdeckt. */
+export const PLATZ_FUER_LEISTE = 120;
