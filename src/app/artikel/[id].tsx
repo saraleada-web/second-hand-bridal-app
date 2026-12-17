@@ -66,7 +66,7 @@ export default function ArtikelDetail() {
           </Abschnitt>
 
           {a.masse && (
-            <Abschnitt titel="Maße">
+            <Abschnitt titel="Maße (nach Änderungsschneiderei)">
               <View style={styles.masse}>
                 {Object.entries({ Brust: a.masse.brust, Taille: a.masse.taille, Hüfte: a.masse.huefte, Länge: a.masse.laenge }).map(
                   ([name, cm]) => (

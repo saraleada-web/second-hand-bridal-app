@@ -117,7 +117,7 @@ export default function Verkaufen() {
         )}
 
         {istKleid && (
-          <Feld titel="Maße in cm">
+          <Feld titel="Maße in cm (nach Änderungsschneiderei)">
             <View style={styles.reihe}>
               {(['brust', 'taille', 'huefte', 'laenge'] as const).map((k) => (
                 <View key={k} style={{ flex: 1, gap: 4 }}>
