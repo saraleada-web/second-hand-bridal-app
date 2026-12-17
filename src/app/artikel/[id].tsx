@@ -1,0 +1,171 @@
+// Artikel-Detail: alle Infos zu einem Kleid, Schuh oder Accessoire.
+import { useLocalSearchParams } from 'expo-router';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useAppZustand } from '../../appZustand';
+import { ArtikelZeichnung, HerzIcon } from '../../components/Icons';
+import { preisText } from '../../daten';
+import { inAllenSystemen } from '../../groessen';
+import { farben, MAX_UMKREIS_KM } from '../../theme';
+
+const MATERIAL_FARBEN = [farben.beere, '#C98A9C', farben.salbei, '#B9A27A', farben.grau];
+
+export default function ArtikelDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { alleArtikel, favoriten, favoritUmschalten } = useAppZustand();
+  const a = alleArtikel.find((x) => x.id === id);
+
+  // Sicherheitsnetz: auch per Link nie etwas außerhalb von 150 km zeigen.
+  if (!a || a.km > MAX_UMKREIS_KM) {
+    return (
+      <View style={styles.leer}>
+        <Text style={styles.text}>Dieser Artikel ist nicht in deiner Nähe oder nicht mehr verfügbar.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.seite}>
+      <ScrollView>
+        <View style={[styles.bild, { backgroundColor: a.farbe }]}>
+          <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.beere} groesse={210} />
+          <Pressable onPress={() => favoritUmschalten(a.id)} accessibilityLabel="Merken" style={styles.herz}>
+            <HerzIcon farbe={farben.beere} groesse={20} gefuellt={favoriten.includes(a.id)} />
+          </Pressable>
+        </View>
+
+        <View style={styles.inhalt}>
+          <View style={{ gap: 6 }}>
+            <Text style={styles.klein}>{a.kategorie} · {a.marke}</Text>
+            <Text style={styles.titel}>{a.titel}</Text>
+            <Text style={styles.preis}>{preisText(a.preis)}</Text>
+            <View style={styles.tags}>
+              <Text style={[styles.tag, styles.tagGruen]}>{a.zustand}</Text>
+              {a.kollektion && <Text style={styles.tag}>Kollektion {a.kollektion}</Text>}
+              <Text style={styles.tag}>{a.km} km · {a.ort}</Text>
+            </View>
+          </View>
+
+          <Abschnitt titel="Größe">
+            {a.deGroesse !== null ? (
+              <View style={styles.tabelle}>
+                {inAllenSystemen(a.deGroesse, 'DE').map(({ system, groesse }) => (
+                  <View key={system} style={styles.zelle}>
+                    <Text style={styles.klein}>{system}</Text>
+                    <Text style={styles.wert}>{groesse}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.text}>{a.groessenText}</Text>
+            )}
+          </Abschnitt>
+
+          {a.masse && (
+            <Abschnitt titel="Maße">
+              <View style={styles.masse}>
+                {Object.entries({ Brust: a.masse.brust, Taille: a.masse.taille, Hüfte: a.masse.huefte, Länge: a.masse.laenge }).map(
+                  ([name, cm]) => (
+                    <View key={name} style={styles.mass}>
+                      <Text style={styles.grau}>{name}</Text>
+                      <Text style={styles.fett}>{cm} cm</Text>
+                    </View>
+                  ),
+                )}
+              </View>
+            </Abschnitt>
+          )}
+
+          <Abschnitt titel="Material">
+            <View style={styles.balken}>
+              {a.material.map((m, i) => (
+                <View key={m.name} style={{ flex: m.anteil, backgroundColor: MATERIAL_FARBEN[i % MATERIAL_FARBEN.length] }} />
+              ))}
+            </View>
+            {a.material.map((m) => (
+              <Text key={m.name} style={styles.text}>
+                <Text style={styles.fett}>{m.anteil} %</Text> {m.name}
+              </Text>
+            ))}
+          </Abschnitt>
+
+          <Abschnitt titel="Beschreibung">
+            <Text style={[styles.text, { lineHeight: 21 }]}>{a.beschreibung}</Text>
+          </Abschnitt>
+
+          <View style={styles.verkaeuferin}>
+            <View style={styles.avatar}>
+              <Text style={{ color: farben.weiss, fontWeight: '600' }}>{a.verkaeuferin.slice(0, 2).toUpperCase()}</Text>
+            </View>
+            <View>
+              <Text style={styles.fett}>{a.verkaeuferin}</Text>
+              <Text style={styles.grau}>Verkäuferin aus {a.ort}</Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+
+      <View style={styles.fuss}>
+        <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => Alert.alert('Anprobe anfragen', 'Kommt in Schritt 6.')}>
+          <Text style={[styles.knopfText, { color: farben.beere }]}>Anprobe anfragen</Text>
+        </Pressable>
+        <Pressable style={styles.knopf} onPress={() => Alert.alert('Nachricht', 'Kommt in Schritt 6.')}>
+          <Text style={styles.knopfText}>Nachricht</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function Abschnitt({ titel, children }: { titel: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={styles.abschnitt}>{titel}</Text>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  seite: { flex: 1, backgroundColor: farben.hintergrund },
+  leer: { flex: 1, padding: 24, justifyContent: 'center' },
+  bild: { height: 320, alignItems: 'center', justifyContent: 'center' },
+  herz: {
+    position: 'absolute', top: 16, right: 16, width: 44, height: 44, borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center',
+  },
+  inhalt: { padding: 20, gap: 22 },
+  klein: { fontSize: 12, color: farben.grau },
+  titel: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  preis: { fontSize: 22, fontWeight: '600', color: farben.text },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  tag: {
+    paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden',
+    backgroundColor: farben.flaeche, fontSize: 12, fontWeight: '500', color: farben.text,
+  },
+  tagGruen: { backgroundColor: farben.salbeiHell, color: farben.salbeiText },
+  abschnitt: { fontSize: 15, fontWeight: '600', color: farben.text },
+  tabelle: { flexDirection: 'row', backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie },
+  zelle: { flex: 1, alignItems: 'center', paddingVertical: 8 },
+  wert: { fontSize: 17, fontWeight: '600', color: farben.text },
+  masse: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  mass: {
+    width: '48%', flexDirection: 'row', justifyContent: 'space-between', padding: 12,
+    backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie,
+  },
+  balken: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden' },
+  text: { fontSize: 14, color: farben.text },
+  grau: { fontSize: 13, color: farben.grau },
+  fett: { fontSize: 14, fontWeight: '600', color: farben.text },
+  verkaeuferin: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
+    backgroundColor: farben.weiss, borderRadius: 16, borderWidth: 1, borderColor: farben.linie,
+  },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
+  fuss: {
+    flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 32,
+    backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie,
+  },
+  knopf: { flex: 1, height: 52, borderRadius: 14, backgroundColor: farben.beere, alignItems: 'center', justifyContent: 'center' },
+  knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.beere },
+  knopfText: { color: farben.weiss, fontSize: 15, fontWeight: '600' },
+});

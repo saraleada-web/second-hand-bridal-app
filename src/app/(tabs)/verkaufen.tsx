@@ -1,0 +1,244 @@
+// Artikel einstellen: das Formular für Verkäuferinnen.
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppZustand } from '../../appZustand';
+import { Chip } from '../../components/Chip';
+import { Kategorie, KATEGORIEN, Material, Zustand, ZUSTAENDE } from '../../daten';
+import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
+import { APP_NAME, farben, MAX_UMKREIS_KM } from '../../theme';
+
+const FARBEN_FUER_BILD = ['#F3E6EA', '#E9EEEA', '#F4EFE6', '#EEE9F1', '#EEF1F4'];
+
+export default function Verkaufen() {
+  const { artikelHinzufuegen } = useAppZustand();
+  const [kategorie, setKategorie] = useState<Kategorie>('Kleider');
+  const [titel, setTitel] = useState('');
+  const [marke, setMarke] = useState('');
+  const [system, setSystem] = useState<Groessensystem>('IT');
+  const [deGroesse, setDeGroesse] = useState(38);
+  const [groessenText, setGroessenText] = useState('');
+  const [masse, setMasse] = useState({ brust: '', taille: '', huefte: '', laenge: '' });
+  const [material, setMaterial] = useState<{ name: string; anteil: string }[]>([{ name: '', anteil: '' }]);
+  const [kollektion, setKollektion] = useState('');
+  const [zustand, setZustand] = useState<Zustand>('Einmal getragen');
+  const [preis, setPreis] = useState('');
+  const [beschreibung, setBeschreibung] = useState('');
+
+  const istKleid = kategorie === 'Kleider';
+  const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
+
+  function einstellen() {
+    const fehler: string[] = [];
+    if (!titel.trim()) fehler.push('Titel');
+    if (!(Number(preis) > 0)) fehler.push('Preis');
+    if (material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
+    if (fehler.length) {
+      Alert.alert('Bitte noch ausfüllen', fehler.join('\n'));
+      return;
+    }
+    const zahl = (t: string) => Number(t) || 0;
+    artikelHinzufuegen({
+      kategorie,
+      titel: titel.trim(),
+      marke: marke.trim() || 'ohne Marke',
+      preis: Number(preis),
+      deGroesse: istKleid ? deGroesse : null,
+      groessenText: istKleid ? undefined : groessenText || 'Einheitsgröße',
+      km: 0, // eigener Artikel: 0 km entfernt. Echte Entfernungen kommen in Schritt 5.
+      ort: 'München',
+      kollektion: Number(kollektion) || null,
+      zustand,
+      material: material
+        .filter((m) => m.name.trim())
+        .map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
+      masse: istKleid && masse.brust
+        ? { brust: zahl(masse.brust), taille: zahl(masse.taille), huefte: zahl(masse.huefte), laenge: zahl(masse.laenge) }
+        : undefined,
+      beschreibung: beschreibung.trim(),
+      verkaeuferin: 'Ich',
+      farbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
+    });
+    Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung('');
+    router.navigate('/');
+  }
+
+  return (
+    <SafeAreaView style={styles.seite} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
+        <Text style={styles.ueberschrift}>Artikel einstellen</Text>
+
+        <Feld titel="Kategorie">
+          <View style={styles.chips}>
+            {KATEGORIEN.map((k) => (
+              <Chip key={k} text={k} aktiv={kategorie === k} onPress={() => setKategorie(k)} />
+            ))}
+          </View>
+        </Feld>
+
+        <Feld titel="Titel">
+          <Eingabe wert={titel} aendern={setTitel} platzhalter="z. B. Spitzenkleid in A-Linie" />
+        </Feld>
+        <Feld titel="Marke">
+          <Eingabe wert={marke} aendern={setMarke} platzhalter="z. B. Pronovias" />
+        </Feld>
+
+        {istKleid ? (
+          <Feld titel="Größe laut Etikett">
+            <View style={styles.chips}>
+              {GROESSENSYSTEME.map((s) => (
+                <Chip key={s} text={s} rund={false} aktiv={system === s} onPress={() => setSystem(s)} />
+              ))}
+            </View>
+            <View style={styles.chips}>
+              {DE_GROESSEN.map((de) => (
+                <Chip key={de} text={String(vonDE(de, system))} rund={false} aktiv={deGroesse === de} onPress={() => setDeGroesse(de)} />
+              ))}
+            </View>
+            <View style={styles.hinweis}>
+              <Text style={styles.hinweisText}>
+                Käuferinnen sehen auch:{' '}
+                {inAllenSystemen(deGroesse, 'DE')
+                  .filter((g) => g.system !== system)
+                  .map((g) => `${g.system} ${g.groesse}`)
+                  .join(' · ')}
+              </Text>
+            </View>
+          </Feld>
+        ) : (
+          <Feld titel="Größe">
+            <Eingabe wert={groessenText} aendern={setGroessenText} platzhalter="z. B. EU 39 oder Einheitsgröße" />
+          </Feld>
+        )}
+
+        {istKleid && (
+          <Feld titel="Maße in cm">
+            <View style={styles.reihe}>
+              {(['brust', 'taille', 'huefte', 'laenge'] as const).map((k) => (
+                <View key={k} style={{ flex: 1, gap: 4 }}>
+                  <Text style={styles.klein}>{{ brust: 'Brust', taille: 'Taille', huefte: 'Hüfte', laenge: 'Länge' }[k]}</Text>
+                  <Eingabe wert={masse[k]} aendern={(t) => setMasse({ ...masse, [k]: t })} platzhalter="cm" zahl />
+                </View>
+              ))}
+            </View>
+          </Feld>
+        )}
+
+        <Feld titel="Materialzusammensetzung" rechts={`${summe} %`} rechtsFarbe={summe === 100 ? farben.salbeiText : farben.warnung}>
+          {material.map((m, i) => (
+            <View key={i} style={styles.reihe}>
+              <View style={{ flex: 1 }}>
+                <Eingabe
+                  wert={m.name}
+                  aendern={(t) => setMaterial(material.map((x, j) => (j === i ? { ...x, name: t } : x)))}
+                  platzhalter="z. B. Seide"
+                />
+              </View>
+              <View style={{ width: 80 }}>
+                <Eingabe
+                  wert={m.anteil}
+                  aendern={(t) => setMaterial(material.map((x, j) => (j === i ? { ...x, anteil: t } : x)))}
+                  platzhalter="%"
+                  zahl
+                />
+              </View>
+            </View>
+          ))}
+          <Pressable onPress={() => setMaterial([...material, { name: '', anteil: '' }])} style={styles.link}>
+            <Text style={styles.linkText}>+ Material hinzufügen</Text>
+          </Pressable>
+        </Feld>
+
+        <View style={styles.reihe}>
+          <View style={{ flex: 1 }}>
+            <Feld titel="Kollektionsjahr">
+              <Eingabe wert={kollektion} aendern={setKollektion} platzhalter="z. B. 2023" zahl />
+            </Feld>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Feld titel="Preis in €">
+              <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
+            </Feld>
+          </View>
+        </View>
+
+        <Feld titel="Zustand">
+          <View style={styles.chips}>
+            {ZUSTAENDE.map((z) => (
+              <Chip key={z} text={z} aktiv={zustand === z} onPress={() => setZustand(z)} />
+            ))}
+          </View>
+          <Text style={styles.klein}>Neuware ist auf {APP_NAME} nicht erlaubt.</Text>
+        </Feld>
+
+        <Feld titel="Beschreibung">
+          <TextInput
+            value={beschreibung}
+            onChangeText={setBeschreibung}
+            placeholder="Wie oft getragen, gereinigt, geändert? Anprobe möglich?"
+            placeholderTextColor={farben.grau}
+            multiline
+            style={[styles.eingabe, { height: 100, paddingTop: 12, textAlignVertical: 'top' }]}
+          />
+        </Feld>
+
+        <View style={styles.hinweis}>
+          <Text style={styles.hinweisText}>
+            Dein Artikel ist nur für Käuferinnen im Umkreis von {MAX_UMKREIS_KM} km sichtbar. Deine genaue Adresse bleibt verborgen.
+          </Text>
+        </View>
+
+        <Pressable style={styles.knopf} onPress={einstellen}>
+          <Text style={styles.knopfText}>Artikel einstellen</Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function Feld(props: { titel: string; rechts?: string; rechtsFarbe?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={styles.titel}>{props.titel}</Text>
+        {props.rechts && <Text style={[styles.titel, { color: props.rechtsFarbe }]}>{props.rechts}</Text>}
+      </View>
+      {props.children}
+    </View>
+  );
+}
+
+function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalter: string; zahl?: boolean }) {
+  return (
+    <TextInput
+      value={props.wert}
+      onChangeText={props.aendern}
+      placeholder={props.platzhalter}
+      placeholderTextColor={farben.grau}
+      keyboardType={props.zahl ? 'number-pad' : 'default'}
+      style={styles.eingabe}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  seite: { flex: 1, backgroundColor: farben.hintergrund },
+  inhalt: { padding: 20, gap: 22, paddingBottom: 40 },
+  ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  titel: { fontSize: 15, fontWeight: '600', color: farben.text },
+  klein: { fontSize: 12, color: farben.grau },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reihe: { flexDirection: 'row', gap: 8 },
+  eingabe: {
+    minHeight: 46, borderWidth: 1, borderColor: farben.linie, borderRadius: 12, paddingHorizontal: 12,
+    backgroundColor: farben.weiss, fontSize: 15, color: farben.text,
+  },
+  hinweis: { backgroundColor: farben.salbeiHell, borderRadius: 12, padding: 12 },
+  hinweisText: { color: farben.salbeiText, fontSize: 13, lineHeight: 18 },
+  link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  linkText: { color: farben.beere, fontWeight: '600', fontSize: 15 },
+  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.beere, alignItems: 'center', justifyContent: 'center' },
+  knopfText: { color: farben.weiss, fontSize: 16, fontWeight: '600' },
+});

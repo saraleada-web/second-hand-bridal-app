@@ -1,4 +1,4 @@
-# Zweites Ja
+# Second-Hand-Brautmode-App (Arbeitstitel „Zweites Ja“)
 
 App für Second-Hand-Brautmode: Brautkleider, Schuhe und Accessoires, nur gebraucht und nur im Umkreis von max. 150 km.
 
@@ -27,8 +27,29 @@ npx expo start
 
 Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android: in Expo Go scannen. Handy und Mac müssen im selben WLAN sein.
 
+## Neue Version holen (ohne git)
+
+1. Expo im Terminal stoppen: `Ctrl + C` drücken.
+2. Auf GitHub auf **Code → Download ZIP** klicken.
+3. Den alten Ordner `second-hand-bridal-app-main` in Downloads löschen und die neue ZIP entpacken (Doppelklick).
+4. Im Terminal:
+   ```bash
+   cd ~/Downloads/second-hand-bridal-app-main
+   npm install
+   npx expo start
+   ```
+
 ## Wo liegt was?
 
-- `App.tsx`: der Bildschirm, den man gerade sieht
+- `src/app/`: alle Bildschirme. Jede Datei ist ein Bildschirm.
+  - `(tabs)/index.tsx`: Startseite „Entdecken“
+  - `(tabs)/karte.tsx`: Karte mit Umkreis
+  - `(tabs)/verkaufen.tsx`: Artikel einstellen
+  - `(tabs)/profil.tsx`: Profil
+  - `filter.tsx`: Filter
+  - `artikel/[id].tsx`: Artikel-Detail
+- `src/theme.ts`: App-Name, Farben und die 150-km-Grenze
+- `src/daten.ts`: Beispiel-Artikel (bis die Datenbank kommt)
+- `src/appZustand.tsx`: gemeinsame Daten und die Filter-Regeln
 - `src/groessen.ts`: Umrechnung der Größen DE / FR / IT / UK / US
-- `app.json`: Name und Einstellungen der App
+- `src/components/`: wiederverwendbare Bausteine (Knöpfe, Icons, Artikel-Kachel)
