@@ -6,8 +6,9 @@ import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { Chip } from '../../components/Chip';
 import { FilterIcon, PinIcon, SucheIcon } from '../../components/Icons';
+import { LogoQuer } from '../../components/Logo';
 import { KATEGORIEN } from '../../daten';
-import { APP_NAME, farben, MAX_UMKREIS_KM } from '../../theme';
+import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
 export default function Entdecken() {
   const { filter, setFilter, gefilterteArtikel } = useAppZustand();
@@ -15,11 +16,11 @@ export default function Entdecken() {
   const kopf = (
     <View style={styles.kopf}>
       <View style={styles.zeile}>
-        <Text style={styles.logo}>{APP_NAME}</Text>
+        <LogoQuer />
         <Link href="/karte" asChild>
           <Pressable style={styles.ort}>
-            <PinIcon farbe={farben.beere} groesse={16} />
-            <Text style={styles.ortText}>München · {filter.umkreisKm} km</Text>
+            <PinIcon farbe={farben.bordeaux} groesse={16} />
+            <Text style={styles.ortText}>{filter.umkreisKm} km</Text>
           </Pressable>
         </Link>
       </View>
@@ -81,12 +82,11 @@ const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   kopf: { gap: 14, paddingTop: 12 },
   zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  logo: { fontSize: 30, fontWeight: '600', color: farben.beere, fontFamily: 'Georgia' },
   ort: {
     flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12,
-    borderRadius: 999, backgroundColor: farben.beereHell,
+    borderRadius: 999, backgroundColor: farben.bordeauxHell,
   },
-  ortText: { color: farben.beere, fontSize: 13, fontWeight: '500' },
+  ortText: { color: farben.bordeaux, fontSize: 13, fontWeight: '500' },
   suche: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14,
     borderRadius: 14, borderWidth: 1, borderColor: farben.linie, backgroundColor: farben.weiss,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   chips: { gap: 8 },
   hinweis: { backgroundColor: farben.salbeiHell, borderRadius: 12, padding: 12 },
   hinweisText: { color: farben.salbeiText, fontSize: 13, lineHeight: 18 },
-  titel: { fontSize: 22, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  titel: { fontSize: 22, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   anzahl: { fontSize: 13, color: farben.grau },
   leer: { color: farben.grau, fontSize: 14, textAlign: 'center', marginTop: 32 },
 });

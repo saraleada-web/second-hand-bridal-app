@@ -21,14 +21,14 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
     <Link href={`/artikel/${artikel.id}`} asChild>
       <Pressable style={styles.karte}>
         <View style={[styles.bild, { backgroundColor: artikel.farbe }]}>
-          <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.beere} groesse={120} />
+          <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.gold} groesse={120} />
           <Pressable
             onPress={() => favoritUmschalten(artikel.id)}
             accessibilityLabel="Merken"
             hitSlop={8}
             style={styles.herz}
           >
-            <HerzIcon farbe={farben.beere} gefuellt={istFavorit} />
+            <HerzIcon farbe={farben.bordeaux} gefuellt={istFavorit} />
           </Pressable>
           <Text style={styles.km}>{artikel.km} km</Text>
         </View>

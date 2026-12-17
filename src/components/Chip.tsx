@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   rund: { borderRadius: 999 },
   eckig: { borderRadius: 12, minWidth: 60 },
-  aktiv: { backgroundColor: farben.beere, borderColor: farben.beere },
+  aktiv: { backgroundColor: farben.bordeaux, borderColor: farben.bordeaux },
   text: { fontSize: 15, fontWeight: '500', color: farben.text },
   textAktiv: { color: farben.weiss },
 });

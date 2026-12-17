@@ -93,7 +93,7 @@ function Abschnitt({ titel, wert, children }: { titel: string; wert?: string; ch
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={styles.titel}>{titel}</Text>
-        {wert && <Text style={[styles.titel, { color: farben.beere }]}>{wert}</Text>}
+        {wert && <Text style={[styles.titel, { color: farben.bordeaux }]}>{wert}</Text>}
       </View>
       <View style={styles.chips}>{children}</View>
     </View>
@@ -110,12 +110,12 @@ const styles = StyleSheet.create({
     padding: 6, marginTop: -10,
   },
   umrechnungZelle: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8 },
-  umrechnungAktiv: { backgroundColor: farben.beereHell },
+  umrechnungAktiv: { backgroundColor: farben.bordeauxHell },
   klein: { fontSize: 11, color: farben.grau },
   wert: { fontSize: 17, fontWeight: '600', color: farben.text },
   reset: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
-  resetText: { color: farben.beere, fontWeight: '600', fontSize: 15 },
+  resetText: { color: farben.bordeaux, fontWeight: '600', fontSize: 15 },
   fuss: { padding: 20, paddingBottom: 32, backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie },
-  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.beere, alignItems: 'center', justifyContent: 'center' },
+  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   knopfText: { color: farben.weiss, fontSize: 16, fontWeight: '600' },
 });

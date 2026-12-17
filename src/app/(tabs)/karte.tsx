@@ -6,7 +6,7 @@ import Svg, { Ellipse, Path } from 'react-native-svg';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { preisText } from '../../daten';
-import { farben, MAX_UMKREIS_KM } from '../../theme';
+import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
 const UMKREISE = [10, 25, 50, 100, 150];
 const KARTEN_HOEHE = 420;
@@ -50,7 +50,7 @@ export default function Karte() {
       <ScrollView contentContainerStyle={styles.blatt}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={styles.titel}>Umkreis</Text>
-          <Text style={[styles.titel, { color: farben.beere, fontSize: 18 }]}>{filter.umkreisKm} km</Text>
+          <Text style={[styles.titel, { color: farben.bordeaux, fontSize: 18 }]}>{filter.umkreisKm} km</Text>
         </View>
         <View style={styles.chips}>
           {UMKREISE.map((km) => (
@@ -68,7 +68,7 @@ export default function Karte() {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.weiss },
-  kreis: { position: 'absolute', backgroundColor: 'rgba(142,59,83,0.09)', borderWidth: 2, borderColor: farben.beere },
+  kreis: { position: 'absolute', backgroundColor: 'rgba(92,31,51,0.08)', borderWidth: 2, borderColor: farben.bordeaux },
   ich: { position: 'absolute', width: 20, height: 20, borderRadius: 10, backgroundColor: farben.text, borderWidth: 3, borderColor: farben.weiss },
   pin: {
     position: 'absolute', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: farben.weiss,
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   pinText: { fontSize: 12, fontWeight: '600', color: farben.text },
   blatt: { padding: 20, gap: 14 },
-  titel: { fontSize: 24, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  titel: { fontSize: 24, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   text: { fontSize: 14, lineHeight: 20, color: farben.text },
 });

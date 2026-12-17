@@ -7,9 +7,9 @@ import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { Kategorie, KATEGORIEN, Material, Zustand, ZUSTAENDE } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
-import { APP_NAME, farben, MAX_UMKREIS_KM } from '../../theme';
+import { APP_NAME, farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
-const FARBEN_FUER_BILD = ['#F3E6EA', '#E9EEEA', '#F4EFE6', '#EEE9F1', '#EEF1F4'];
+const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
   const { artikelHinzufuegen } = useAppZustand();
@@ -226,7 +226,7 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   inhalt: { padding: 20, gap: 22, paddingBottom: 40 },
-  ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   titel: { fontSize: 15, fontWeight: '600', color: farben.text },
   klein: { fontSize: 12, color: farben.grau },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   hinweis: { backgroundColor: farben.salbeiHell, borderRadius: 12, padding: 12 },
   hinweisText: { color: farben.salbeiText, fontSize: 13, lineHeight: 18 },
   link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  linkText: { color: farben.beere, fontWeight: '600', fontSize: 15 },
-  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.beere, alignItems: 'center', justifyContent: 'center' },
+  linkText: { color: farben.bordeaux, fontWeight: '600', fontSize: 15 },
+  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   knopfText: { color: farben.weiss, fontSize: 16, fontWeight: '600' },
 });

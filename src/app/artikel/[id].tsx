@@ -5,9 +5,9 @@ import { useAppZustand } from '../../appZustand';
 import { ArtikelZeichnung, HerzIcon } from '../../components/Icons';
 import { preisText } from '../../daten';
 import { inAllenSystemen } from '../../groessen';
-import { farben, MAX_UMKREIS_KM } from '../../theme';
+import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
-const MATERIAL_FARBEN = [farben.beere, '#C98A9C', farben.salbei, '#B9A27A', farben.grau];
+const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', farben.grau];
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,9 +27,9 @@ export default function ArtikelDetail() {
     <View style={styles.seite}>
       <ScrollView>
         <View style={[styles.bild, { backgroundColor: a.farbe }]}>
-          <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.beere} groesse={210} />
+          <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
           <Pressable onPress={() => favoritUmschalten(a.id)} accessibilityLabel="Merken" style={styles.herz}>
-            <HerzIcon farbe={farben.beere} groesse={20} gefuellt={favoriten.includes(a.id)} />
+            <HerzIcon farbe={farben.bordeaux} groesse={20} gefuellt={favoriten.includes(a.id)} />
           </Pressable>
         </View>
 
@@ -106,7 +106,7 @@ export default function ArtikelDetail() {
 
       <View style={styles.fuss}>
         <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => Alert.alert('Anprobe anfragen', 'Kommt in Schritt 6.')}>
-          <Text style={[styles.knopfText, { color: farben.beere }]}>Anprobe anfragen</Text>
+          <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Anprobe anfragen</Text>
         </Pressable>
         <Pressable style={styles.knopf} onPress={() => Alert.alert('Nachricht', 'Kommt in Schritt 6.')}>
           <Text style={styles.knopfText}>Nachricht</Text>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   inhalt: { padding: 20, gap: 22 },
   klein: { fontSize: 12, color: farben.grau },
-  titel: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  titel: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   preis: { fontSize: 22, fontWeight: '600', color: farben.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   tag: {
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 32,
     backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie,
   },
-  knopf: { flex: 1, height: 52, borderRadius: 14, backgroundColor: farben.beere, alignItems: 'center', justifyContent: 'center' },
-  knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.beere },
+  knopf: { flex: 1, height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.bordeaux },
   knopfText: { color: farben.weiss, fontSize: 15, fontWeight: '600' },
 });

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
-import { farben } from '../../theme';
+import { farben, schrift } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, filter } = useAppZustand();
@@ -34,7 +34,7 @@ export default function Profil() {
         <View style={styles.tabs}>
           {(['anzeigen', 'favoriten'] as const).map((t) => (
             <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabAktiv]}>
-              <Text style={[styles.tabText, tab === t && { color: farben.beere }]}>
+              <Text style={[styles.tabText, tab === t && { color: farben.bordeaux }]}>
                 {t === 'anzeigen' ? `Meine Anzeigen (${eigene.length})` : `Favoriten (${gemerkt.length})`}
               </Text>
             </Pressable>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: farben.weiss, fontSize: 22, fontWeight: '600' },
-  name: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: 'Georgia' },
+  name: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   grau: { fontSize: 13, color: farben.grau },
   tabs: { flexDirection: 'row', backgroundColor: farben.flaeche, borderRadius: 12, padding: 4, gap: 4 },
   tab: { flex: 1, minHeight: 44, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
