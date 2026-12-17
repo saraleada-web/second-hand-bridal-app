@@ -1,5 +1,5 @@
-// Name der App: Platzhalter, bis Name und Logo feststehen. Nur hier ändern.
-export const APP_NAME = 'Zweites Ja';
+// Name der App. Nur hier ändern.
+export const APP_NAME = 'Happily Reloved';
 
 // Farben und Abstände der App an einer Stelle.
 // Wenn wir den Look ändern wollen, reicht eine Änderung hier.

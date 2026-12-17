@@ -1,4 +1,4 @@
-# Second-Hand-Brautmode-App (Arbeitstitel „Zweites Ja“)
+# Happily Reloved
 
 App für Second-Hand-Brautmode: Brautkleider, Schuhe und Accessoires, nur gebraucht und nur im Umkreis von max. 150 km.
 
