@@ -6,7 +6,6 @@ import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { Chip } from '../../components/Chip';
 import { FilterIcon, PinIcon, SucheIcon } from '../../components/Icons';
-import { LogoQuer } from '../../components/Logo';
 import { KATEGORIEN } from '../../daten';
 import { farben, MAX_UMKREIS_KM, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
@@ -15,8 +14,7 @@ export default function Entdecken() {
 
   const kopf = (
     <View style={styles.kopf}>
-      <View style={styles.zeile}>
-        <LogoQuer />
+      <View style={[styles.zeile, { justifyContent: 'flex-end' }]}>
         <Link href="/umkreis" asChild>
           <Pressable style={styles.ort} accessibilityLabel={`Umkreis ${filter.umkreisKm} Kilometer ändern`}>
             <PinIcon farbe={farben.bordeaux} groesse={16} />

@@ -6,7 +6,8 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
 import { AppZustandProvider } from '../appZustand';
 import { farben, schrift } from '../theme';
 
@@ -21,11 +22,31 @@ export default function RootLayout() {
     Inter_500Medium,
   });
 
+  // Das Logo wird nur beim Öffnen der App gezeigt, gut 1,5 Sekunden lang.
+  const [logoSichtbar, setLogoSichtbar] = useState(true);
+
   useEffect(() => {
-    if (schriftenGeladen || fehler) SplashScreen.hideAsync();
+    if (schriftenGeladen || fehler) {
+      SplashScreen.hideAsync();
+      const timer = setTimeout(() => setLogoSichtbar(false), 1600);
+      return () => clearTimeout(timer);
+    }
   }, [schriftenGeladen, fehler]);
 
   if (!schriftenGeladen && !fehler) return null;
+
+  if (logoSichtbar) {
+    return (
+      <View style={{ flex: 1, backgroundColor: farben.weiss, alignItems: 'center', justifyContent: 'center' }}>
+        <Image
+          source={require('../../assets/splash-icon.png')}
+          style={{ width: 260, height: 225 }}
+          resizeMode="contain"
+          accessibilityLabel="Happily Reloved, Preloved Bridal"
+        />
+      </View>
+    );
+  }
 
   return (
     <AppZustandProvider>
