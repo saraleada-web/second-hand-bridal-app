@@ -7,7 +7,7 @@ import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { Kategorie, KATEGORIEN, Material, Zustand, ZUSTAENDE } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
-import { APP_NAME, farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
+import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
@@ -22,7 +22,8 @@ export default function Verkaufen() {
   const [masse, setMasse] = useState({ brust: '', taille: '', huefte: '', laenge: '' });
   const [material, setMaterial] = useState<{ name: string; anteil: string }[]>([{ name: '', anteil: '' }]);
   const [kollektion, setKollektion] = useState('');
-  const [zustand, setZustand] = useState<Zustand>('Einmal getragen');
+  const [zustand, setZustand] = useState<Zustand>('Sehr gut');
+  const [gereinigt, setGereinigt] = useState<boolean | null>(null);
   const [preis, setPreis] = useState('');
   const [beschreibung, setBeschreibung] = useState('');
 
@@ -33,6 +34,7 @@ export default function Verkaufen() {
     const fehler: string[] = [];
     if (!titel.trim()) fehler.push('Titel');
     if (!(Number(preis) > 0)) fehler.push('Preis');
+    if (istKleid && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
     if (material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length) {
       Alert.alert('Bitte noch ausfüllen', fehler.join('\n'));
@@ -50,6 +52,7 @@ export default function Verkaufen() {
       ort: 'München',
       kollektion: Number(kollektion) || null,
       zustand,
+      gereinigt: istKleid ? gereinigt : null,
       material: material
         .filter((m) => m.name.trim())
         .map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
@@ -61,7 +64,7 @@ export default function Verkaufen() {
       farbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung('');
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null);
     router.navigate('/');
   }
 
@@ -170,8 +173,16 @@ export default function Verkaufen() {
               <Chip key={z} text={z} aktiv={zustand === z} onPress={() => setZustand(z)} />
             ))}
           </View>
-          <Text style={styles.klein}>Neuware ist auf {APP_NAME} nicht erlaubt.</Text>
         </Feld>
+
+        {istKleid && (
+          <Feld titel="Wurde das Kleid nach dem Tragen professionell gereinigt?">
+            <View style={styles.chips}>
+              <Chip text="Ja" aktiv={gereinigt === true} onPress={() => setGereinigt(true)} />
+              <Chip text="Nein" aktiv={gereinigt === false} onPress={() => setGereinigt(false)} />
+            </View>
+          </Feld>
+        )}
 
         <Feld titel="Beschreibung">
           <TextInput
@@ -202,7 +213,7 @@ function Feld(props: { titel: string; rechts?: string; rechtsFarbe?: string; chi
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={styles.titel}>{props.titel}</Text>
+        <Text style={[styles.titel, { flexShrink: 1 }]}>{props.titel}</Text>
         {props.rechts && <Text style={[styles.titel, { color: props.rechtsFarbe }]}>{props.rechts}</Text>}
       </View>
       {props.children}

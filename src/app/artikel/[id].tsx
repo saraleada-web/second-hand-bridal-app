@@ -40,6 +40,11 @@ export default function ArtikelDetail() {
             <Text style={styles.preis}>{preisText(a.preis)}</Text>
             <View style={styles.tags}>
               <Text style={[styles.tag, styles.tagGruen]}>{a.zustand}</Text>
+              {a.gereinigt !== null && (
+                <Text style={[styles.tag, a.gereinigt && styles.tagGruen]}>
+                  {a.gereinigt ? 'Professionell gereinigt' : 'Nicht professionell gereinigt'}
+                </Text>
+              )}
               {a.kollektion && <Text style={styles.tag}>Kollektion {a.kollektion}</Text>}
               <Text style={styles.tag}>{a.km} km · {a.ort}</Text>
             </View>
