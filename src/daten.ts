@@ -148,18 +148,25 @@ export const LINGERIE_MARKEN = [
   'Triumph', "Victoria's Secret", 'Unbekannt',
 ];
 
+// Accessoire-Marken zum Vorauswählen
+export const ACCESSOIRE_MARKEN = [
+  'ABOUT YOU', 'Abrazi', 'Accessorize', 'Aldo', 'ASOS', 'Bianco Evento', 'Bijou Brigitte', "Claire's", 'Emmerling', 'Fuchs',
+  'H&M', 'Hervé Paris', 'Juvelan', 'Kleemeier', 'Lilly', 'Mango', 'Parfois', 'Poirier', 'Sibania',
+  'The Perfect Bridal Company', 'Weise', 'Zalando', 'Zara', 'Unbekannt',
+];
+
 /** Accessoire-Arten, die Kleidung sind: Sie bekommen Größe, Kleider-Farben und eine Markenliste. */
 export const KLEIDUNGS_ACCESSOIRES = ['Brautjacken', 'Brautunterwäsche & Lingerie'] as const;
 export function istKleidungsAccessoire(art?: string): boolean {
   return KLEIDUNGS_ACCESSOIRES.some((a) => a === art);
 }
 
-/** Welche Markenliste gilt? Brautjacken nutzen die Brautkleid-Marken (Annahme). */
+/** Welche Markenliste gilt? Lingerie hat eine eigene Liste, alle anderen Accessoires die Accessoire-Marken. */
 export function markenListenSchluessel(kategorie: Kategorie, art?: string): string | undefined {
   if (kategorie === 'Brautkleider') return 'Brautkleider';
   if (kategorie === 'Brautschuhe') return 'Brautschuhe';
-  if (kategorie === 'Accessoires' && art === 'Brautjacken') return 'Brautkleider';
   if (kategorie === 'Accessoires' && art === 'Brautunterwäsche & Lingerie') return 'Lingerie';
+  if (kategorie === 'Accessoires') return 'Accessoires';
   return undefined;
 }
 
@@ -167,6 +174,7 @@ export const MARKEN_LISTEN: Record<string, string[]> = {
   Brautkleider: BRAUTKLEID_MARKEN,
   Brautschuhe: BRAUTSCHUH_MARKEN,
   Lingerie: LINGERIE_MARKEN,
+  Accessoires: ACCESSOIRE_MARKEN,
 };
 
 export type Material = { name: string; anteil: number };

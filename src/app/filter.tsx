@@ -74,7 +74,7 @@ export default function FilterSeite() {
 
         <View style={{ gap: 10 }}>
           <Text style={styles.titel}>Marke</Text>
-          {filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' ? (
+          {filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' || filter.kategorie === 'Accessoires' ? (
             <MarkenAuswahl liste={filter.kategorie} wert={filter.marke} aendern={(m) => setFilter({ marke: m })} />
           ) : (
             <TextInput
