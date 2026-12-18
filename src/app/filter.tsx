@@ -5,7 +5,7 @@ import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
 import { KmRegler } from '../components/KmRegler';
 import { MarkenAuswahl } from '../components/MarkenAuswahl';
-import { markenListenSchluessel } from '../daten';
+import { istKleidungsAccessoire, markenListenSchluessel } from '../daten';
 import { PreisRegler } from '../components/PreisRegler';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
@@ -29,6 +29,12 @@ export default function FilterSeite() {
   const schleierSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schleier';
   const schmuckSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schmuck';
   const accessoiresSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Accessoires';
+  // Bei einer gewählten Kategorie nur deren Filter zeigen, bei „Alle“ alles (mit Zwischenüberschriften)
+  const alle = filter.kategorie === 'Alle';
+  // Accessoires mit Kleidergröße: Jacken und Lingerie
+  const kleidungsAccGewaehlt = filter.kategorie === 'Accessoires' && filter.schmuckArten.some((a) => istKleidungsAccessoire(a));
+  const farbeSichtbar = alle || filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' || kleidungsAccGewaehlt;
+  const groesseSichtbar = alle || filter.kategorie === 'Brautkleider' || kleidungsAccGewaehlt;
 
   // Mehrfachauswahl-Chips für eine Liste im Filter
   type ListenFeld = {
@@ -82,11 +88,11 @@ export default function FilterSeite() {
           />
         </View>
 
-        {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && (
+        {farbeSichtbar && (
           <Abschnitt titel="Farbe">{mehrfach('farbtoene', FARBTOENE)}</Abschnitt>
         )}
 
-        {(filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider' || filter.kategorie === 'Accessoires') && (
+        {groesseSichtbar && (
         <>
         <Abschnitt titel="Größensystem">
           {GROESSENSYSTEME.map((s) => (
@@ -125,10 +131,10 @@ export default function FilterSeite() {
 
         {kleidFilterSichtbar && (
           <>
-            <View style={styles.trenner}>
+            {alle && <View style={styles.trenner}>
               <Text style={styles.trennerTitel}>Nur für Brautkleider</Text>
               <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Brautkleider.</Text>
-            </View>
+            </View>}
 
             <Abschnitt titel="Nur das Kleid oder ganzes Set">
               <Chip text="Alle" aktiv={filter.umfang === 'Alle'} onPress={() => setFilter({ umfang: 'Alle' })} />
@@ -151,10 +157,10 @@ export default function FilterSeite() {
 
         {schuhFilterSichtbar && (
           <>
-            <View style={styles.trenner}>
+            {alle && <View style={styles.trenner}>
               <Text style={styles.trennerTitel}>Nur für Brautschuhe</Text>
               <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Brautschuhe.</Text>
-            </View>
+            </View>}
             <Abschnitt titel="Schuhgröße (EU)">{mehrfach('schuhGroessen', SCHUHGROESSEN, (g) => schuhGroesseText(g).replace('EU ', ''))}</Abschnitt>
             <Abschnitt titel="Schuhart / Modell">{mehrfach('modelle', SCHUH_MODELLE)}</Abschnitt>
             <Abschnitt titel="Absatzhöhe">{mehrfach('absatzhoehen', ABSATZHOEHEN)}</Abschnitt>
@@ -169,10 +175,10 @@ export default function FilterSeite() {
 
         {schleierSichtbar && (
           <>
-            <View style={styles.trenner}>
+            {alle && <View style={styles.trenner}>
               <Text style={styles.trennerTitel}>Nur für Schleier</Text>
               <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Schleier.</Text>
-            </View>
+            </View>}
             <Abschnitt titel="Schleierlänge">{mehrfach('schleierLaengen', SCHLEIER_LAENGEN)}</Abschnitt>
             <View style={{ gap: 8 }}>
               <Text style={styles.titel}>Länge in cm (optional)</Text>
@@ -191,12 +197,12 @@ export default function FilterSeite() {
 
         {(schmuckSichtbar || accessoiresSichtbar) && (
           <>
-            <View style={styles.trenner}>
+            {alle && <View style={styles.trenner}>
               <Text style={styles.trennerTitel}>
                 {schmuckSichtbar && accessoiresSichtbar ? 'Nur für Schmuck und Accessoires' : schmuckSichtbar ? 'Nur für Schmuck' : 'Nur für Accessoires'}
               </Text>
               <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch diese Artikel.</Text>
-            </View>
+            </View>}
             <Abschnitt titel="Einzelstück oder Set">
               <Chip text="Alle" aktiv={filter.schmuckUmfang === 'Alle'} onPress={() => setFilter({ schmuckUmfang: 'Alle' })} />
               {SCHMUCK_UMFAENGE.map((u) => (

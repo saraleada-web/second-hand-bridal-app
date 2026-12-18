@@ -180,6 +180,26 @@ type AppZustand = {
   codeEinloesen: (code: string) => { ok: boolean; text: string };
 };
 
+// Welche Filterfelder gehören nur zu einer Kategorie? Wechselt man die Kategorie,
+// werden die Felder der anderen Kategorien zurückgesetzt, damit keine unsichtbaren Filter übrig bleiben.
+const KATEGORIE_FELDER: Record<string, (keyof Filter)[]> = {
+  Brautkleider: ['umfang', 'schnitte', 'stile', 'extras', 'nurGereinigt'],
+  Brautschuhe: ['schuhGroessen', 'modelle', 'absatzhoehen', 'schuhMaterialien', 'absatzformen', 'passformen', 'spitzen', 'verzierungen', 'schuhStile'],
+  Schleier: ['schleierLaengen', 'schleierCmVon', 'schleierCmBis', 'schleierFormen', 'schleierFarben', 'schleierMaterialien', 'schleierVerzierungen', 'schleierStile'],
+  Schmuck: ['schmuckUmfang', 'schmuckArten', 'schmuckFarben', 'schmuckMaterialien', 'schmuckStile'],
+  Accessoires: ['schmuckUmfang', 'schmuckArten', 'schmuckFarben', 'schmuckMaterialien', 'schmuckStile'],
+};
+
+function kategorieWechseln(alt: Filter, neu: Filter): Filter {
+  if (alt.kategorie === neu.kategorie || neu.kategorie === 'Alle') return neu;
+  const behalten = new Set(KATEGORIE_FELDER[neu.kategorie]);
+  const ergebnis: Filter = { ...neu, marke: '' }; // Markenlisten sind je Kategorie verschieden
+  for (const felder of Object.values(KATEGORIE_FELDER)) {
+    for (const f of felder) if (!behalten.has(f)) (ergebnis as Record<string, unknown>)[f] = STANDARD_FILTER[f];
+  }
+  return ergebnis;
+}
+
 const Kontext = createContext<AppZustand | null>(null);
 
 /** Die wichtigste Regel der App: Was das hier nicht besteht, wird nie angezeigt. */
@@ -292,7 +312,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const wert = useMemo<AppZustand>(
     () => ({
       filter,
-      setFilter: (aenderung) => setFilterState((alt) => ({ ...alt, ...aenderung })),
+      setFilter: (aenderung) => setFilterState((alt) => kategorieWechseln(alt, { ...alt, ...aenderung })),
       resetFilter: () => setFilterState(STANDARD_FILTER),
       alleArtikel,
       gefilterteArtikel: alleArtikel.filter((a) => passtZumFilter(a, filter)).sort(nachRanking),
