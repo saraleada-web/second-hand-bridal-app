@@ -79,15 +79,16 @@ export default function Entdecken() {
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <FlatList
-        data={liste}
-        keyExtractor={(a) => a.id}
+        // Bei ungerader Anzahl ein leerer Platzhalter, damit alle Kacheln gleich groß sind
+        data={liste.length % 2 ? [...liste, null] : liste}
+        keyExtractor={(a) => a?.id ?? 'platzhalter'}
         refreshing={false}
         onRefresh={() => setRunde((r) => r + 1)}
         numColumns={2}
         ListHeaderComponent={kopf}
         columnWrapperStyle={{ gap: 12 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: PLATZ_FUER_LEISTE, gap: 18 }}
-        renderItem={({ item }) => <ArtikelKarte artikel={item} />}
+        renderItem={({ item }) => (item ? <ArtikelKarte artikel={item} /> : <View style={{ flex: 1 }} />)}
         ListEmptyComponent={<Text style={styles.leer}>Keine Artikel gefunden. Probier einen größeren Umkreis oder weniger Filter.</Text>}
       />
     </SafeAreaView>
