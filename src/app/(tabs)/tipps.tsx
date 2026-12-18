@@ -2,34 +2,57 @@
 import { useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
-import { UmkreisBubble } from '../../components/UmkreisBubble';
+import { KmRegler } from '../../components/KmRegler';
+import { OrtAuswahl } from '../../components/OrtAuswahl';
+import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
 import { BEISPIEL_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt } from '../../dienstleister';
-import { farben, MAX_UMKREIS_KM, PLATZ_FUER_LEISTE, schrift } from '../../theme';
+import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
+
+const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jemand
 
 export default function Tipps() {
-  const { filter } = useAppZustand();
   const [art, setArt] = useState<DienstleisterArt | 'Alle'>('Alle');
+  const [land, setLand] = useState<Land>('Österreich');
+  const [hochzeitsort, setHochzeitsort] = useState<Ort | null>(null);
+  const [km, setKm] = useState(50);
 
+  // Entfernung jedes Dienstleisters zum Hochzeitsort; ohne Ort werden alle gezeigt
   const liste = BEISPIEL_DIENSTLEISTER
-    .filter((d) => d.km <= MAX_UMKREIS_KM && d.km <= filter.umkreisKm)
+    .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
+    .filter((d) => d.km === null || d.km <= km)
     .filter((d) => art === 'Alle' || d.art === art)
-    .sort((a, b) => a.km - b.km);
+    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
 
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <FlatList
         data={liste}
         keyExtractor={(d) => d.id}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: PLATZ_FUER_LEISTE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 4 }}>
-            <View style={styles.zeile}>
-              <Text style={styles.titel}>Tipps</Text>
-              <UmkreisBubble />
+            <Text style={styles.titel}>Tipps</Text>
+            <Text style={styles.untertitel}>Dienstleister für deinen großen Tag.</Text>
+
+            <View style={styles.box}>
+              <Text style={styles.frage}>Wo möchtest du heiraten?</Text>
+              <View style={styles.chips}>
+                {LAENDER.map((l) => (
+                  <Chip key={l} text={l} aktiv={land === l} onPress={() => { setLand(l); setHochzeitsort(null); }} />
+                ))}
+              </View>
+              <OrtAuswahl orte={ORTE[land]} wert={hochzeitsort} aendern={setHochzeitsort} />
+              {hochzeitsort && (
+                <>
+                  <Text style={styles.frageKlein}>
+                    Dienstleister bis <Text style={{ color: farben.bordeaux }}>{km} km</Text> von {hochzeitsort.name}
+                  </Text>
+                  <KmRegler min={1} max={MAX_KM_TIPPS} wert={km} aendern={setKm} />
+                </>
+              )}
             </View>
-            <Text style={styles.untertitel}>Dienstleister für deinen großen Tag, in deiner Nähe.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {(['Alle', ...DIENSTLEISTER_ARTEN] as const).map((a) => (
                 <Chip key={a} text={a} aktiv={art === a} onPress={() => setArt(a)} />
@@ -46,7 +69,7 @@ export default function Tipps() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.art}>{item.art} · Anzeige</Text>
                 <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.ort}>{item.ort} · {item.km} km</Text>
+                <Text style={styles.ort}>{item.ort}{item.km !== null ? ` · ${item.km} km` : ''}</Text>
               </View>
             </View>
             <Text style={styles.text}>{item.text}</Text>
@@ -61,7 +84,7 @@ export default function Tipps() {
             </View>
           </View>
         )}
-        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in deiner Nähe.</Text>}
+        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis.</Text>}
       />
     </SafeAreaView>
   );
@@ -69,7 +92,10 @@ export default function Tipps() {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
-  zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  box: { backgroundColor: farben.weiss, borderRadius: 18, padding: 16, gap: 12, borderWidth: 1, borderColor: farben.linie },
+  frage: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
+  frageKlein: { fontSize: 14, color: farben.text, fontFamily: schrift.textMittel },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   titel: { fontFamily: schrift.titel, fontSize: 32, color: farben.bordeaux },
   untertitel: { fontSize: 14, color: farben.grau, fontFamily: schrift.text },
   karte: { backgroundColor: farben.weiss, borderRadius: 18, padding: 16, gap: 10, borderWidth: 1, borderColor: farben.linie },
