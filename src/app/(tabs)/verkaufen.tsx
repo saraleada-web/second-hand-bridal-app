@@ -22,7 +22,7 @@ const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC']
 
 export default function Verkaufen() {
   const { artikelHinzufuegen, eigeneMarken } = useAppZustand();
-  const [kategorie, setKategorie] = useState<Kategorie>('Brautkleider');
+  const [kategorie, setKategorie] = useState<Kategorie>('Brautkleid');
   const [titel, setTitel] = useState('');
   const [marke, setMarke] = useState('');
   const [system, setSystem] = useState<Groessensystem>('DE');
@@ -53,7 +53,7 @@ export default function Verkaufen() {
   const [setTeile, setSetTeile] = useState<SetTeil[]>([]);
   const [beschreibung, setBeschreibung] = useState('');
 
-  const istKleid = kategorie === 'Brautkleider';
+  const istKleid = kategorie === 'Brautkleid';
   const istSchuh = kategorie === 'Brautschuhe';
   const istSchmuck = kategorie === 'Schmuck' || kategorie === 'Accessoires';
   const mitKleidergroesse = istKleid || (kategorie === 'Accessoires' && istKleidungsAccessoire(schmuck.art));

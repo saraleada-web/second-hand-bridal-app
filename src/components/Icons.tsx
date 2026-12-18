@@ -66,7 +66,7 @@ export function ArtikelZeichnung({ kategorie, farbe, groesse = 120 }: { kategori
       </Svg>
     );
   }
-  if (kategorie === 'Brautkleider') {
+  if (kategorie === 'Brautkleid') {
     return (
       <Svg width={groesse * 0.7} height={groesse} viewBox="0 0 64 92" fill="none" stroke={farbe} strokeWidth={1.4}>
         <Path d="M25 4c0 6-2 10-2 14 0 5 2 9 4 11L10 84c14 6 30 6 44 0L37 29c2-2 4-6 4-11 0-4-2-8-2-14" />

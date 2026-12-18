@@ -1,6 +1,6 @@
 // Beispieldaten, bis wir in Schritt 3 eine echte Datenbank (Supabase) anschließen.
 
-export const KATEGORIEN = ['Brautkleider', 'Brautschuhe', 'Schleier', 'Schmuck', 'Accessoires'] as const;
+export const KATEGORIEN = ['Brautkleid', 'Brautschuhe', 'Schleier', 'Schmuck', 'Accessoires'] as const;
 export type Kategorie = (typeof KATEGORIEN)[number];
 
 // "Einmal getragen" gibt es nicht: Bei Brautkleidern ist das selbstverständlich.
@@ -192,7 +192,7 @@ export function istKleidungsAccessoire(art?: string): boolean {
 
 /** Welche Markenliste gilt? Lingerie hat eine eigene Liste, alle anderen Accessoires die Accessoire-Marken. */
 export function markenListenSchluessel(kategorie: Kategorie | 'Alle', art?: string): string {
-  if (kategorie === 'Brautkleider') return 'Brautkleider';
+  if (kategorie === 'Brautkleid') return 'Brautkleid';
   if (kategorie === 'Brautschuhe') return 'Brautschuhe';
   if (kategorie === 'Accessoires' && art === 'Brautunterwäsche & Lingerie') return 'Lingerie';
   if (kategorie === 'Accessoires' && art === 'Brauttaschen') return 'Taschen';
@@ -203,7 +203,7 @@ export function markenListenSchluessel(kategorie: Kategorie | 'Alle', art?: stri
 }
 
 export const MARKEN_LISTEN: Record<string, string[]> = {
-  Brautkleider: BRAUTKLEID_MARKEN,
+  Brautkleid: BRAUTKLEID_MARKEN,
   Brautschuhe: BRAUTSCHUH_MARKEN,
   Lingerie: LINGERIE_MARKEN,
   Accessoires: ACCESSOIRE_MARKEN,
@@ -261,7 +261,7 @@ export type Artikel = {
 
 export const BEISPIEL_ARTIKEL: Artikel[] = [
   {
-    id: '1', kategorie: 'Brautkleider', titel: 'Spitzenkleid in A-Linie mit Schleppe', marke: 'Pronovias', preis: 890,
+    id: '1', kategorie: 'Brautkleid', titel: 'Spitzenkleid in A-Linie mit Schleppe', marke: 'Pronovias', preis: 890,
     deGroesse: 38, km: 23, ort: 'München-Pasing', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: true,
     material: [{ name: 'Polyamid (Spitze)', anteil: 55 }, { name: 'Polyester (Tüll)', anteil: 35 }, { name: 'Seide', anteil: 10 }],
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
@@ -270,7 +270,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     verkaeuferin: 'Andrea K.', bildFarbe: '#F9E9EF', likes: 12,
   },
   {
-    id: '2', kategorie: 'Brautkleider', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
+    id: '2', kategorie: 'Brautkleid', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
     deGroesse: 36, km: 48, ort: 'Freising', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: true,
     material: [{ name: 'Polyester (Satin)', anteil: 100 }],
     masse: { brust: 84, taille: 66, huefte: 92, laenge: 150 },
@@ -286,7 +286,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', bildFarbe: '#F1ECE4', likes: 3,
   },
   {
-    id: '4', kategorie: 'Brautkleider', titel: 'Boho-Kleid aus Chiffon', marke: 'Kaviar Gauche', preis: 640,
+    id: '4', kategorie: 'Brautkleid', titel: 'Boho-Kleid aus Chiffon', marke: 'Kaviar Gauche', preis: 640,
     deGroesse: 40, km: 97, ort: 'Augsburg', kollektion: 2021, zustand: 'Gut', farbton: 'Creme', gereinigt: false,
     material: [{ name: 'Seide (Chiffon)', anteil: 70 }, { name: 'Polyamid (Spitze)', anteil: 30 }],
     masse: { brust: 92, taille: 74, huefte: 100, laenge: 148 },
@@ -302,7 +302,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   },
   {
     id: '6', boostBis: Date.now() + 3 * 24 * 60 * 60 * 1000, // Beispiel mit Booster
-    kategorie: 'Brautkleider', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
+    kategorie: 'Brautkleid', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
     deGroesse: 42, km: 134, ort: 'Regensburg', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Weiß', gereinigt: true,
     material: [{ name: 'Polyester (Tüll)', anteil: 80 }, { name: 'Polyamid', anteil: 20 }],
     masse: { brust: 96, taille: 78, huefte: 104, laenge: 154 },
@@ -336,7 +336,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     beschreibung: 'Set aus Ohrhängern und passender Kette, in Originalschachtel.', verkaeuferin: 'Nina F.', bildFarbe: '#F7F3EC', likes: 6,
   },
   {
-    id: '8', kategorie: 'Brautkleider', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,
+    id: '8', kategorie: 'Brautkleid', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,
     deGroesse: 44, km: 1200, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', farbton: 'Weiß', gereinigt: false,
     material: [{ name: 'Polyester', anteil: 100 }],
     beschreibung: 'Liegt außerhalb von 1000 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6', likes: 0,

@@ -28,7 +28,7 @@ export function aktionscodePruefen(code: string): string | null {
 export const BOOSTER_EURO_BRAUTKLEID = 4.99;
 export const BOOSTER_EURO_SONST = 2.99;
 export function boosterPreis(kategorie: string): number {
-  return kategorie === 'Brautkleider' ? BOOSTER_EURO_BRAUTKLEID : BOOSTER_EURO_SONST;
+  return kategorie === 'Brautkleid' ? BOOSTER_EURO_BRAUTKLEID : BOOSTER_EURO_SONST;
 }
 /** Booster: so viele Tage steht der Artikel weiter oben */
 export const BOOSTER_TAGE = 10;

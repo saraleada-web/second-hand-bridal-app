@@ -40,7 +40,7 @@ export default function SetAnsicht() {
       <View style={styles.teil}>
         <Text style={styles.teilTitel}>1. Kleid</Text>
         <Text style={styles.text}>{a.marke} · {a.kleid?.schnitt}</Text>
-        <Fotos fotos={a.fotos ?? []} kategorie="Brautkleider" hintergrund={a.bildFarbe} />
+        <Fotos fotos={a.fotos ?? []} kategorie="Brautkleid" hintergrund={a.bildFarbe} />
       </View>
 
       {teile.map((t, i) => (

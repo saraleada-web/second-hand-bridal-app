@@ -183,7 +183,7 @@ type AppZustand = {
 // Welche Filterfelder gehören nur zu einer Kategorie? Wechselt man die Kategorie,
 // werden die Felder der anderen Kategorien zurückgesetzt, damit keine unsichtbaren Filter übrig bleiben.
 const KATEGORIE_FELDER: Record<string, (keyof Filter)[]> = {
-  Brautkleider: ['umfang', 'schnitte', 'stile', 'extras', 'nurGereinigt'],
+  Brautkleid: ['umfang', 'schnitte', 'stile', 'extras', 'nurGereinigt'],
   Brautschuhe: ['schuhGroessen', 'modelle', 'absatzhoehen', 'schuhMaterialien', 'absatzformen', 'passformen', 'spitzen', 'verzierungen', 'schuhStile'],
   Schleier: ['schleierLaengen', 'schleierCmVon', 'schleierCmBis', 'schleierFormen', 'schleierFarben', 'schleierMaterialien', 'schleierVerzierungen', 'schleierStile'],
   Schmuck: ['schmuckUmfang', 'schmuckArten', 'schmuckFarben', 'schmuckMaterialien', 'schmuckStile'],
@@ -227,7 +227,7 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
   // Brautkleid-Filter: Wer danach filtert, sucht ein Kleid. Andere Artikel fallen dann weg.
   if (kleidFilterAktiv(f)) {
     const k = a.kleid;
-    if (a.kategorie !== 'Brautkleider' || !k) return false;
+    if (a.kategorie !== 'Brautkleid' || !k) return false;
     if (f.umfang !== 'Alle' && k.umfang !== f.umfang) return false;
     if (f.schnitte.length > 0 && !f.schnitte.includes(k.schnitt)) return false;
     if (f.stile.length > 0 && !f.stile.some((st) => k.stile.includes(st))) return false;

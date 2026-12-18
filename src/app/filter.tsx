@@ -24,7 +24,7 @@ function umschalten<T>(liste: T[], wert: T): T[] {
 
 export default function FilterSeite() {
   const { filter, setFilter, resetFilter, gefilterteArtikel } = useAppZustand();
-  const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider';
+  const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleid';
   const schuhFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautschuhe';
   const schleierSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schleier';
   const schmuckSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schmuck';
@@ -33,8 +33,8 @@ export default function FilterSeite() {
   const alle = filter.kategorie === 'Alle';
   // Accessoires mit Kleidergröße: Jacken und Lingerie
   const kleidungsAccGewaehlt = filter.kategorie === 'Accessoires' && filter.schmuckArten.some((a) => istKleidungsAccessoire(a));
-  const farbeSichtbar = alle || filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' || kleidungsAccGewaehlt;
-  const groesseSichtbar = alle || filter.kategorie === 'Brautkleider' || kleidungsAccGewaehlt;
+  const farbeSichtbar = alle || filter.kategorie === 'Brautkleid' || filter.kategorie === 'Brautschuhe' || kleidungsAccGewaehlt;
+  const groesseSichtbar = alle || filter.kategorie === 'Brautkleid' || kleidungsAccGewaehlt;
 
   // Mehrfachauswahl-Chips für eine Liste im Filter
   type ListenFeld = {
@@ -116,8 +116,8 @@ export default function FilterSeite() {
         {kleidFilterSichtbar && (
           <>
             {alle && <View style={styles.trenner}>
-              <Text style={styles.trennerTitel}>Nur für Brautkleider</Text>
-              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Brautkleider.</Text>
+              <Text style={styles.trennerTitel}>Nur für Brautkleid</Text>
+              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Artikel dieser Kategorie.</Text>
             </View>}
 
             <Abschnitt titel="Nur das Kleid oder ganzes Set">
