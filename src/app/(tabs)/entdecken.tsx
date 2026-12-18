@@ -12,7 +12,7 @@ const BESCHREIBUNG: Record<Kategorie, string> = {
   Brautschuhe: 'Pumps, Sandaletten, Ballerinas',
   Schleier: 'Kurz, lang, Kathedrale',
   Schmuck: 'Haarschmuck, Ohrringe, Ketten',
-  Accessoires: 'Bolero, Handschuhe, Taschen',
+  Accessoires: 'Haarschmuck, Jacken, Taschen, Lingerie',
 };
 const HINTERGRUND = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 

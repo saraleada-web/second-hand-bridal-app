@@ -73,7 +73,8 @@ export const SCHMUCK_ARTEN_GRUPPEN = [
   { gruppe: 'Weitere Schmuckstücke', arten: ['Fußkettchen', 'Broschen'] },
 ] as const;
 export const ACCESSOIRE_ARTEN = [
-  'Diadem / Tiara', 'Haarreif', 'Haarkamm', 'Haarnadeln', 'Haarspangen', 'Haarkette', 'Einzelne Blüten', 'Schleierbefestigung', 'Diverses',
+  'Diadem / Tiara', 'Haarreif', 'Haarkamm', 'Haarnadeln', 'Haarspangen', 'Haarkette', 'Einzelne Blüten', 'Schleierbefestigung',
+  'Brautjacken', 'Brauttaschen', 'Brautunterwäsche & Lingerie', 'Diverses',
 ] as const;
 export const SCHMUCK_FARBEN = [
   'Silber', 'Gold', 'Roségold', 'Weißgold-Optik', 'Perlmutt', 'Weiß', 'Ivory / Elfenbein', 'Champagner', 'Rosé', 'Kristall', 'Mehrfarbig',
