@@ -5,7 +5,11 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
-import { Extra, EXTRAS, Kategorie, KATEGORIEN, Material, Schnitt, SCHNITTE, Stil, STILE, Umfang, UMFAENGE, Zustand, ZUSTAENDE } from '../../daten';
+import {
+  ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
+  SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
+  VERZIERUNGEN, Zustand, ZUSTAENDE,
+} from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
@@ -28,10 +32,16 @@ export default function Verkaufen() {
   const [schnitt, setSchnitt] = useState<Schnitt | null>(null);
   const [stile, setStile] = useState<Stil[]>([]);
   const [extras, setExtras] = useState<Extra[]>([]);
+  const [farbton, setFarbton] = useState<Farbton | null>(null);
+  // Schuh-Angaben: am Anfang leer, deshalb "Partial" (= noch nicht alles ausgefüllt)
+  const LEERER_SCHUH: Partial<SchuhMerkmale> = { materialien: [], verzierungen: [] };
+  const [schuh, setSchuh] = useState<Partial<SchuhMerkmale>>(LEERER_SCHUH);
   const [preis, setPreis] = useState('');
   const [beschreibung, setBeschreibung] = useState('');
 
   const istKleid = kategorie === 'Brautkleider';
+  const istSchuh = kategorie === 'Brautschuhe';
+  const mitFarbe = istKleid || istSchuh;
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
   function einstellen() {
@@ -40,8 +50,18 @@ export default function Verkaufen() {
     if (!(Number(preis) > 0)) fehler.push('Preis');
     if (istKleid && !umfang) fehler.push('Nur das Kleid oder ganzes Set');
     if (istKleid && !schnitt) fehler.push('Schnitt');
+    if (mitFarbe && !farbton) fehler.push('Farbe');
+    if (istSchuh) {
+      if (!schuh.groesseEU) fehler.push('Schuhgröße');
+      if (!schuh.modell) fehler.push('Schuhart / Modell');
+      if (!schuh.absatzhoehe) fehler.push('Absatzhöhe');
+      if (!schuh.absatzform) fehler.push('Absatzform');
+      if (!schuh.materialien?.length) fehler.push('Material');
+      if (!schuh.passform) fehler.push('Passform');
+      if (!schuh.spitze) fehler.push('Schuhspitze');
+    }
     if (istKleid && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
-    if (material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
+    if (!istSchuh && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length) {
       Alert.alert('Bitte noch ausfüllen', fehler.join('\n'));
       return;
@@ -53,25 +73,27 @@ export default function Verkaufen() {
       marke: marke.trim() || 'ohne Marke',
       preis: Number(preis),
       deGroesse: istKleid ? deGroesse : null,
-      groessenText: istKleid ? undefined : groessenText || 'Einheitsgröße',
+      groessenText: istKleid ? undefined : istSchuh && schuh.groesseEU ? schuhGroesseText(schuh.groesseEU) : groessenText || 'Einheitsgröße',
       km: 0, // eigener Artikel: 0 km entfernt. Echte Entfernungen kommen in Schritt 5.
       ort: 'München',
       kollektion: Number(kollektion) || null,
       zustand,
       gereinigt: istKleid ? gereinigt : null,
       kleid: istKleid && umfang && schnitt ? { umfang, schnitt, stile, extras } : undefined,
-      material: material
-        .filter((m) => m.name.trim())
-        .map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
+      schuh: istSchuh ? (schuh as SchuhMerkmale) : undefined,
+      farbton: mitFarbe && farbton ? farbton : undefined,
+      material: istSchuh
+        ? (schuh.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
+        : material.filter((m) => m.name.trim()).map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
       masse: istKleid && masse.brust
         ? { brust: zahl(masse.brust), taille: zahl(masse.taille), huefte: zahl(masse.huefte), laenge: zahl(masse.laenge) }
         : undefined,
       beschreibung: beschreibung.trim(),
       verkaeuferin: 'Ich',
-      farbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
+      bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH);
     router.navigate('/');
   }
 
@@ -151,11 +173,27 @@ export default function Verkaufen() {
               </Text>
             </View>
           </Feld>
+        ) : istSchuh ? (
+          <>
+            <Auswahl titel="Schuhgröße (EU)" optionen={SCHUHGROESSEN} gewaehlt={schuh.groesseEU} text={(g) => schuhGroesseText(g).replace('EU ', '')}
+              waehlen={(g) => setSchuh({ ...schuh, groesseEU: g })} />
+            <Auswahl titel="Schuhart / Modell" optionen={SCHUH_MODELLE} gewaehlt={schuh.modell} waehlen={(x) => setSchuh({ ...schuh, modell: x })} />
+            <Auswahl titel="Absatzhöhe" optionen={ABSATZHOEHEN} gewaehlt={schuh.absatzhoehe} waehlen={(x) => setSchuh({ ...schuh, absatzhoehe: x })} />
+            <Auswahl titel="Absatzform" optionen={ABSATZFORMEN} gewaehlt={schuh.absatzform} waehlen={(x) => setSchuh({ ...schuh, absatzform: x })} />
+            <MehrfachAuswahl titel="Material (mehrere möglich)" optionen={SCHUH_MATERIALIEN} gewaehlt={schuh.materialien ?? []}
+              aendern={(l) => setSchuh({ ...schuh, materialien: l })} />
+            <Auswahl titel="Passform" optionen={PASSFORMEN} gewaehlt={schuh.passform} waehlen={(x) => setSchuh({ ...schuh, passform: x })} />
+            <Auswahl titel="Schuhspitze" optionen={SCHUHSPITZEN} gewaehlt={schuh.spitze} waehlen={(x) => setSchuh({ ...schuh, spitze: x })} />
+            <MehrfachAuswahl titel="Verzierung (mehrere möglich)" optionen={VERZIERUNGEN} gewaehlt={schuh.verzierungen ?? []}
+              aendern={(l) => setSchuh({ ...schuh, verzierungen: l })} />
+          </>
         ) : (
           <Feld titel="Größe">
-            <Eingabe wert={groessenText} aendern={setGroessenText} platzhalter="z. B. EU 39 oder Einheitsgröße" />
+            <Eingabe wert={groessenText} aendern={setGroessenText} platzhalter="z. B. Einheitsgröße" />
           </Feld>
         )}
+
+        {mitFarbe && <Auswahl titel="Farbe" optionen={FARBTOENE} gewaehlt={farbton ?? undefined} waehlen={setFarbton} />}
 
         {istKleid && (
           <Feld titel="Maße in cm (nach Änderungsschneiderei)">
@@ -170,6 +208,7 @@ export default function Verkaufen() {
           </Feld>
         )}
 
+        {!istSchuh && (
         <Feld titel="Materialzusammensetzung" rechts={`${summe} %`} rechtsFarbe={summe === 100 ? farben.salbeiText : farben.warnung}>
           {material.map((m, i) => (
             <View key={i} style={styles.reihe}>
@@ -194,6 +233,7 @@ export default function Verkaufen() {
             <Text style={styles.linkText}>+ Material hinzufügen</Text>
           </Pressable>
         </Feld>
+        )}
 
         <View style={styles.reihe}>
           <View style={{ flex: 1 }}>
@@ -259,6 +299,37 @@ function Feld(props: { titel: string; rechts?: string; rechtsFarbe?: string; chi
       </View>
       {props.children}
     </View>
+  );
+}
+
+/** Einfachauswahl als Chips: genau eine Option */
+function Auswahl<T extends string | number>(props: { titel: string; optionen: readonly T[]; gewaehlt?: T; waehlen: (x: T) => void; text?: (x: T) => string }) {
+  return (
+    <Feld titel={props.titel}>
+      <View style={styles.chips}>
+        {props.optionen.map((o) => (
+          <Chip key={String(o)} text={props.text ? props.text(o) : String(o)} aktiv={props.gewaehlt === o} onPress={() => props.waehlen(o)} />
+        ))}
+      </View>
+    </Feld>
+  );
+}
+
+/** Mehrfachauswahl als Chips */
+function MehrfachAuswahl<T extends string>(props: { titel: string; optionen: readonly T[]; gewaehlt: T[]; aendern: (l: T[]) => void }) {
+  return (
+    <Feld titel={props.titel}>
+      <View style={styles.chips}>
+        {props.optionen.map((o) => (
+          <Chip
+            key={o}
+            text={o}
+            aktiv={props.gewaehlt.includes(o)}
+            onPress={() => props.aendern(props.gewaehlt.includes(o) ? props.gewaehlt.filter((x) => x !== o) : [...props.gewaehlt, o])}
+          />
+        ))}
+      </View>
+    </Feld>
   );
 }
 

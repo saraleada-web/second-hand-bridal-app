@@ -1,10 +1,13 @@
 // Filter: Kategorie, Umkreis, Größe, Zustand, Preis und die Brautkleid-Merkmale.
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
 import { PreisRegler } from '../components/PreisRegler';
-import { EXTRAS, KATEGORIEN, SCHNITTE, STILE, UMFAENGE, ZUSTAENDE } from '../daten';
+import {
+  ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
+  SCHUHGROESSEN, SCHUHSPITZEN, schuhGroesseText, STILE, UMFAENGE, VERZIERUNGEN, ZUSTAENDE,
+} from '../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
 import { farben, schrift } from '../theme';
 
@@ -18,17 +21,24 @@ function umschalten<T>(liste: T[], wert: T): T[] {
 export default function FilterSeite() {
   const { filter, setFilter, resetFilter, gefilterteArtikel } = useAppZustand();
   const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider';
+  const schuhFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautschuhe';
 
   // Mehrfachauswahl-Chips für eine Liste im Filter
-  const mehrfach = <K extends 'schnitte' | 'stile' | 'extras' | 'zustaende'>(feld: K, optionen: readonly Filter[K][number][]) =>
-    optionen.map((o) => (
-      <Chip
-        key={o}
-        text={o}
-        aktiv={(filter[feld] as string[]).includes(o)}
-        onPress={() => setFilter({ [feld]: umschalten(filter[feld] as string[], o) } as Partial<Filter>)}
-      />
-    ));
+  type ListenFeld = {
+    [K in keyof Filter]: Filter[K] extends (string | number)[] ? K : never;
+  }[keyof Filter];
+  const mehrfach = (feld: ListenFeld, optionen: readonly (string | number)[], text?: (o: any) => string) =>
+    optionen.map((o) => {
+      const liste = filter[feld] as (string | number)[];
+      return (
+        <Chip
+          key={String(o)}
+          text={text ? text(o) : String(o)}
+          aktiv={liste.includes(o)}
+          onPress={() => setFilter({ [feld]: umschalten(liste, o) } as Partial<Filter>)}
+        />
+      );
+    });
 
   return (
     <View style={styles.seite}>
@@ -56,6 +66,23 @@ export default function FilterSeite() {
           />
         </View>
 
+        <View style={{ gap: 10 }}>
+          <Text style={styles.titel}>Marke</Text>
+          <TextInput
+            value={filter.marke}
+            onChangeText={(t) => setFilter({ marke: t })}
+            placeholder="z. B. Pronovias"
+            placeholderTextColor={farben.grau}
+            style={styles.eingabe}
+          />
+        </View>
+
+        {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && filter.kategorie !== 'Accessoires' && (
+          <Abschnitt titel="Farbe">{mehrfach('farbtoene', FARBTOENE)}</Abschnitt>
+        )}
+
+        {filter.kategorie !== 'Brautschuhe' && (
+        <>
         <Abschnitt titel="Größensystem">
           {GROESSENSYSTEME.map((s) => (
             <Chip key={s} text={s} rund={false} aktiv={filter.groessenSystem === s} onPress={() => setFilter({ groessenSystem: s })} />
@@ -86,6 +113,9 @@ export default function FilterSeite() {
           </View>
         )}
 
+        </>
+        )}
+
         <Abschnitt titel="Zustand">{mehrfach('zustaende', ZUSTAENDE)}</Abschnitt>
 
         {kleidFilterSichtbar && (
@@ -111,6 +141,23 @@ export default function FilterSeite() {
               <Chip text="Ja, nur gereinigte" aktiv={filter.nurGereinigt} onPress={() => setFilter({ nurGereinigt: true })} />
               <Chip text="Nicht unbedingt" aktiv={!filter.nurGereinigt} onPress={() => setFilter({ nurGereinigt: false })} />
             </Abschnitt>
+          </>
+        )}
+
+        {schuhFilterSichtbar && (
+          <>
+            <View style={styles.trenner}>
+              <Text style={styles.trennerTitel}>Nur für Brautschuhe</Text>
+              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Brautschuhe.</Text>
+            </View>
+            <Abschnitt titel="Schuhgröße (EU)">{mehrfach('schuhGroessen', SCHUHGROESSEN, (g) => schuhGroesseText(g).replace('EU ', ''))}</Abschnitt>
+            <Abschnitt titel="Schuhart / Modell">{mehrfach('modelle', SCHUH_MODELLE)}</Abschnitt>
+            <Abschnitt titel="Absatzhöhe">{mehrfach('absatzhoehen', ABSATZHOEHEN)}</Abschnitt>
+            <Abschnitt titel="Absatzform">{mehrfach('absatzformen', ABSATZFORMEN)}</Abschnitt>
+            <Abschnitt titel="Material">{mehrfach('schuhMaterialien', SCHUH_MATERIALIEN)}</Abschnitt>
+            <Abschnitt titel="Passform">{mehrfach('passformen', PASSFORMEN)}</Abschnitt>
+            <Abschnitt titel="Schuhspitze">{mehrfach('spitzen', SCHUHSPITZEN)}</Abschnitt>
+            <Abschnitt titel="Verzierung">{mehrfach('verzierungen', VERZIERUNGEN)}</Abschnitt>
           </>
         )}
 
@@ -152,6 +199,10 @@ const styles = StyleSheet.create({
   umrechnungZelle: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8 },
   umrechnungAktiv: { backgroundColor: farben.bordeauxHell },
   klein: { fontSize: 12, color: farben.grau },
+  eingabe: {
+    minHeight: 46, borderWidth: 1, borderColor: farben.linie, borderRadius: 12, paddingHorizontal: 12,
+    backgroundColor: farben.weiss, fontSize: 15, color: farben.text,
+  },
   wert: { fontSize: 17, fontWeight: '600', color: farben.text },
   trenner: { borderTopWidth: 1, borderTopColor: farben.linie, paddingTop: 20, gap: 4 },
   trennerTitel: { fontFamily: schrift.titel, fontSize: 24, color: farben.bordeaux },

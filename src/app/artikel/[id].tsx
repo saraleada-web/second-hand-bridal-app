@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelZeichnung, HerzIcon } from '../../components/Icons';
-import { preisText } from '../../daten';
+import { preisText, schuhGroesseText } from '../../daten';
 import { inAllenSystemen } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
@@ -26,7 +26,7 @@ export default function ArtikelDetail() {
   return (
     <View style={styles.seite}>
       <ScrollView>
-        <View style={[styles.bild, { backgroundColor: a.farbe }]}>
+        <View style={[styles.bild, { backgroundColor: a.bildFarbe }]}>
           <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
           <Pressable onPress={() => favoritUmschalten(a.id)} accessibilityLabel="Merken" style={styles.herz}>
             <HerzIcon farbe={farben.bordeaux} groesse={20} gefuellt={favoriten.includes(a.id)} />
@@ -54,9 +54,26 @@ export default function ArtikelDetail() {
             <Abschnitt titel="Das Kleid">
               <View style={styles.merkmale}>
                 <Merkmal name="Umfang" wert={a.kleid.umfang} />
+                {a.farbton && <Merkmal name="Farbe" wert={a.farbton} />}
                 <Merkmal name="Schnitt" wert={a.kleid.schnitt} />
                 {a.kleid.stile.length > 0 && <Merkmal name="Stil" wert={a.kleid.stile.join(', ')} />}
                 {a.kleid.extras.length > 0 && <Merkmal name="Extras" wert={a.kleid.extras.join(', ')} />}
+              </View>
+            </Abschnitt>
+          )}
+
+          {a.schuh && (
+            <Abschnitt titel="Der Schuh">
+              <View style={styles.merkmale}>
+                <Merkmal name="Größe" wert={schuhGroesseText(a.schuh.groesseEU)} />
+                <Merkmal name="Modell" wert={a.schuh.modell} />
+                {a.farbton && <Merkmal name="Farbe" wert={a.farbton} />}
+                <Merkmal name="Absatzhöhe" wert={a.schuh.absatzhoehe} />
+                <Merkmal name="Absatzform" wert={a.schuh.absatzform} />
+                <Merkmal name="Material" wert={a.schuh.materialien.join(', ')} />
+                <Merkmal name="Passform" wert={a.schuh.passform} />
+                <Merkmal name="Schuhspitze" wert={a.schuh.spitze} />
+                {a.schuh.verzierungen.length > 0 && <Merkmal name="Verzierung" wert={a.schuh.verzierungen.join(', ')} />}
               </View>
             </Abschnitt>
           )}
@@ -91,6 +108,7 @@ export default function ArtikelDetail() {
             </Abschnitt>
           )}
 
+          {!a.schuh && (
           <Abschnitt titel="Material">
             <View style={styles.balken}>
               {a.material.map((m, i) => (
@@ -103,6 +121,7 @@ export default function ArtikelDetail() {
               </Text>
             ))}
           </Abschnitt>
+          )}
 
           <Abschnitt titel="Beschreibung">
             <Text style={[styles.text, { lineHeight: 21 }]}>{a.beschreibung}</Text>

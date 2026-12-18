@@ -25,6 +25,44 @@ export type Extra = (typeof EXTRAS)[number];
 
 export type KleidMerkmale = { umfang: Umfang; schnitt: Schnitt; stile: Stil[]; extras: Extra[] };
 
+// Farbe: gleiche Liste für Brautkleider und Brautschuhe
+export const FARBTOENE = [
+  'Weiß', 'Ivory / Elfenbein', 'Creme', 'Champagner', 'Nude', 'Beige',
+  'Roségold', 'Gold', 'Silber', 'Rosé', 'Schwarz', 'Bunt',
+] as const;
+export type Farbton = (typeof FARBTOENE)[number];
+
+// Merkmale nur für Brautschuhe
+export const SCHUH_MODELLE = [
+  'Pumps', 'Sandalen', 'High Heels', 'Slingpumps', 'Ballerinas', 'Sneaker',
+  'Brautstiefeletten', 'Mules', 'Peep-Toe', 'Flache Brautschuhe',
+] as const;
+export const ABSATZHOEHEN = ['Flach (0–2 cm)', 'Niedrig (2–4 cm)', 'Mittel (4–6 cm)', 'Hoch (6–8 cm)', 'Sehr hoch (ab 8 cm)'] as const;
+export const SCHUH_MATERIALIEN = ['Satin', 'Leder', 'Veloursleder', 'Kunstleder', 'Spitze', 'Mesh / Netzstoff', 'Samt', 'Textil', 'Glitzerstoff'] as const;
+export const ABSATZFORMEN = ['Blockabsatz', 'Stiletto', 'Kitten Heel', 'Keilabsatz', 'Plateau', 'Flach'] as const;
+export const PASSFORMEN = ['Schmal', 'Normal', 'Weit', 'Extraweit'] as const;
+export const SCHUHSPITZEN = ['Spitz', 'Rund', 'Eckig', 'Offen', 'Peep-Toe'] as const;
+export const VERZIERUNGEN = [
+  'Perlen', 'Strass', 'Spitze', 'Glitzer', 'Schleifen', 'Blumen', 'Applikationen', 'Schmucksteine', 'Federn', 'Schlicht / ohne Verzierung',
+] as const;
+/** EU-Schuhgrößen in halben Schritten */
+export const SCHUHGROESSEN = [35, 35.5, 36, 36.5, 37, 37.5, 38, 38.5, 39, 39.5, 40, 40.5, 41, 41.5, 42, 42.5, 43];
+
+export type SchuhMerkmale = {
+  groesseEU: number;
+  modell: (typeof SCHUH_MODELLE)[number];
+  absatzhoehe: (typeof ABSATZHOEHEN)[number];
+  materialien: (typeof SCHUH_MATERIALIEN)[number][];
+  absatzform: (typeof ABSATZFORMEN)[number];
+  passform: (typeof PASSFORMEN)[number];
+  spitze: (typeof SCHUHSPITZEN)[number];
+  verzierungen: (typeof VERZIERUNGEN)[number][];
+};
+
+export function schuhGroesseText(g: number) {
+  return 'EU ' + String(g).replace('.', ',');
+}
+
 export type Material = { name: string; anteil: number };
 
 export type Artikel = {
@@ -47,69 +85,82 @@ export type Artikel = {
   masse?: { brust: number; taille: number; huefte: number; laenge: number };
   /** nur bei Brautkleidern */
   kleid?: KleidMerkmale;
+  /** nur bei Brautschuhen */
+  schuh?: SchuhMerkmale;
+  /** Farbe bei Brautkleidern und Brautschuhen */
+  farbton?: Farbton;
   beschreibung: string;
   verkaeuferin: string;
-  farbe: string;
+  /** Hintergrund der Zeichnung, bis echte Fotos kommen */
+  bildFarbe: string;
 };
 
 export const BEISPIEL_ARTIKEL: Artikel[] = [
   {
     id: '1', kategorie: 'Brautkleider', titel: 'Spitzenkleid in A-Linie mit Schleppe', marke: 'Pronovias', preis: 890,
-    deGroesse: 38, km: 23, ort: 'München-Pasing', kollektion: 2023, zustand: 'Sehr gut', gereinigt: true,
+    deGroesse: 38, km: 23, ort: 'München-Pasing', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: true,
     material: [{ name: 'Polyamid (Spitze)', anteil: 55 }, { name: 'Polyester (Tüll)', anteil: 35 }, { name: 'Seide', anteil: 10 }],
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'A-Linie', stile: ['Romantisch'], extras: ['Mit Schleppe', 'Spitze'] },
     beschreibung: 'Das Kleid meiner Tochter, bei der Hochzeit im Juni getragen. Anprobe bei uns in Pasing gern möglich.',
-    verkaeuferin: 'Andrea K.', farbe: '#F4E9EC',
+    verkaeuferin: 'Andrea K.', bildFarbe: '#F4E9EC',
   },
   {
     id: '2', kategorie: 'Brautkleider', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
-    deGroesse: 36, km: 48, ort: 'Freising', kollektion: 2022, zustand: 'Sehr gut', gereinigt: true,
+    deGroesse: 36, km: 48, ort: 'Freising', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: true,
     material: [{ name: 'Polyester (Satin)', anteil: 100 }],
     masse: { brust: 84, taille: 66, huefte: 92, laenge: 150 },
     kleid: { umfang: 'Nur das Kleid', schnitt: 'Meerjungfrau (Mermaid)', stile: ['Glamour', 'Figurbetont'], extras: ['Ohne Schleppe'] },
     beschreibung: 'Schlichtes, elegantes Kleid. Saum für 1,65 m gekürzt.',
-    verkaeuferin: 'Monika S.', farbe: '#F5EFE6',
+    verkaeuferin: 'Monika S.', bildFarbe: '#F5EFE6',
   },
   {
     id: '3', kategorie: 'Brautschuhe', titel: 'Satin-Pumps in Elfenbein', marke: 'Rainbow Club', preis: 65,
-    deGroesse: null, groessenText: 'EU 39', km: 12, ort: 'München-Sendling', kollektion: 2023, zustand: 'Sehr gut', gereinigt: null,
+    deGroesse: null, groessenText: 'EU 39', km: 12, ort: 'München-Sendling', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: null,
+    schuh: { groesseEU: 39, modell: 'Pumps', absatzhoehe: 'Sehr hoch (ab 8 cm)', materialien: ['Satin'], absatzform: 'Stiletto', passform: 'Normal', spitze: 'Spitz', verzierungen: ['Schlicht / ohne Verzierung'] },
     material: [{ name: 'Satin', anteil: 100 }],
-    beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', farbe: '#F1ECE4',
+    beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', bildFarbe: '#F1ECE4',
   },
   {
     id: '4', kategorie: 'Brautkleider', titel: 'Boho-Kleid aus Chiffon', marke: 'Kaviar Gauche', preis: 640,
-    deGroesse: 40, km: 97, ort: 'Augsburg', kollektion: 2021, zustand: 'Gut', gereinigt: false,
+    deGroesse: 40, km: 97, ort: 'Augsburg', kollektion: 2021, zustand: 'Gut', farbton: 'Creme', gereinigt: false,
     material: [{ name: 'Seide (Chiffon)', anteil: 70 }, { name: 'Polyamid (Spitze)', anteil: 30 }],
     masse: { brust: 92, taille: 74, huefte: 100, laenge: 148 },
     kleid: { umfang: 'Nur das Kleid', schnitt: 'Boho-Kleid', stile: ['Romantisch'], extras: ['Ohne Schleppe', 'Spitze', 'Blüten oder 3D-Stickerei'] },
-    beschreibung: 'Leichtes Sommerkleid, kleine Gebrauchsspuren am Saum.', verkaeuferin: 'Petra M.', farbe: '#F3EDEE',
+    beschreibung: 'Leichtes Sommerkleid, kleine Gebrauchsspuren am Saum.', verkaeuferin: 'Petra M.', bildFarbe: '#F3EDEE',
   },
   {
     id: '5', kategorie: 'Schleier', titel: 'Kathedralschleier 3 m', marke: 'ohne Marke', preis: 120,
     deGroesse: null, groessenText: 'Einheitsgröße', km: 31, ort: 'Dachau', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
     material: [{ name: 'Tüll', anteil: 100 }],
-    beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', farbe: '#F7F3EC',
+    beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', bildFarbe: '#F7F3EC',
   },
   {
     id: '6', kategorie: 'Brautkleider', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
-    deGroesse: 42, km: 134, ort: 'Regensburg', kollektion: 2022, zustand: 'Sehr gut', gereinigt: true,
+    deGroesse: 42, km: 134, ort: 'Regensburg', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Weiß', gereinigt: true,
     material: [{ name: 'Polyester (Tüll)', anteil: 80 }, { name: 'Polyamid', anteil: 20 }],
     masse: { brust: 96, taille: 78, huefte: 104, laenge: 154 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'Prinzessinnenkleid', stile: ['Luxuriös / Old Money', 'Glamour'], extras: ['Mit Schleppe', 'Glitzer', 'Perlen'] },
-    beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', farbe: '#F2EAE2',
+    beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', bildFarbe: '#F2EAE2',
   },
   {
     id: '7', kategorie: 'Schmuck', titel: 'Haarkamm mit Perlen', marke: 'ohne Marke', preis: 45,
     deGroesse: null, groessenText: 'Einheitsgröße', km: 18, ort: 'Germering', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
     material: [{ name: 'Messing vergoldet', anteil: 100 }],
-    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', farbe: '#F4E9EC',
+    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F4E9EC',
+  },
+  {
+    id: '9', kategorie: 'Brautschuhe', titel: 'Sandalen mit Blockabsatz und Perlen', marke: 'Menbur', preis: 49,
+    deGroesse: null, groessenText: 'EU 38,5', km: 42, ort: 'Erding', kollektion: 2024, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: null,
+    schuh: { groesseEU: 38.5, modell: 'Sandalen', absatzhoehe: 'Mittel (4–6 cm)', materialien: ['Satin', 'Mesh / Netzstoff'], absatzform: 'Blockabsatz', passform: 'Normal', spitze: 'Offen', verzierungen: ['Perlen'] },
+    material: [{ name: 'Satin', anteil: 100 }],
+    beschreibung: 'Bequem zum Durchtanzen, nur bei der Trauung getragen.', verkaeuferin: 'Claudia R.', bildFarbe: '#F5EFE6',
   },
   {
     id: '8', kategorie: 'Brautkleider', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,
-    deGroesse: 44, km: 175, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', gereinigt: false,
+    deGroesse: 44, km: 175, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', farbton: 'Weiß', gereinigt: false,
     material: [{ name: 'Polyester', anteil: 100 }],
-    beschreibung: 'Liegt außerhalb von 150 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', farbe: '#F5EFE6',
+    beschreibung: 'Liegt außerhalb von 150 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6',
   },
 ];
 

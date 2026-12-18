@@ -20,7 +20,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
   return (
     <Link href={`/artikel/${artikel.id}`} asChild>
       <Pressable style={styles.karte}>
-        <View style={[styles.bild, { backgroundColor: artikel.farbe }]}>
+        <View style={[styles.bild, { backgroundColor: artikel.bildFarbe }]}>
           <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.gold} groesse={120} />
           <Pressable
             onPress={() => favoritUmschalten(artikel.id)}

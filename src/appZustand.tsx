@@ -1,7 +1,7 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
-import { Artikel, BEISPIEL_ARTIKEL, Extra, Kategorie, Schnitt, Stil, Umfang, Zustand } from './daten';
+import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { MAX_UMKREIS_KM } from './theme';
 
@@ -22,6 +22,18 @@ export type Filter = {
   extras: Extra[];
   /** true = nur professionell gereinigte Kleider, false = nicht unbedingt */
   nurGereinigt: boolean;
+  // für alle:
+  farbtoene: Farbton[];
+  marke: string;
+  // nur für Brautschuhe:
+  schuhGroessen: number[];
+  modelle: SchuhMerkmale['modell'][];
+  absatzhoehen: SchuhMerkmale['absatzhoehe'][];
+  schuhMaterialien: SchuhMerkmale['materialien'];
+  absatzformen: SchuhMerkmale['absatzform'][];
+  passformen: SchuhMerkmale['passform'][];
+  spitzen: SchuhMerkmale['spitze'][];
+  verzierungen: SchuhMerkmale['verzierungen'];
 };
 
 export const MAX_PREIS = 5000;
@@ -40,7 +52,28 @@ export const STANDARD_FILTER: Filter = {
   stile: [],
   extras: [],
   nurGereinigt: false,
+  farbtoene: [],
+  marke: '',
+  schuhGroessen: [],
+  modelle: [],
+  absatzhoehen: [],
+  schuhMaterialien: [],
+  absatzformen: [],
+  passformen: [],
+  spitzen: [],
+  verzierungen: [],
 };
+
+/** Ist mindestens ein Filter gesetzt, der nur für Brautschuhe gilt? */
+export function schuhFilterAktiv(f: Filter): boolean {
+  return [f.schuhGroessen, f.modelle, f.absatzhoehen, f.schuhMaterialien, f.absatzformen, f.passformen, f.spitzen, f.verzierungen]
+    .some((liste) => liste.length > 0);
+}
+
+/** Passt mindestens ein Wert? (Leere Auswahl = alles passt) */
+function eineVon<T>(auswahl: T[], werte: T[]) {
+  return auswahl.length === 0 || auswahl.some((x) => werte.includes(x));
+}
 
 /** Ist mindestens ein Filter gesetzt, der nur für Brautkleider gilt? */
 export function kleidFilterAktiv(f: Filter): boolean {
@@ -79,6 +112,21 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
     if (f.extras.length > 0 && !f.extras.every((e) => k.extras.includes(e))) return false;
     if (f.nurGereinigt && a.gereinigt !== true) return false;
   }
+  // Brautschuh-Filter: genauso, andere Artikel fallen dann weg.
+  if (schuhFilterAktiv(f)) {
+    const s = a.schuh;
+    if (a.kategorie !== 'Brautschuhe' || !s) return false;
+    if (!eineVon(f.schuhGroessen, [s.groesseEU])) return false;
+    if (!eineVon(f.modelle, [s.modell])) return false;
+    if (!eineVon(f.absatzhoehen, [s.absatzhoehe])) return false;
+    if (!eineVon(f.schuhMaterialien, s.materialien)) return false;
+    if (!eineVon(f.absatzformen, [s.absatzform])) return false;
+    if (!eineVon(f.passformen, [s.passform])) return false;
+    if (!eineVon(f.spitzen, [s.spitze])) return false;
+    if (!eineVon(f.verzierungen, s.verzierungen)) return false;
+  }
+  if (f.farbtoene.length > 0 && (!a.farbton || !f.farbtoene.includes(a.farbton))) return false;
+  if (f.marke.trim() && !a.marke.toLowerCase().includes(f.marke.trim().toLowerCase())) return false;
   if (f.suche.trim()) {
     const text = `${a.titel} ${a.marke} ${a.material.map((m) => m.name).join(' ')}`.toLowerCase();
     if (!text.includes(f.suche.trim().toLowerCase())) return false;
