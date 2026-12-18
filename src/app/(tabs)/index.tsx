@@ -4,8 +4,9 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
+import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
-import { FilterIcon, PinIcon, SucheIcon } from '../../components/Icons';
+import { FilterIcon, SucheIcon } from '../../components/Icons';
 import { KATEGORIEN } from '../../daten';
 import { farben, MAX_UMKREIS_KM, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
@@ -15,12 +16,7 @@ export default function Entdecken() {
   const kopf = (
     <View style={styles.kopf}>
       <View style={[styles.zeile, { justifyContent: 'flex-end' }]}>
-        <Link href="/umkreis" asChild>
-          <Pressable style={styles.ort} accessibilityLabel={`Umkreis ${filter.umkreisKm} Kilometer ändern`}>
-            <PinIcon farbe={farben.bordeaux} groesse={16} />
-            <Text style={styles.ortText}>{filter.umkreisKm} km</Text>
-          </Pressable>
-        </Link>
+        <UmkreisBubble />
       </View>
 
       <View style={styles.zeile}>
@@ -80,11 +76,6 @@ const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   kopf: { gap: 14, paddingTop: 12 },
   zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  ort: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12,
-    borderRadius: 999, backgroundColor: farben.bordeauxHell,
-  },
-  ortText: { color: farben.bordeaux, fontSize: 13, fontWeight: '500' },
   suche: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14,
     borderRadius: 14, borderWidth: 1, borderColor: farben.linie, backgroundColor: farben.weiss,

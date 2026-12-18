@@ -1,10 +1,11 @@
 // Entdecken: bunt gemischte Artikel aus allen Kategorien, wie ein Schaufenster.
 // Nur der Umkreis zählt (nie mehr als 150 km), die übrigen Filter der Startseite nicht.
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { passtZumFilter, STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
+import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Artikel } from '../../daten';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
@@ -38,7 +39,10 @@ export default function Entdecken() {
         onRefresh={() => setRunde((r) => r + 1)}
         ListHeaderComponent={
           <>
-            <Text style={styles.titel}>Entdecken</Text>
+            <View style={styles.zeile}>
+              <Text style={styles.titel}>Entdecken</Text>
+              <UmkreisBubble />
+            </View>
             <Text style={styles.untertitel}>Von allem ein bisschen, alles in {filter.umkreisKm} km Umkreis.</Text>
           </>
         }
@@ -53,6 +57,7 @@ export default function Entdecken() {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
+  zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titel: { fontFamily: schrift.titel, fontSize: 32, color: farben.bordeaux },
   untertitel: { fontSize: 14, color: farben.grau, marginTop: 4, marginBottom: 4 },
 });
