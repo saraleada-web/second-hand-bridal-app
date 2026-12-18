@@ -106,3 +106,13 @@ export function ChatIcon({ farbe, groesse = 22 }: IconProps) {
     </Svg>
   );
 }
+
+// Funkeln (für den Reiter Tipps)
+export function FunkelnIcon({ farbe, groesse = 22 }: IconProps) {
+  return (
+    <Svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke={farbe} strokeWidth={2} strokeLinejoin="round">
+      <Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <Path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
+    </Svg>
+  );
+}
