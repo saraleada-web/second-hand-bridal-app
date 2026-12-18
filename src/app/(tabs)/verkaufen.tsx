@@ -5,12 +5,13 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
+import { MarkenAuswahl } from '../../components/MarkenAuswahl';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
   SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
   VERZIERUNGEN, Zustand, ZUSTAENDE, SCHUH_STILE,
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SchleierMerkmale,
-  ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
+  BRAUTKLEID_MARKEN, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
@@ -18,7 +19,7 @@ import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme'
 const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
-  const { artikelHinzufuegen } = useAppZustand();
+  const { artikelHinzufuegen, eigeneMarken } = useAppZustand();
   const [kategorie, setKategorie] = useState<Kategorie>('Brautkleider');
   const [titel, setTitel] = useState('');
   const [marke, setMarke] = useState('');
@@ -58,7 +59,9 @@ export default function Verkaufen() {
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
     if (!titel.trim()) fehler.push('Titel');
-    if (!marke.trim()) fehler.push('Marke (oder „ohne Marke“)');
+    if (!marke.trim()) fehler.push(istKleid ? 'Marke (oder „Unbekannt“)' : 'Marke (oder „ohne Marke“)');
+    if (istKleid && marke.trim() && ![...BRAUTKLEID_MARKEN, ...eigeneMarken].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
+      fehler.push('Marke aus der Liste wählen oder als neue Marke anlegen');
     if (istKleid && deGroesse === null) fehler.push('Größe');
     if (!(Number(preis) > 0)) fehler.push('Preis');
     if (!zustand) fehler.push('Zustand');
@@ -151,8 +154,14 @@ export default function Verkaufen() {
           <Eingabe wert={titel} aendern={setTitel} platzhalter="z. B. Spitzenkleid in A-Linie" />
         </Feld>
         <Feld titel="Marke *">
-          <Eingabe wert={marke} aendern={setMarke} platzhalter="z. B. Pronovias" />
-          <Text style={styles.klein}>Keine Marke bekannt? Dann schreib „ohne Marke“.</Text>
+          {istKleid ? (
+            <MarkenAuswahl wert={marke} aendern={setMarke} neueErlaubt />
+          ) : (
+            <>
+              <Eingabe wert={marke} aendern={setMarke} platzhalter="z. B. Rainbow Club" />
+              <Text style={styles.klein}>Keine Marke bekannt? Dann schreib „ohne Marke“.</Text>
+            </>
+          )}
         </Feld>
 
         {istKleid && (

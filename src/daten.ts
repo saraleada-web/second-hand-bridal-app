@@ -122,6 +122,17 @@ export type SchleierMerkmale = {
 // Stil bei Brautschuhen (Annahme: gleiche Liste wie beim Schleier)
 export const SCHUH_STILE = SCHLEIER_STILE;
 
+// Brautkleid-Marken zum Vorauswählen (alphabetisch, „Unbekannt“ am Ende).
+// Nutzerinnen können zusätzlich eigene Marken anlegen (siehe appZustand.tsx).
+export const BRAUTKLEID_MARKEN = [
+  'Adore by Justin Alexander', 'Adriana Alier', 'Aire Barcelona', 'Allure Bridals', 'Alma Novia', 'Amsale', 'Anna Kara',
+  'Atelier Émè', 'Berta', 'Bianco Evento', 'Casablanca Bridal', 'Demetrios', 'Eddy K', 'Elizabeth Passion', 'Enzoani',
+  'Evie Young', 'House of St. Patrick', 'Jarice', 'Justin Alexander', 'Kleemeier', 'Ladybird', 'Lilly', 'Lohrengel',
+  'Madi Lane', 'Maggie Sottero', 'Marylise', 'Milla Nova', 'Modeca', 'Oscar de la Renta', 'Pronovias', 'Randy Fenoli',
+  'Rembo Styling', 'Rosa Clará', 'Sincerity Bridal', 'Sottero and Midgley', 'Tina Valerdi', 'Très Chic', 'Vera Wang',
+  'Watters', 'Unbekannt',
+];
+
 export type Material = { name: string; anteil: number };
 
 export type Artikel = {

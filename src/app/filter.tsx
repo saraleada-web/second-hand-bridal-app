@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
+import { MarkenAuswahl } from '../components/MarkenAuswahl';
 import { PreisRegler } from '../components/PreisRegler';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
@@ -73,13 +74,17 @@ export default function FilterSeite() {
 
         <View style={{ gap: 10 }}>
           <Text style={styles.titel}>Marke</Text>
-          <TextInput
-            value={filter.marke}
-            onChangeText={(t) => setFilter({ marke: t })}
-            placeholder="z. B. Pronovias"
-            placeholderTextColor={farben.grau}
-            style={styles.eingabe}
-          />
+          {filter.kategorie === 'Brautkleider' ? (
+            <MarkenAuswahl wert={filter.marke} aendern={(m) => setFilter({ marke: m })} />
+          ) : (
+            <TextInput
+              value={filter.marke}
+              onChangeText={(t) => setFilter({ marke: t })}
+              placeholder="z. B. Pronovias"
+              placeholderTextColor={farben.grau}
+              style={styles.eingabe}
+            />
+          )}
         </View>
 
         {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && filter.kategorie !== 'Accessoires' && (

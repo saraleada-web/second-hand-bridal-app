@@ -132,6 +132,9 @@ type AppZustand = {
   artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => void;
   favoriten: string[];
   favoritUmschalten: (id: string) => void;
+  /** von Nutzerinnen neu angelegte Marken */
+  eigeneMarken: string[];
+  markeAnlegen: (name: string) => void;
 };
 
 const Kontext = createContext<AppZustand | null>(null);
@@ -205,6 +208,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [filter, setFilterState] = useState<Filter>(STANDARD_FILTER);
   const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIEL_ARTIKEL);
   const [favoriten, setFavoriten] = useState<string[]>([]);
+  const [eigeneMarken, setEigeneMarken] = useState<string[]>([]);
 
   const wert = useMemo<AppZustand>(
     () => ({
@@ -217,8 +221,11 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       favoriten,
       favoritUmschalten: (id) =>
         setFavoriten((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
+      eigeneMarken,
+      markeAnlegen: (name) =>
+        setEigeneMarken((alt) => (alt.some((m) => m.toLowerCase() === name.toLowerCase()) ? alt : [...alt, name])),
     }),
-    [filter, alleArtikel, favoriten],
+    [filter, alleArtikel, favoriten, eigeneMarken],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
