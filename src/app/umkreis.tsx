@@ -1,15 +1,18 @@
 // Umkreis wählen: öffnet sich über den km-Knopf auf der Startseite.
-// Schieberegler auf den Kilometer genau (höchstens 1000 km), dazu die Standort-Freigabe.
+// Schieberegler auf den Kilometer genau (höchstens 1000 km), Karte mit Umkreis und die Standort-Freigabe.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { passtZumFilter, useAppZustand } from '../appZustand';
+import { KarteUmkreis } from '../components/KarteUmkreis';
 import { KmRegler } from '../components/KmRegler';
 import { StandortFreigabe } from '../components/StandortFreigabe';
 import { farben, MAX_UMKREIS_KM, schrift } from '../theme';
 
 export default function Umkreis() {
-  const { filter, setFilter, alleArtikel } = useAppZustand();
+  const { filter, setFilter, alleArtikel, standort } = useAppZustand();
+  // Mitte der Karte: eigener Standort, sonst vorerst Linz als Beispiel
+  const mitte = standort.status === 'erlaubt' ? standort : { breite: 48.306, laenge: 14.286 };
   const [km, setKm] = useState(filter.umkreisKm);
 
   // So viele Artikel würde sie mit dieser Auswahl sehen
@@ -28,6 +31,10 @@ export default function Umkreis() {
           <Text style={styles.einheit}>km</Text>
         </View>
         <KmRegler min={1} max={MAX_UMKREIS_KM} wert={km} aendern={setKm} />
+        <KarteUmkreis mitte={mitte} km={km} />
+        {standort.status !== 'erlaubt' && (
+          <Text style={styles.untertitel}>Die Karte zeigt Linz als Beispiel, bis du deinen Standort freigibst.</Text>
+        )}
       </ScrollView>
 
       <View style={styles.fuss}>

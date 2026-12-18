@@ -6,6 +6,7 @@ import { Chip } from '../../components/Chip';
 import { useAppZustand } from '../../appZustand';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { HerzPille } from '../../components/LikePille';
+import { KarteUmkreis } from '../../components/KarteUmkreis';
 import { KmRegler } from '../../components/KmRegler';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
@@ -53,6 +54,11 @@ export default function Tipps() {
                     Dienstleister bis <Text style={{ color: farben.bordeaux }}>{km} km</Text> von {hochzeitsort.name}
                   </Text>
                   <KmRegler min={1} max={MAX_KM_TIPPS} wert={km} aendern={setKm} />
+                  <KarteUmkreis
+                    mitte={hochzeitsort}
+                    km={km}
+                    punkte={liste.map((d) => ({ id: d.id, titel: d.name, breite: d.breite, laenge: d.laenge }))}
+                  />
                 </>
               )}
             </View>
