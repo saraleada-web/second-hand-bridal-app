@@ -6,7 +6,6 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { istGeboostet, STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
-import { StandortFreigabe } from '../../components/StandortFreigabe';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
 import { FilterIcon, SucheIcon } from '../../components/Icons';
@@ -24,7 +23,7 @@ function mischen(liste: Artikel[]): Artikel[] {
 }
 
 export default function Entdecken() {
-  const { filter, setFilter, gefilterteArtikel, standort } = useAppZustand();
+  const { filter, setFilter, gefilterteArtikel } = useAppZustand();
   const [runde, setRunde] = useState(0); // Herunterziehen mischt neu
 
   // Ist außer dem Umkreis noch kein Filter gesetzt? Dann bunt gemischt anzeigen.
@@ -44,7 +43,6 @@ export default function Entdecken() {
       <View style={{ alignItems: 'center' }}>
         <UmkreisBubble />
       </View>
-      {standort.status !== 'erlaubt' && <StandortFreigabe />}
 
       <View style={styles.zeile}>
         <View style={styles.suche}>
