@@ -191,8 +191,9 @@ export default function Verkaufen() {
         <View style={styles.hinweisGold}>
           <Text style={[styles.hinweisText, { color: farben.text }]}>
             Die ersten {GRATIS_TAGE} Tage stellst du kostenlos ein. Danach kostet es {euro(JAHRESGEBUEHR_EURO)} pro Jahr für dein
-            Konto, egal wie viele Artikel.{'\n\n'}Start-Aktion: In {START_AKTION.staedte.join(', ')} stellen die ersten{' '}
-            {START_AKTION.plaetzeJeStadt} Verkäuferinnen je Stadt {START_AKTION.monate} Monate kostenlos ein.
+            Konto, egal wie viele Artikel.{'\n\n'}Start-Aktion: In {START_AKTION.staedte.join(', ')} bekommen die ersten{' '}
+            {START_AKTION.plaetzeJeStadt} Verkäuferinnen je Stadt einen Aktionscode für {START_AKTION.monate} weitere Gratis-Monate.
+            Einlösen kannst du ihn in deinem Profil.
           </Text>
         </View>
 

@@ -14,7 +14,15 @@ export const START_AKTION = {
   plaetzeJeStadt: 70,
   /** so viele Monate gratis */
   monate: 3,
+  /** Codes, die man vor dem Bezahlen eingeben kann (einer je Stadt, Groß-/Kleinschreibung egal).
+   *  Ob noch einer der 70 Plätze frei ist, prüft später der Server. */
+  codes: { WIEN70: 'Wien', GRAZ70: 'Graz', LINZ70: 'Linz', SALZBURG70: 'Salzburg', INNSBRUCK70: 'Innsbruck' } as Record<string, string>,
 };
+
+/** Prüft einen Aktionscode. Gibt die Stadt zurück oder null, wenn der Code nicht gilt. */
+export function aktionscodePruefen(code: string): string | null {
+  return START_AKTION.codes[code.trim().toUpperCase()] ?? null;
+}
 
 /** Booster: Preis in Euro pro Artikel, je Kategorie (egal wie teuer der Artikel ist) */
 export const BOOSTER_EURO_BRAUTKLEID = 4.99;

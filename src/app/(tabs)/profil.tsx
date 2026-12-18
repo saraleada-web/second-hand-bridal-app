@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
+import { MitgliedschaftBox } from '../../components/MitgliedschaftBox';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
@@ -30,6 +31,8 @@ export default function Profil() {
             <Text style={styles.grau}>München · Anmeldung kommt in Schritt 3</Text>
           </View>
         </View>
+
+        <MitgliedschaftBox />
 
         <View style={styles.tabs}>
           {(['anzeigen', 'favoriten'] as const).map((t) => (
