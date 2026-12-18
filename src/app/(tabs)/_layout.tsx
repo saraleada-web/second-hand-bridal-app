@@ -1,4 +1,4 @@
-// Die schwebende Leiste unten: Entdecken, Verkaufen, Tipps, Chat, Profil.
+// Die schwebende Leiste unten: Entdecken, Tipps, Verkaufen (Mitte), Chat, Profil.
 import { Tabs } from 'expo-router/tabs';
 import { ChatIcon, FunkelnIcon, HausIcon, PersonIcon, PlusIcon } from '../../components/Icons';
 import { farben, schrift } from '../../theme';
@@ -36,8 +36,8 @@ export default function TabsLayout() {
         name="index"
         options={{ title: 'Entdecken', tabBarIcon: ({ color, focused }) => <HausIcon farbe={String(color)} gefuellt={focused} /> }}
       />
-      <Tabs.Screen name="verkaufen" options={{ title: 'Verkaufen', tabBarIcon: ({ color }) => <PlusIcon farbe={String(color)} /> }} />
       <Tabs.Screen name="tipps" options={{ title: 'Tipps', tabBarIcon: ({ color }) => <FunkelnIcon farbe={String(color)} /> }} />
+      <Tabs.Screen name="verkaufen" options={{ title: 'Verkaufen', tabBarIcon: ({ color }) => <PlusIcon farbe={String(color)} /> }} />
       <Tabs.Screen name="chat" options={{ title: 'Chat', tabBarIcon: ({ color }) => <ChatIcon farbe={String(color)} /> }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color }) => <PersonIcon farbe={String(color)} /> }} />
     </Tabs>
