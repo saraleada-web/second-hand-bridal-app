@@ -46,6 +46,7 @@ export default function Verkaufen() {
   const [schleierCm, setSchleierCm] = useState('');
   const [preis, setPreis] = useState('');
   const [fotos, setFotos] = useState<string[]>([]);
+  const [fehlerListe, setFehlerListe] = useState<string[]>([]);
   const [beschreibung, setBeschreibung] = useState('');
 
   const istKleid = kategorie === 'Brautkleider';
@@ -101,9 +102,10 @@ export default function Verkaufen() {
     if (mitReinigung && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
     if ((istKleid || istKleidungsAcc) && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length || !zustand) {
-      Alert.alert('Bitte noch ausfüllen', fehler.join('\n'));
+      setFehlerListe(fehler);
       return;
     }
+    setFehlerListe([]);
     const zahl = (t: string) => Number(t) || 0;
     artikelHinzufuegen({
       kategorie,
@@ -184,16 +186,16 @@ export default function Verkaufen() {
         <Text style={styles.ueberschrift}>Artikel einstellen</Text>
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
 
+        <Feld titel="Fotos *">
+          <FotoAuswahl fotos={fotos} aendern={setFotos} />
+        </Feld>
+
         <Feld titel="Kategorie">
           <View style={styles.chips}>
             {KATEGORIEN.map((k) => (
               <Chip key={k} text={k} aktiv={kategorie === k} onPress={() => setKategorie(k)} />
             ))}
           </View>
-        </Feld>
-
-        <Feld titel="Fotos *">
-          <FotoAuswahl fotos={fotos} aendern={setFotos} />
         </Feld>
 
         <Feld titel="Titel *">
@@ -390,6 +392,12 @@ export default function Verkaufen() {
           </Text>
         </View>
 
+        {fehlerListe.length > 0 && (
+          <View style={styles.fehler}>
+            <Text style={styles.fehlerTitel}>Bitte fülle alle Pflichtfelder (mit * markiert) aus.</Text>
+            <Text style={styles.fehlerText}>Es fehlt noch: {fehlerListe.join(', ')}</Text>
+          </View>
+        )}
         <Pressable style={styles.knopf} onPress={einstellen}>
           <Text style={styles.knopfText}>Artikel einstellen</Text>
         </Pressable>
@@ -455,6 +463,9 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 }
 
 const styles = StyleSheet.create({
+  fehler: { backgroundColor: '#FDECEC', borderColor: '#D64545', borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
+  fehlerTitel: { color: '#C62828', fontSize: 14, fontWeight: '600' },
+  fehlerText: { color: '#C62828', fontSize: 13, lineHeight: 18 },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   inhalt: { padding: 20, gap: 22, paddingBottom: PLATZ_FUER_LEISTE },
   ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },

@@ -3,6 +3,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { farben, schrift } from '../theme';
+import { KameraIcon } from './Icons';
 
 export const MAX_FOTOS = 30;
 
@@ -47,6 +48,16 @@ export function FotoAuswahl({ fotos, aendern }: Props) {
     if (!ergebnis.canceled) aendern([...fotos, ergebnis.assets[0].uri].slice(0, MAX_FOTOS));
   }
 
+  // Tippen auf die Kachel: erst wählen, ob Kamera oder Galerie
+  function hinzufuegen() {
+    if (frei <= 0) return;
+    Alert.alert('Foto hinzufügen', undefined, [
+      { text: 'Foto aufnehmen', onPress: mitKamera },
+      { text: 'Aus Galerie auswählen', onPress: ausGalerie },
+      { text: 'Abbrechen', style: 'cancel' },
+    ]);
+  }
+
   function entfernen(i: number) {
     aendern(fotos.filter((_, j) => j !== i));
   }
@@ -57,31 +68,27 @@ export function FotoAuswahl({ fotos, aendern }: Props) {
 
   return (
     <View style={{ gap: 10 }}>
-      <View style={styles.knoepfe}>
-        <Pressable style={[styles.knopf, frei <= 0 && styles.aus]} onPress={ausGalerie} disabled={frei <= 0}>
-          <Text style={styles.knopfText}>Aus Galerie wählen</Text>
-        </Pressable>
-        <Pressable style={[styles.knopf, frei <= 0 && styles.aus]} onPress={mitKamera} disabled={frei <= 0}>
-          <Text style={styles.knopfText}>Foto aufnehmen</Text>
-        </Pressable>
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {frei > 0 && (
+          <Pressable style={styles.kachel} onPress={hinzufuegen} accessibilityLabel="Foto hinzufügen">
+            <KameraIcon farbe={farben.bordeaux} />
+            <Text style={styles.kachelText}>Foto hinzufügen</Text>
+          </Pressable>
+        )}
+        {fotos.map((uri, i) => (
+          <Pressable key={uri + i} onPress={() => alsTitelbild(i)}>
+            <Image source={{ uri }} style={styles.foto} />
+            {i === 0 && <Text style={styles.titelbild}>Titelbild</Text>}
+            <Pressable onPress={() => entfernen(i)} hitSlop={8} style={styles.weg} accessibilityLabel="Foto entfernen">
+              <Text style={styles.wegText}>×</Text>
+            </Pressable>
+          </Pressable>
+        ))}
+      </ScrollView>
       <Text style={styles.klein}>
         {fotos.length} von {MAX_FOTOS} Fotos · nur Fotos, keine Videos
         {fotos.length > 1 ? ' · tippe ein Foto an, um es zum Titelbild zu machen' : ''}
       </Text>
-      {fotos.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {fotos.map((uri, i) => (
-            <Pressable key={uri + i} onPress={() => alsTitelbild(i)}>
-              <Image source={{ uri }} style={styles.foto} />
-              {i === 0 && <Text style={styles.titelbild}>Titelbild</Text>}
-              <Pressable onPress={() => entfernen(i)} hitSlop={8} style={styles.weg} accessibilityLabel="Foto entfernen">
-                <Text style={styles.wegText}>×</Text>
-              </Pressable>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
       <View style={styles.ki}>
         <Text style={styles.kiTitel}>✨ Bald: Vorschläge aus deinen Fotos</Text>
         <Text style={styles.klein}>
@@ -94,15 +101,13 @@ export function FotoAuswahl({ fotos, aendern }: Props) {
 }
 
 const styles = StyleSheet.create({
-  knoepfe: { flexDirection: 'row', gap: 10 },
-  knopf: {
-    flex: 1, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: farben.bordeaux,
-    alignItems: 'center', backgroundColor: farben.weiss,
+  kachel: {
+    width: 120, height: 160, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: farben.bordeaux,
+    backgroundColor: farben.bordeauxHell, alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  aus: { opacity: 0.4 },
-  knopfText: { color: farben.bordeaux, fontFamily: schrift.textMittel, fontSize: 14 },
+  kachelText: { color: farben.bordeaux, fontFamily: schrift.textMittel, fontSize: 13 },
   klein: { color: farben.grau, fontFamily: schrift.text, fontSize: 12 },
-  foto: { width: 96, height: 128, borderRadius: 10, backgroundColor: farben.flaeche },
+  foto: { width: 120, height: 160, borderRadius: 10, backgroundColor: farben.flaeche },
   titelbild: {
     position: 'absolute', left: 4, bottom: 4, backgroundColor: farben.bordeaux, color: farben.weiss,
     fontFamily: schrift.textMittel, fontSize: 10, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden',

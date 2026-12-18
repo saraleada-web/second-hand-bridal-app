@@ -39,6 +39,12 @@
           "cameraPermission": "Happily Reloved braucht die Kamera, damit du deinen Artikel direkt fotografieren kannst.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Happily Reloved nutzt deinen Standort, um dir nur Artikel in deiner Nähe zu zeigen."
+        }
       ]
     ],
     "scheme": "happilyreloved"

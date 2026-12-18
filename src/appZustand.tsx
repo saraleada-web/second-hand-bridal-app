@@ -138,6 +138,12 @@ export type Nachricht = {
 /** Ein Chat zwischen mir (Käuferin) und der Verkäuferin, immer zu einem Artikel */
 export type Gespraech = { id: string; artikelId: string; mit: string; nachrichten: Nachricht[] };
 
+/** Standort der Nutzerin. Wird erst nach ihrer Zustimmung abgefragt. */
+export type Standort =
+  | { status: 'unbekannt' }
+  | { status: 'abgelehnt' }
+  | { status: 'erlaubt'; breite: number; laenge: number; ort?: string };
+
 type AppZustand = {
   filter: Filter;
   setFilter: (aenderung: Partial<Filter>) => void;
@@ -161,6 +167,8 @@ type AppZustand = {
   angebotSenden: (artikelId: string, betrag: number) => string;
   angebotBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
   nachrichtSenden: (gespraechId: string, text: string) => void;
+  standort: Standort;
+  setStandort: (s: Standort) => void;
 };
 
 const Kontext = createContext<AppZustand | null>(null);
@@ -238,6 +246,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
   const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
+  const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
 
   const neueId = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
 
@@ -319,9 +328,11 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
               : g,
           ),
         ),
+      standort,
+      setStandort,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, eigeneMarken, mitteilungen, gespraeche],
+    [filter, alleArtikel, favoriten, eigeneMarken, mitteilungen, gespraeche, standort],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

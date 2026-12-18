@@ -7,7 +7,7 @@ import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
-  const { alleArtikel, favoriten, filter } = useAppZustand();
+  const { alleArtikel, favoriten } = useAppZustand();
   const [tab, setTab] = useState<'anzeigen' | 'favoriten'>('anzeigen');
 
   const eigene = alleArtikel.filter((a) => a.verkaeuferin === 'Ich');
@@ -56,25 +56,11 @@ export default function Profil() {
           ))
         )}
 
-        <View style={styles.box}>
-          <Text style={[styles.grau, { padding: 14, paddingBottom: 6, fontWeight: '600' }]}>Einstellungen</Text>
-          <Zeile links="Mein Größensystem" rechts={filter.groessenSystem} />
-          <Zeile links="Standort" rechts="München" />
-          <Zeile links="Suchradius" rechts={`${filter.umkreisKm} km (max. 150)`} />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Zeile({ links, rechts }: { links: string; rechts: string }) {
-  return (
-    <View style={styles.zeile}>
-      <Text style={styles.text}>{links}</Text>
-      <Text style={[styles.text, { fontWeight: '600' }]}>{rechts}</Text>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
@@ -89,7 +75,6 @@ const styles = StyleSheet.create({
   tabAktiv: { backgroundColor: farben.weiss },
   tabText: { fontSize: 14, fontWeight: '600', color: farben.grau },
   leer: { color: farben.grau, fontSize: 14, textAlign: 'center', marginVertical: 16 },
-  box: { backgroundColor: farben.weiss, borderRadius: 14, borderWidth: 1, borderColor: farben.linie, overflow: 'hidden' },
   zeile: { flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderTopWidth: 1, borderTopColor: farben.flaeche },
   text: { fontSize: 14, color: farben.text },
 });

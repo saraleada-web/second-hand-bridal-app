@@ -116,3 +116,12 @@ export function FunkelnIcon({ farbe, groesse = 22 }: IconProps) {
     </Svg>
   );
 }
+
+export function KameraIcon({ farbe, groesse = 28 }: IconProps) {
+  return (
+    <Svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke={farbe} strokeWidth={1.8} strokeLinejoin="round">
+      <Path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <Circle cx={12} cy={13} r={3.5} />
+    </Svg>
+  );
+}
