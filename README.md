@@ -42,9 +42,8 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
 ## Wo liegt was?
 
 - `src/app/`: alle Bildschirme. Jede Datei ist ein Bildschirm.
-  - `(tabs)/_layout.tsx`: die Leiste unten (Home, Entdecken, Verkaufen, Chat, Profil)
-  - `(tabs)/index.tsx`: Startseite „Home“
-  - `(tabs)/entdecken.tsx`: nach Kategorien stöbern
+  - `(tabs)/_layout.tsx`: die Leiste unten (Entdecken, Verkaufen, Chat, Profil)
+  - `(tabs)/index.tsx`: Startseite „Entdecken“ (bunt gemischt, Suche, Filter, km-Bubble)
   - `(tabs)/verkaufen.tsx`: Artikel einstellen
   - `(tabs)/chat.tsx`: Nachrichten
   - `(tabs)/profil.tsx`: Profil

@@ -1,21 +1,43 @@
-// Startseite "Entdecken": Suche, Kategorien und alle Artikel in der Nähe.
+// Startseite "Entdecken": Suche, Filter, Kategorien und Artikel in der Nähe.
+// Ohne Filter: bunt gemischt aus allen Kategorien (wie bei Vinted). Mit Filter: nach Entfernung sortiert.
 import { Link } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppZustand } from '../../appZustand';
+import { STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
 import { FilterIcon, SucheIcon } from '../../components/Icons';
-import { KATEGORIEN } from '../../daten';
+import { Artikel, KATEGORIEN } from '../../daten';
 import { farben, MAX_UMKREIS_KM, PLATZ_FUER_LEISTE, schrift } from '../../theme';
+
+// Liste zufällig mischen (jede Reihenfolge gleich wahrscheinlich)
+function mischen(liste: Artikel[]): Artikel[] {
+  const kopie = [...liste];
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
 
 export default function Entdecken() {
   const { filter, setFilter, gefilterteArtikel } = useAppZustand();
+  const [runde, setRunde] = useState(0); // Herunterziehen mischt neu
+
+  // Ist außer dem Umkreis noch kein Filter gesetzt? Dann bunt gemischt anzeigen.
+  const ohneFilter = JSON.stringify({ ...filter, umkreisKm: 0 }) === JSON.stringify({ ...STANDARD_FILTER, umkreisKm: 0 });
+  const liste = useMemo(
+    () => (ohneFilter ? mischen(gefilterteArtikel) : gefilterteArtikel),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [gefilterteArtikel, ohneFilter, runde],
+  );
 
   const kopf = (
     <View style={styles.kopf}>
-      <View style={[styles.zeile, { justifyContent: 'flex-end' }]}>
+      <View style={styles.zeile}>
+        <Text style={styles.gross}>Entdecken</Text>
         <UmkreisBubble />
       </View>
 
@@ -50,7 +72,7 @@ export default function Entdecken() {
       </View>
 
       <View style={[styles.zeile, { alignItems: 'baseline' }]}>
-        <Text style={styles.titel}>In deiner Nähe</Text>
+        <Text style={styles.titel}>{ohneFilter ? 'Von allem ein bisschen' : 'In deiner Nähe'}</Text>
         <Text style={styles.anzahl}>{gefilterteArtikel.length} Artikel</Text>
       </View>
     </View>
@@ -59,8 +81,10 @@ export default function Entdecken() {
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <FlatList
-        data={gefilterteArtikel}
+        data={liste}
         keyExtractor={(a) => a.id}
+        refreshing={false}
+        onRefresh={() => setRunde((r) => r + 1)}
         numColumns={2}
         ListHeaderComponent={kopf}
         columnWrapperStyle={{ gap: 12 }}
@@ -74,6 +98,7 @@ export default function Entdecken() {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
+  gross: { fontFamily: schrift.titel, fontSize: 32, color: farben.bordeaux },
   kopf: { gap: 14, paddingTop: 12 },
   zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   suche: {
