@@ -132,9 +132,9 @@ type AppZustand = {
   artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => void;
   favoriten: string[];
   favoritUmschalten: (id: string) => void;
-  /** von Nutzerinnen neu angelegte Marken, je Kategorie */
-  eigeneMarken: Partial<Record<Kategorie, string[]>>;
-  markeAnlegen: (kategorie: Kategorie, name: string) => void;
+  /** von Nutzerinnen neu angelegte Marken, je Markenliste (siehe MARKEN_LISTEN) */
+  eigeneMarken: Record<string, string[]>;
+  markeAnlegen: (liste: string, name: string) => void;
 };
 
 const Kontext = createContext<AppZustand | null>(null);
@@ -144,7 +144,8 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
   if (a.km > MAX_UMKREIS_KM) return false; // harte Grenze 150 km
   if (a.km > f.umkreisKm) return false;
   if (f.kategorie !== 'Alle' && a.kategorie !== f.kategorie) return false;
-  if (f.deGroesse !== null && a.kategorie === 'Brautkleider' && a.deGroesse !== f.deGroesse) return false;
+  // Kleidergröße gilt für alles, was eine Kleidergröße hat (Kleider, Jacken, Lingerie)
+  if (f.deGroesse !== null && a.deGroesse !== null && a.deGroesse !== f.deGroesse) return false;
   if (f.zustaende.length > 0 && !f.zustaende.includes(a.zustand)) return false;
   if (a.preis < f.minPreis) return false;
   if (f.maxPreis < MAX_PREIS && a.preis > f.maxPreis) return false;
@@ -208,7 +209,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [filter, setFilterState] = useState<Filter>(STANDARD_FILTER);
   const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIEL_ARTIKEL);
   const [favoriten, setFavoriten] = useState<string[]>([]);
-  const [eigeneMarken, setEigeneMarken] = useState<Partial<Record<Kategorie, string[]>>>({});
+  const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
 
   const wert = useMemo<AppZustand>(
     () => ({
@@ -222,11 +223,11 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       favoritUmschalten: (id) =>
         setFavoriten((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
       eigeneMarken,
-      markeAnlegen: (kategorie, name) =>
+      markeAnlegen: (schluessel, name) =>
         setEigeneMarken((alt) => {
-          const liste = alt[kategorie] ?? [];
+          const liste = alt[schluessel] ?? [];
           if (liste.some((m) => m.toLowerCase() === name.toLowerCase())) return alt;
-          return { ...alt, [kategorie]: [...liste, name] };
+          return { ...alt, [schluessel]: [...liste, name] };
         }),
     }),
     [filter, alleArtikel, favoriten, eigeneMarken],

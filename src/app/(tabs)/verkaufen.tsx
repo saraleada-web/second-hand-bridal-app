@@ -11,7 +11,7 @@ import {
   SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
   VERZIERUNGEN, Zustand, ZUSTAENDE, SCHUH_STILE,
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SchleierMerkmale,
-  MARKEN_JE_KATEGORIE, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
+  MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
@@ -48,11 +48,14 @@ export default function Verkaufen() {
 
   const istKleid = kategorie === 'Brautkleider';
   const istSchuh = kategorie === 'Brautschuhe';
-  const mitFarbe = istKleid || istSchuh;
   const istSchmuck = kategorie === 'Schmuck' || kategorie === 'Accessoires';
+  const mitKleidergroesse = istKleid || (kategorie === 'Accessoires' && istKleidungsAccessoire(schmuck.art));
+  const mitFarbe = istKleid || istSchuh || mitKleidergroesse;
   const istSchleier = kategorie === 'Schleier';
-  const markenliste = MARKEN_JE_KATEGORIE[kategorie];
-  const mitMarkenliste = markenliste !== undefined;
+  // Jacken und Lingerie sind Kleidung: mit Größe, Kleider-Farben und Markenliste
+  const istKleidungsAcc = kategorie === 'Accessoires' && istKleidungsAccessoire(schmuck.art);
+  const markenSchluessel = markenListenSchluessel(kategorie, schmuck.art);
+  const mitMarkenliste = markenSchluessel !== undefined;
   const mitReinigung = istKleid || istSchleier;
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
@@ -62,9 +65,9 @@ export default function Verkaufen() {
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
     if (!titel.trim()) fehler.push('Titel');
     if (!marke.trim()) fehler.push(mitMarkenliste ? 'Marke (oder „Unbekannt“)' : 'Marke (oder „ohne Marke“)');
-    if (mitMarkenliste && marke.trim() && ![...markenliste, ...(eigeneMarken[kategorie] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
+    if (markenSchluessel && marke.trim() && ![...MARKEN_LISTEN[markenSchluessel], ...(eigeneMarken[markenSchluessel] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
       fehler.push('Marke aus der Liste wählen oder als neue Marke anlegen');
-    if (istKleid && deGroesse === null) fehler.push('Größe');
+    if (mitKleidergroesse && deGroesse === null) fehler.push('Größe');
     if (!(Number(preis) > 0)) fehler.push('Preis');
     if (!zustand) fehler.push('Zustand');
     if (istKleid && !umfang) fehler.push('Nur das Kleid oder ganzes Set');
@@ -84,7 +87,7 @@ export default function Verkaufen() {
     if (istSchmuck) {
       if (!schmuck.umfang) fehler.push('Einzelstück oder Set');
       if (!schmuck.art) fehler.push(kategorie === 'Schmuck' ? 'Schmuckart' : 'Art des Accessoires');
-      if (!schmuck.farben?.length) fehler.push('Farbe');
+      if (!istKleidungsAcc && !schmuck.farben?.length) fehler.push('Farbe');
       if (!schmuck.stile?.length) fehler.push('Stil');
     }
     if (istSchleier) {
@@ -94,7 +97,7 @@ export default function Verkaufen() {
       if (!schleier.stile?.length) fehler.push('Stil');
     }
     if (mitReinigung && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
-    if (istKleid && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
+    if ((istKleid || istKleidungsAcc) && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length || !zustand) {
       Alert.alert('Bitte noch ausfüllen', fehler.join('\n'));
       return;
@@ -105,7 +108,7 @@ export default function Verkaufen() {
       titel: titel.trim(),
       marke: marke.trim(),
       preis: Number(preis),
-      deGroesse: istKleid ? deGroesse : null,
+      deGroesse: mitKleidergroesse ? deGroesse : null,
       groessenText: istSchuh && schuh.groesseEU ? schuhGroesseText(schuh.groesseEU) : undefined,
       km: 0, // eigener Artikel: 0 km entfernt. Echte Entfernungen kommen in Schritt 5.
       ort: 'München',
@@ -122,7 +125,9 @@ export default function Verkaufen() {
       material: istSchuh
         ? (schuh.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
         : istSchmuck
-        ? (schmuck.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
+        ? istKleidungsAcc
+          ? material.filter((m) => m.name.trim()).map<Material>((m) => ({ name: m.name.trim(), anteil: Number(m.anteil) || 0 }))
+          : (schmuck.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
         : istSchleier
         ? (schleier.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
         : material.filter((m) => m.name.trim()).map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
@@ -137,6 +142,38 @@ export default function Verkaufen() {
     setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null);
     router.navigate('/');
   }
+
+  // Kleidergröße mit Umrechnung (für Kleider, Jacken und Lingerie)
+  const groessenBlock = (
+    <Feld titel="Größe laut Etikett *">
+      <View style={styles.hinweisGold}>
+        <Text style={[styles.hinweisText, { color: farben.text }]}>
+          Bitte die ursprünglich bestellte Größe angeben, also die Größe VOR der Schneiderei. Die geänderten Maße trägst du weiter unten ein.
+        </Text>
+      </View>
+      <View style={styles.chips}>
+        {GROESSENSYSTEME.map((s) => (
+          <Chip key={s} text={s} rund={false} aktiv={system === s} onPress={() => setSystem(s)} />
+        ))}
+      </View>
+      <View style={styles.chips}>
+        {DE_GROESSEN.map((de) => (
+          <Chip key={de} text={String(vonDE(de, system))} rund={false} aktiv={deGroesse === de} onPress={() => setDeGroesse(de)} />
+        ))}
+      </View>
+      {deGroesse !== null && (
+      <View style={styles.hinweis}>
+        <Text style={styles.hinweisText}>
+          Käuferinnen sehen auch:{' '}
+          {inAllenSystemen(deGroesse, 'DE')
+            .filter((g) => g.system !== system)
+            .map((g) => `${g.system} ${g.groesse}`)
+            .join(' · ')}
+        </Text>
+      </View>
+      )}
+    </Feld>
+  );
 
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
@@ -157,7 +194,7 @@ export default function Verkaufen() {
         </Feld>
         <Feld titel="Marke *">
           {mitMarkenliste ? (
-            <MarkenAuswahl kategorie={kategorie} wert={marke} aendern={setMarke} neueErlaubt />
+            <MarkenAuswahl liste={markenSchluessel!} wert={marke} aendern={setMarke} neueErlaubt />
           ) : (
             <>
               <Eingabe wert={marke} aendern={setMarke} platzhalter="Marke eingeben" />
@@ -201,34 +238,7 @@ export default function Verkaufen() {
         )}
 
         {istKleid ? (
-          <Feld titel="Größe laut Etikett *">
-            <View style={styles.hinweisGold}>
-              <Text style={[styles.hinweisText, { color: farben.text }]}>
-                Bitte die ursprünglich bestellte Größe angeben, also die Größe VOR der Schneiderei. Die geänderten Maße trägst du weiter unten ein.
-              </Text>
-            </View>
-            <View style={styles.chips}>
-              {GROESSENSYSTEME.map((s) => (
-                <Chip key={s} text={s} rund={false} aktiv={system === s} onPress={() => setSystem(s)} />
-              ))}
-            </View>
-            <View style={styles.chips}>
-              {DE_GROESSEN.map((de) => (
-                <Chip key={de} text={String(vonDE(de, system))} rund={false} aktiv={deGroesse === de} onPress={() => setDeGroesse(de)} />
-              ))}
-            </View>
-            {deGroesse !== null && (
-            <View style={styles.hinweis}>
-              <Text style={styles.hinweisText}>
-                Käuferinnen sehen auch:{' '}
-                {inAllenSystemen(deGroesse, 'DE')
-                  .filter((g) => g.system !== system)
-                  .map((g) => `${g.system} ${g.groesse}`)
-                  .join(' · ')}
-              </Text>
-            </View>
-            )}
-          </Feld>
+          groessenBlock
         ) : istSchuh ? (
           <>
             <Auswahl titel="Schuhgröße (EU) *" optionen={SCHUHGROESSEN} gewaehlt={schuh.groesseEU} text={(g) => schuhGroesseText(g).replace('EU ', '')}
@@ -257,10 +267,16 @@ export default function Verkaufen() {
               <Auswahl titel="Art des Accessoires *" optionen={ACCESSOIRE_ARTEN} gewaehlt={schmuck.art as (typeof ACCESSOIRE_ARTEN)[number]}
                 waehlen={(x) => setSchmuck({ ...schmuck, art: x })} />
             )}
-            <MehrfachAuswahl titel="Farbe * (mehrere möglich)" optionen={SCHMUCK_FARBEN} gewaehlt={schmuck.farben ?? []}
-              aendern={(l) => setSchmuck({ ...schmuck, farben: l })} />
-            <MehrfachAuswahl titel="Material (mehrere möglich)" optionen={SCHMUCK_MATERIALIEN} gewaehlt={schmuck.materialien ?? []}
-              aendern={(l) => setSchmuck({ ...schmuck, materialien: l })} />
+            {istKleidungsAcc ? (
+              groessenBlock
+            ) : (
+              <>
+                <MehrfachAuswahl titel="Farbe * (mehrere möglich)" optionen={SCHMUCK_FARBEN} gewaehlt={schmuck.farben ?? []}
+                  aendern={(l) => setSchmuck({ ...schmuck, farben: l })} />
+                <MehrfachAuswahl titel="Material (mehrere möglich)" optionen={SCHMUCK_MATERIALIEN} gewaehlt={schmuck.materialien ?? []}
+                  aendern={(l) => setSchmuck({ ...schmuck, materialien: l })} />
+              </>
+            )}
             <MehrfachAuswahl titel="Stil * (mehrere möglich)" optionen={SCHMUCK_STILE} gewaehlt={schmuck.stile ?? []}
               aendern={(l) => setSchmuck({ ...schmuck, stile: l })} />
           </>
@@ -296,7 +312,7 @@ export default function Verkaufen() {
           </Feld>
         )}
 
-        {istKleid && (
+        {(istKleid || istKleidungsAcc) && (
         <Feld titel="Materialzusammensetzung" rechts={`${summe} %`} rechtsFarbe={summe === 100 ? farben.salbeiText : farben.warnung}>
           {material.map((m, i) => (
             <View key={i} style={styles.reihe}>

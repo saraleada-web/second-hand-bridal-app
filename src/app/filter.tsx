@@ -75,7 +75,7 @@ export default function FilterSeite() {
         <View style={{ gap: 10 }}>
           <Text style={styles.titel}>Marke</Text>
           {filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' ? (
-            <MarkenAuswahl kategorie={filter.kategorie} wert={filter.marke} aendern={(m) => setFilter({ marke: m })} />
+            <MarkenAuswahl liste={filter.kategorie} wert={filter.marke} aendern={(m) => setFilter({ marke: m })} />
           ) : (
             <TextInput
               value={filter.marke}
@@ -87,11 +87,11 @@ export default function FilterSeite() {
           )}
         </View>
 
-        {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && filter.kategorie !== 'Accessoires' && (
+        {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && (
           <Abschnitt titel="Farbe">{mehrfach('farbtoene', FARBTOENE)}</Abschnitt>
         )}
 
-        {(filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider') && (
+        {(filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider' || filter.kategorie === 'Accessoires') && (
         <>
         <Abschnitt titel="Größensystem">
           {GROESSENSYSTEME.map((s) => (
