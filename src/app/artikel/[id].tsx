@@ -68,6 +68,15 @@ export default function ArtikelDetail() {
             <Abschnitt titel="Das Kleid">
               <View style={styles.merkmale}>
                 <Merkmal name="Umfang" wert={a.kleid.umfang} />
+                {a.kleid.umfang === 'Ganzes Set' && (a.setTeile?.length ?? 0) > 0 && (
+                  <Pressable style={styles.setKnopf} onPress={() => router.push(`/set/${a.id}`)}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.setTitel}>Ganzes Set ansehen</Text>
+                      <Text style={styles.grau}>Kleid + {a.setTeile!.map((t) => t.teil).join(', ')}</Text>
+                    </View>
+                    <Text style={styles.setPfeil}>›</Text>
+                  </Pressable>
+                )}
                 {a.farbton && <Merkmal name="Farbe" wert={a.farbton} />}
                 <Merkmal name="Schnitt" wert={a.kleid.schnitt} />
                 {a.kleid.stile.length > 0 && <Merkmal name="Stil" wert={a.kleid.stile.join(', ')} />}
@@ -247,6 +256,12 @@ const styles = StyleSheet.create({
   wert: { fontSize: 17, fontWeight: '600', color: farben.text },
   masse: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   merkmale: { backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie },
+  setKnopf: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, margin: 8,
+    borderRadius: 12, backgroundColor: farben.bordeauxHell,
+  },
+  setTitel: { fontSize: 15, fontWeight: '600', color: farben.bordeaux },
+  setPfeil: { fontSize: 26, color: farben.bordeaux },
   merkmal: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, padding: 12, borderBottomWidth: 1, borderBottomColor: farben.flaeche },
   mass: {
     width: '48%', flexDirection: 'row', justifyContent: 'space-between', padding: 12,

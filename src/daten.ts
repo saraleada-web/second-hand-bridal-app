@@ -23,6 +23,20 @@ export type Stil = (typeof STILE)[number];
 export const EXTRAS = ['Mit Schleppe', 'Ohne Schleppe', 'Spitze', 'Glitzer', 'Perlen', 'Schleifen', 'Blüten oder 3D-Stickerei'] as const;
 export type Extra = (typeof EXTRAS)[number];
 
+// Set: Was gehört außer dem Kleid noch dazu? Jedes Teil hat eigene Fotos.
+export const SET_TEILE = [
+  'Schleier', 'Brautschuhe', 'Schmuck', 'Haarschmuck', 'Reifrock / Petticoat', 'Handschuhe', 'Brautjacke / Bolero', 'Tasche', 'Sonstiges',
+] as const;
+export type SetTeilArt = (typeof SET_TEILE)[number];
+export type SetTeil = { teil: SetTeilArt; beschreibung?: string; fotos: string[] };
+/** Welche Zeichnung passt zu einem Set-Teil, solange es kein Foto gibt */
+export function setTeilKategorie(t: SetTeilArt): Kategorie {
+  if (t === 'Schleier') return 'Schleier';
+  if (t === 'Brautschuhe') return 'Brautschuhe';
+  if (t === 'Schmuck') return 'Schmuck';
+  return 'Accessoires';
+}
+
 export type KleidMerkmale = { umfang: Umfang; schnitt: Schnitt; stile: Stil[]; extras: Extra[] };
 
 // Farbe: gleiche Liste für Brautkleider und Brautschuhe
@@ -235,6 +249,8 @@ export type Artikel = {
   verkaeuferin: string;
   /** Booster gebucht: Artikel steht bei Käuferinnen weiter oben (bis zu diesem Zeitpunkt, ms) */
   boostBis?: number;
+  /** nur bei Brautkleidern als „Ganzes Set“: die weiteren Teile mit eigenen Fotos */
+  setTeile?: SetTeil[];
   /** wie oft andere den Artikel gemerkt (geherzt) haben, ohne mich */
   likes?: number;
   /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
@@ -290,6 +306,11 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     deGroesse: 42, km: 134, ort: 'Regensburg', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Weiß', gereinigt: true,
     material: [{ name: 'Polyester (Tüll)', anteil: 80 }, { name: 'Polyamid', anteil: 20 }],
     masse: { brust: 96, taille: 78, huefte: 104, laenge: 154 },
+    setTeile: [
+      { teil: 'Schleier', beschreibung: 'Kathedralschleier, ca. 3 m, mit Spitzenkante', fotos: [] },
+      { teil: 'Reifrock / Petticoat', beschreibung: '3 Ringe, sorgt für den großen Rock', fotos: [] },
+      { teil: 'Haarschmuck', beschreibung: 'Haarkamm mit Perlen', fotos: [] },
+    ],
     kleid: { umfang: 'Ganzes Set', schnitt: 'Prinzessinnenkleid', stile: ['Luxuriös / Old Money', 'Glamour'], extras: ['Mit Schleppe', 'Glitzer', 'Perlen'] },
     beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', bildFarbe: '#F2EAE2', likes: 21,
   },

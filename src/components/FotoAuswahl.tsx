@@ -10,9 +10,11 @@ export const MAX_FOTOS = 30;
 type Props = {
   fotos: string[];
   aendern: (fotos: string[]) => void;
+  /** ohne den Hinweis auf KI-Vorschläge (z. B. bei Set-Teilen) */
+  ohneKi?: boolean;
 };
 
-export function FotoAuswahl({ fotos, aendern }: Props) {
+export function FotoAuswahl({ fotos, aendern, ohneKi }: Props) {
   const frei = MAX_FOTOS - fotos.length;
 
   function keineErlaubnis(was: string) {
@@ -89,13 +91,13 @@ export function FotoAuswahl({ fotos, aendern }: Props) {
         {fotos.length} von {MAX_FOTOS} Fotos · nur Fotos, keine Videos
         {fotos.length > 1 ? ' · tippe ein Foto an, um es zum Titelbild zu machen' : ''}
       </Text>
-      <View style={styles.ki}>
+      {!ohneKi && <View style={styles.ki}>
         <Text style={styles.kiTitel}>✨ Bald: Vorschläge aus deinen Fotos</Text>
         <Text style={styles.klein}>
           Später erkennt die App auf deinen Fotos zum Beispiel Marke, Kategorie und Farbe (etwa die Marke auf einer Schmuckschachtel) und
           füllt sie dir als Vorschlag vor.
         </Text>
-      </View>
+      </View>}
     </View>
   );
 }

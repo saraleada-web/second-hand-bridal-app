@@ -12,7 +12,7 @@ import {
   SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
   VERZIERUNGEN, Zustand, ZUSTAENDE, SCHUH_STILE,
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SchleierMerkmale,
-  MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
+  MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale, SET_TEILE, SetTeil,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { boosterPreis, BOOSTER_TAGE, euro, GRATIS_TAGE, JAHRESGEBUEHR_EURO, START_AKTION } from '../../preise';
@@ -49,6 +49,8 @@ export default function Verkaufen() {
   const [fotos, setFotos] = useState<string[]>([]);
   const [fehlerListe, setFehlerListe] = useState<string[]>([]);
   const [booster, setBooster] = useState(false);
+  // Set: weitere Teile mit eigenen Fotos und kurzer Beschreibung
+  const [setTeile, setSetTeile] = useState<SetTeil[]>([]);
   const [beschreibung, setBeschreibung] = useState('');
 
   const istKleid = kategorie === 'Brautkleider';
@@ -76,6 +78,11 @@ export default function Verkaufen() {
     if (!(Number(preis) > 0)) fehler.push('Preis');
     if (!zustand) fehler.push('Zustand');
     if (istKleid && !umfang) fehler.push('Nur das Kleid oder ganzes Set');
+    const istSet = istKleid && umfang === 'Ganzes Set';
+    if (istSet && setTeile.length === 0) fehler.push('Was gehört zum Set?');
+    if (istSet) for (const t of setTeile) if (t.fotos.length === 0) fehler.push(`Fotos: ${t.teil}`);
+    if (istKleid && (['brust', 'taille', 'huefte', 'laenge'] as const).some((k) => !(Number(masse[k]) > 0)))
+      fehler.push('Maße (Brust, Taille, Hüfte, Länge)');
     if (istKleid && !schnitt) fehler.push('Schnitt');
     if (istKleid && stile.length === 0) fehler.push('Stilrichtung');
     if (mitFarbe && !farbton) fehler.push('Farbe');
@@ -137,6 +144,7 @@ export default function Verkaufen() {
         : istSchleier
         ? (schleier.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
         : material.filter((m) => m.name.trim()).map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
+      setTeile: istKleid && umfang === 'Ganzes Set' ? setTeile : undefined,
       masse: istKleid && masse.brust
         ? { brust: zahl(masse.brust), taille: zahl(masse.taille), huefte: zahl(masse.huefte), laenge: zahl(masse.laenge) }
         : undefined,
@@ -147,7 +155,7 @@ export default function Verkaufen() {
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]);
     router.navigate('/');
   }
 
@@ -197,7 +205,7 @@ export default function Verkaufen() {
           </Text>
         </View>
 
-        <Feld titel="Fotos *">
+        <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'}>
           <FotoAuswahl fotos={fotos} aendern={setFotos} />
         </Feld>
 
@@ -224,8 +232,48 @@ export default function Verkaufen() {
                   <Chip key={u} text={u} aktiv={umfang === u} onPress={() => setUmfang(u)} />
                 ))}
               </View>
-              <Text style={styles.klein}>Set heißt z. B. mit Schleier und Schuhen zusammen.</Text>
+              <Text style={styles.klein}>
+                Mit Set sind mehrere Artikel für ein gesamtes Outfit gemeint, z. B. Kleid mit Schleier, Schuhen und Schmuck, die zusammen verkauft werden.
+              </Text>
             </Feld>
+            {umfang === 'Ganzes Set' && (
+              <>
+                <Feld titel="Was gehört außer dem Kleid zum Set? *">
+                  <View style={styles.chips}>
+                    {SET_TEILE.map((t) => {
+                      const aktiv = setTeile.some((x) => x.teil === t);
+                      return (
+                        <Chip
+                          key={t}
+                          text={t}
+                          aktiv={aktiv}
+                          onPress={() =>
+                            setSetTeile(aktiv ? setTeile.filter((x) => x.teil !== t) : [...setTeile, { teil: t, fotos: [] }])
+                          }
+                        />
+                      );
+                    })}
+                  </View>
+                </Feld>
+                {setTeile.map((t) => {
+                  const aendernTeil = (neu: Partial<SetTeil>) =>
+                    setSetTeile(setTeile.map((x) => (x.teil === t.teil ? { ...x, ...neu } : x)));
+                  return (
+                    <Feld key={t.teil} titel={`Set-Teil: ${t.teil}`}>
+                      <View style={styles.setTeil}>
+                        <Text style={styles.klein}>Fotos: {t.teil} *</Text>
+                        <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} ohneKi />
+                        <Eingabe
+                          wert={t.beschreibung ?? ''}
+                          aendern={(b) => aendernTeil({ beschreibung: b })}
+                          platzhalter="Kurze Beschreibung (optional), z. B. Länge, Größe"
+                        />
+                      </View>
+                    </Feld>
+                  );
+                })}
+              </>
+            )}
             <Feld titel="Schnitt *">
               <View style={styles.chips}>
                 {SCHNITTE.map((x) => (
@@ -313,7 +361,7 @@ export default function Verkaufen() {
         {mitFarbe && <Auswahl titel="Farbe *" optionen={FARBTOENE} gewaehlt={farbton ?? undefined} waehlen={setFarbton} />}
 
         {istKleid && (
-          <Feld titel="Maße in cm (nach Änderungsschneiderei)">
+          <Feld titel="Maße in cm (nach Änderungsschneiderei) *">
             <View style={styles.reihe}>
               {(['brust', 'taille', 'huefte', 'laenge'] as const).map((k) => (
                 <View key={k} style={{ flex: 1, gap: 4 }}>
@@ -492,6 +540,7 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 }
 
 const styles = StyleSheet.create({
+  setTeil: { gap: 10, padding: 12, borderRadius: 14, backgroundColor: farben.goldHell },
   booster: {
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16,
     backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.linie,
