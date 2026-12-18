@@ -2,7 +2,9 @@
 // Beispieldaten (frei erfunden).
 
 export const DIENSTLEISTER_ARTEN = [
-  'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Locations',
+  'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band', 'Locations',
+  // Diverses: z. B. Mietwagen, Hochzeitskutsche, Kinderbetreuung
+  'Diverses',
 ] as const;
 export type DienstleisterArt = (typeof DIENSTLEISTER_ARTEN)[number];
 
@@ -34,4 +36,8 @@ export const BEISPIEL_DIENSTLEISTER: Dienstleister[] = [
   { id: 'd8', likes: 52, art: 'Locations', name: 'Gut Seeblick', ort: 'St. Wolfgang im Salzkammergut', breite: 47.739, laenge: 13.448, text: 'Gutshof am See für bis zu 150 Gäste, freie Trauung im Garten.' },
   { id: 'd9', likes: 38, art: 'Locations', name: 'Schlosshotel am Wörthersee', ort: 'Velden am Wörthersee', breite: 46.613, laenge: 14.041, text: 'Schloss mit Festsaal und Seeterrasse.' },
   { id: 'd10', likes: 22, art: 'Foto & Video', name: 'Alpenliebe Fotografie', ort: 'Innsbruck', breite: 47.269, laenge: 11.404, text: 'Hochzeitsfotos in den Bergen, auch Elopements.', preisInfo: 'ab 990 €' },
+  { id: 'd11', likes: 29, art: 'Hochzeitstorte', name: 'Zuckerglück Tortenatelier', ort: 'Wels', breite: 48.157, laenge: 14.025, text: 'Mehrstöckige Hochzeitstorten nach Wunsch, mit Verkostung.', preisInfo: 'ab 6 € pro Stück' },
+  { id: 'd12', likes: 33, art: 'Musik/DJ/Band', name: 'Tanzfläche DJ-Service', ort: 'Linz', breite: 48.306, laenge: 14.286, text: 'DJ mit Licht und Ton, auf Wunsch mit Saxophon live.', preisInfo: 'ab 900 €' },
+  { id: 'd13', likes: 11, art: 'Diverses', name: 'Kutsche & Co', ort: 'Leonding', breite: 48.279, laenge: 14.253, text: 'Hochzeitskutsche mit Schimmeln und Oldtimer zum Mieten.' },
+  { id: 'd14', likes: 7, art: 'Diverses', name: 'Kinderinsel Hochzeitsbetreuung', ort: 'Linz', breite: 48.306, laenge: 14.286, text: 'Liebevolle Kinderbetreuung während Trauung und Feier.' },
 ];

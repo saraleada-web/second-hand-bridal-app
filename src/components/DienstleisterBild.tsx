@@ -11,6 +11,9 @@ const HINTERGRUND: Record<DienstleisterArt, string> = {
   Floristik: '#EEF2EA',
   Dekoration: '#F7F3EC',
   Catering: '#F5EFE6',
+  Hochzeitstorte: '#F9E9EF',
+  'Musik/DJ/Band': '#F3EDEE',
+  Diverses: '#F7F3EC',
   Locations: '#EEF0F3',
 };
 
@@ -29,6 +32,12 @@ function Zeichnung({ art }: { art: DienstleisterArt }) {
       return (<><Path d="M30 94V50a30 30 0 0 1 60 0v44" {...s} /><Path d="M38 94V52a22 22 0 0 1 44 0v42" {...s} /><Circle cx={30} cy={50} r={4} {...s} /><Circle cx={90} cy={50} r={4} {...s} /><Circle cx={60} cy={20} r={4} {...s} /></>);
     case 'Catering':
       return (<><Circle cx={60} cy={60} r={26} {...s} /><Circle cx={60} cy={60} r={16} {...s} /><Path d="M22 34v20a5 5 0 0 0 10 0V34M27 54v34M94 34c-6 4-8 14-8 22h8v32" {...s} /></>);
+    case 'Hochzeitstorte':
+      return (<><Rect x={30} y={70} width={60} height={22} rx={3} {...s} /><Rect x={38} y={50} width={44} height={20} rx={3} {...s} /><Rect x={46} y={32} width={28} height={18} rx={3} {...s} /><Path d="M60 32v-8M56 20c0-3 4-3 4 0 0-3 4-3 4 0 0 3-4 6-4 6s-4-3-4-6" {...s} /></>);
+    case 'Musik/DJ/Band':
+      return (<><Path d="M48 82V30l40-8v52" {...s} /><Circle cx={40} cy={82} r={9} {...s} /><Circle cx={80} cy={74} r={9} {...s} /><Path d="M48 42l40-8" {...s} /></>);
+    case 'Diverses':
+      return (<><Rect x={26} y={40} width={68} height={44} rx={6} {...s} /><Path d="M44 40v-8a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v8M26 58h68" {...s} /><Circle cx={60} cy={58} r={5} {...s} /></>);
     case 'Locations':
       return (<><Path d="M24 94V54l12-8v-12h8v6l16-12 16 12v-6h8v12l12 8v40z" {...s} /><Path d="M52 94V74a8 8 0 0 1 16 0v20" {...s} /><Path d="M34 64h8M78 64h8" {...s} /></>);
   }
