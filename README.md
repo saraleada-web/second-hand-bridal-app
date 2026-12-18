@@ -52,6 +52,7 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
   - `filter.tsx`: Filter
   - `artikel/[id].tsx`: Artikel-Detail
 - `src/theme.ts`: App-Name, Farben und die Umkreis-Grenzen (Start 150 km, max. 1000 km)
+- `src/preise.ts`: alle Preise (Gratis-Tage, Jahresgebühr, Booster) an einer Stelle
 - `src/daten.ts`: Beispiel-Artikel (bis die Datenbank kommt)
 - `src/appZustand.tsx`: gemeinsame Daten und die Filter-Regeln
 - `src/groessen.ts`: Umrechnung der Größen DE / FR / IT / UK / US

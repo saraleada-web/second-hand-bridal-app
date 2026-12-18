@@ -15,11 +15,8 @@ import {
   MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
+import { BOOSTER_EURO, BOOSTER_TAGE, euro, GEBUEHR_GILT_PRO, GRATIS_TAGE, JAHRESGEBUEHR_EURO } from '../../preise';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
-
-// Booster: Annahmen, bis Sara Dauer und Preis festlegt
-const BOOST_TAGE = 7;
-const BOOST_PREIS = '2,99 €';
 
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
@@ -146,7 +143,7 @@ export default function Verkaufen() {
       beschreibung: beschreibung.trim(),
       verkaeuferin: 'Ich',
       fotos,
-      boostBis: booster ? Date.now() + BOOST_TAGE * 24 * 60 * 60 * 1000 : undefined,
+      boostBis: booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
@@ -191,6 +188,12 @@ export default function Verkaufen() {
       <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
         <Text style={styles.ueberschrift}>Artikel einstellen</Text>
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
+        <View style={styles.hinweisGold}>
+          <Text style={[styles.hinweisText, { color: farben.text }]}>
+            Die ersten {GRATIS_TAGE} Tage stellst du kostenlos ein. Danach kostet es {euro(JAHRESGEBUEHR_EURO)} pro Jahr
+            {GEBUEHR_GILT_PRO === 'Konto' ? ' für dein Konto, egal wie viele Artikel.' : ' pro Artikel.'}
+          </Text>
+        </View>
 
         <Feld titel="Fotos *">
           <FotoAuswahl fotos={fotos} aendern={setFotos} />
@@ -407,8 +410,8 @@ export default function Verkaufen() {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.boosterTitel}>✨ Booster</Text>
             <Text style={styles.boosterText}>
-              Dein Artikel steht {BOOST_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und wird als „Hervorgehoben“ markiert.
-              Preis: {BOOST_PREIS} (Bezahlung kommt später, im Prototyp kostenlos).
+              Dein Artikel steht {BOOSTER_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und wird als „Hervorgehoben“ markiert.
+              Preis: {euro(BOOSTER_EURO)} für {BOOSTER_TAGE} Tage, egal wie teuer dein Artikel ist (Bezahlung kommt später, im Prototyp kostenlos).
             </Text>
           </View>
           <View style={[styles.schalter, booster && styles.schalterAn]}>
