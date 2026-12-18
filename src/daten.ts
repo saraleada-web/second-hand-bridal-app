@@ -233,6 +233,8 @@ export type Artikel = {
   farbton?: Farbton;
   beschreibung: string;
   verkaeuferin: string;
+  /** Booster gebucht: Artikel steht bei Käuferinnen weiter oben (bis zu diesem Zeitpunkt, ms) */
+  boostBis?: number;
   /** wie oft andere den Artikel gemerkt (geherzt) haben, ohne mich */
   likes?: number;
   /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
@@ -283,7 +285,8 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', bildFarbe: '#F7F3EC', likes: 5,
   },
   {
-    id: '6', kategorie: 'Brautkleider', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
+    id: '6', boostBis: Date.now() + 3 * 24 * 60 * 60 * 1000, // Beispiel mit Booster
+    kategorie: 'Brautkleider', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
     deGroesse: 42, km: 134, ort: 'Regensburg', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Weiß', gereinigt: true,
     material: [{ name: 'Polyester (Tüll)', anteil: 80 }, { name: 'Polyamid', anteil: 20 }],
     masse: { brust: 96, taille: 78, huefte: 104, laenge: 154 },

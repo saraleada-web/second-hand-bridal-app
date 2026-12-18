@@ -1,7 +1,7 @@
 // Eine Kachel in der Artikel-Liste (Startseite und Profil).
 import { Link } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useAppZustand } from '../appZustand';
+import { istGeboostet, useAppZustand } from '../appZustand';
 import { Artikel, preisText } from '../daten';
 import { vonDE } from '../groessen';
 import { farben } from '../theme';
@@ -30,6 +30,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
           )}
           <LikePille artikel={artikel} />
           <Text style={styles.km}>{artikel.km} km</Text>
+          {istGeboostet(artikel) && <Text style={styles.boost}>Hervorgehoben</Text>}
         </View>
         <Text style={styles.preis}>{preisText(artikel.preis)}</Text>
         <Text style={styles.marke} numberOfLines={1}>
@@ -49,6 +50,10 @@ const styles = StyleSheet.create({
   km: {
     position: 'absolute', left: 10, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
     overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: '500', color: farben.salbeiText,
+  },
+  boost: {
+    position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
+    overflow: 'hidden', backgroundColor: farben.gold, fontSize: 11, fontWeight: '600', color: farben.weiss,
   },
   preis: { fontSize: 16, fontWeight: '600', color: farben.text },
   marke: { fontSize: 13, color: farben.text },

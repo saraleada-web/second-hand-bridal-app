@@ -17,6 +17,10 @@ import {
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
+// Booster: Annahmen, bis Sara Dauer und Preis festlegt
+const BOOST_TAGE = 7;
+const BOOST_PREIS = '2,99 €';
+
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
@@ -47,6 +51,7 @@ export default function Verkaufen() {
   const [preis, setPreis] = useState('');
   const [fotos, setFotos] = useState<string[]>([]);
   const [fehlerListe, setFehlerListe] = useState<string[]>([]);
+  const [booster, setBooster] = useState(false);
   const [beschreibung, setBeschreibung] = useState('');
 
   const istKleid = kategorie === 'Brautkleider';
@@ -141,10 +146,11 @@ export default function Verkaufen() {
       beschreibung: beschreibung.trim(),
       verkaeuferin: 'Ich',
       fotos,
+      boostBis: booster ? Date.now() + BOOST_TAGE * 24 * 60 * 60 * 1000 : undefined,
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false);
     router.navigate('/');
   }
 
@@ -392,6 +398,24 @@ export default function Verkaufen() {
           </Text>
         </View>
 
+        <Pressable
+          style={[styles.booster, booster && styles.boosterAktiv]}
+          onPress={() => setBooster(!booster)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: booster }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.boosterTitel}>✨ Booster</Text>
+            <Text style={styles.boosterText}>
+              Dein Artikel steht {BOOST_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und wird als „Hervorgehoben“ markiert.
+              Preis: {BOOST_PREIS} (Bezahlung kommt später, im Prototyp kostenlos).
+            </Text>
+          </View>
+          <View style={[styles.schalter, booster && styles.schalterAn]}>
+            <View style={[styles.schalterKnopf, booster && { alignSelf: 'flex-end' }]} />
+          </View>
+        </Pressable>
+
         {fehlerListe.length > 0 && (
           <View style={styles.fehler}>
             <Text style={styles.fehlerTitel}>Bitte fülle alle Pflichtfelder (mit * markiert) aus.</Text>
@@ -463,6 +487,16 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 }
 
 const styles = StyleSheet.create({
+  booster: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16,
+    backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.linie,
+  },
+  boosterAktiv: { borderColor: farben.gold, backgroundColor: farben.goldHell },
+  boosterTitel: { fontFamily: schrift.titel, fontSize: 20, color: farben.text },
+  boosterText: { fontSize: 13, lineHeight: 18, color: farben.grau },
+  schalter: { width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: farben.linie },
+  schalterAn: { backgroundColor: farben.gold },
+  schalterKnopf: { width: 24, height: 24, borderRadius: 12, backgroundColor: farben.weiss },
   fehler: { backgroundColor: '#FDECEC', borderColor: '#D64545', borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
   fehlerTitel: { color: '#C62828', fontSize: 14, fontWeight: '600' },
   fehlerText: { color: '#C62828', fontSize: 13, lineHeight: 18 },

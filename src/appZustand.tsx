@@ -174,6 +174,16 @@ type AppZustand = {
 const Kontext = createContext<AppZustand | null>(null);
 
 /** Die wichtigste Regel der App: Was das hier nicht besteht, wird nie angezeigt. */
+/** Läuft für diesen Artikel gerade ein Booster? */
+export function istGeboostet(a: Artikel): boolean {
+  return (a.boostBis ?? 0) > Date.now();
+}
+
+/** Ranking: geboostete Artikel zuerst, danach nach Entfernung */
+export function nachRanking(a: Artikel, b: Artikel): number {
+  return Number(istGeboostet(b)) - Number(istGeboostet(a)) || a.km - b.km;
+}
+
 export function passtZumFilter(a: Artikel, f: Filter): boolean {
   if (a.km > MAX_UMKREIS_KM) return false; // harte Grenze 1000 km
   if (a.km > f.umkreisKm) return false;
@@ -275,7 +285,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       setFilter: (aenderung) => setFilterState((alt) => ({ ...alt, ...aenderung })),
       resetFilter: () => setFilterState(STANDARD_FILTER),
       alleArtikel,
-      gefilterteArtikel: alleArtikel.filter((a) => passtZumFilter(a, filter)).sort((a, b) => a.km - b.km),
+      gefilterteArtikel: alleArtikel.filter((a) => passtZumFilter(a, filter)).sort(nachRanking),
       artikelHinzufuegen: (a) => {
         const id = String(Date.now());
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);

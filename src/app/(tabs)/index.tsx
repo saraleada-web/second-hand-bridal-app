@@ -4,7 +4,7 @@ import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { STANDARD_FILTER, useAppZustand } from '../../appZustand';
+import { istGeboostet, STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { StandortFreigabe } from '../../components/StandortFreigabe';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
@@ -30,7 +30,11 @@ export default function Entdecken() {
   // Ist außer dem Umkreis noch kein Filter gesetzt? Dann bunt gemischt anzeigen.
   const ohneFilter = JSON.stringify({ ...filter, umkreisKm: 0 }) === JSON.stringify({ ...STANDARD_FILTER, umkreisKm: 0 });
   const liste = useMemo(
-    () => (ohneFilter ? mischen(gefilterteArtikel) : gefilterteArtikel),
+    () => {
+      if (!ohneFilter) return gefilterteArtikel; // schon sortiert: Booster zuerst, dann Entfernung
+      // Bunter Mix, aber geboostete Artikel stehen trotzdem oben
+      return [...mischen(gefilterteArtikel.filter(istGeboostet)), ...mischen(gefilterteArtikel.filter((a) => !istGeboostet(a)))];
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [gefilterteArtikel, ohneFilter, runde],
   );
