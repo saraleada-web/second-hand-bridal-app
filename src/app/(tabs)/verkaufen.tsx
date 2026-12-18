@@ -15,7 +15,7 @@ import {
   MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale, SET_TEILE, SetTeil,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, vonDE } from '../../groessen';
-import { boosterPreis, BOOSTER_TAGE, euro, GRATIS_TAGE, JAHRESGEBUEHR_EURO, START_AKTION } from '../../preise';
+import { boosterPreis, BOOSTER_TAGE, euro } from '../../preise';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
@@ -190,15 +190,8 @@ export default function Verkaufen() {
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
+        <Text style={styles.ueberschrift}>Artikel einstellen</Text>
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
-        <View style={styles.hinweisGold}>
-          <Text style={[styles.hinweisText, { color: farben.text }]}>
-            Die ersten {GRATIS_TAGE} Tage stellst du kostenlos ein. Danach kostet es {euro(JAHRESGEBUEHR_EURO)} pro Jahr für dein
-            Konto, egal wie viele Artikel.{'\n\n'}Start-Aktion: In {START_AKTION.staedte.join(', ')} bekommen die ersten{' '}
-            {START_AKTION.plaetzeJeStadt} Verkäuferinnen je Stadt einen Aktionscode für {START_AKTION.monate} weitere Gratis-Monate.
-            Einlösen kannst du ihn in deinem Profil.
-          </Text>
-        </View>
 
         <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'}>
           <FotoAuswahl fotos={fotos} aendern={setFotos} />
@@ -551,7 +544,7 @@ const styles = StyleSheet.create({
   fehlerText: { color: '#C62828', fontSize: 13, lineHeight: 18 },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   inhalt: { padding: 20, gap: 22, paddingBottom: PLATZ_FUER_LEISTE },
-  ueberschrift: { fontSize: 28, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
+  ueberschrift: { fontSize: 20, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   titel: { fontSize: 15, fontWeight: '600', color: farben.text },
   klein: { fontSize: 12, color: farben.grau },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
