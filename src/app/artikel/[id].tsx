@@ -1,8 +1,11 @@
 // Artikel-Detail: alle Infos zu einem Kleid, Schuh oder Accessoire.
-import { useLocalSearchParams } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useAppZustand } from '../../appZustand';
-import { ArtikelZeichnung, HerzIcon } from '../../components/Icons';
+import { ArtikelZeichnung } from '../../components/Icons';
+import { LikePille } from '../../components/LikePille';
+import { PreisVorschlag } from '../../components/PreisVorschlag';
 import { preisText, schuhGroesseText } from '../../daten';
 import { inAllenSystemen } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
@@ -11,7 +14,8 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, favoriten, favoritUmschalten } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen } = useAppZustand();
+  const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
 
@@ -37,9 +41,7 @@ export default function ArtikelDetail() {
           ) : (
             <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
           )}
-          <Pressable onPress={() => favoritUmschalten(a.id)} accessibilityLabel="Merken" style={styles.herz}>
-            <HerzIcon farbe={farben.bordeaux} groesse={20} gefuellt={favoriten.includes(a.id)} />
-          </Pressable>
+          <LikePille artikel={a} gross />
         </View>
 
         <View style={styles.inhalt}>
@@ -47,6 +49,9 @@ export default function ArtikelDetail() {
             <Text style={styles.klein}>{a.kategorie} · {a.marke}</Text>
             <Text style={styles.titel}>{a.titel}</Text>
             <Text style={styles.preis}>{preisText(a.preis)}</Text>
+            <Text style={styles.grau}>
+              ♡ {likeAnzahl(a) === 1 ? '1 Person hat' : `${likeAnzahl(a)} Personen haben`} diesen Artikel gemerkt
+            </Text>
             <View style={styles.tags}>
               <Text style={[styles.tag, styles.tagGruen]}>{a.zustand}</Text>
               {a.gereinigt !== null && (
@@ -177,14 +182,29 @@ export default function ArtikelDetail() {
         </View>
       </ScrollView>
 
-      <View style={styles.fuss}>
-        <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => Alert.alert('Anprobe anfragen', 'Kommt in Schritt 6.')}>
-          <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Anprobe anfragen</Text>
-        </Pressable>
-        <Pressable style={styles.knopf} onPress={() => Alert.alert('Nachricht', 'Kommt in Schritt 6.')}>
-          <Text style={styles.knopfText}>Nachricht</Text>
-        </Pressable>
-      </View>
+      {a.verkaeuferin === 'Ich' ? (
+        <View style={styles.fuss}>
+          <Text style={[styles.grau, { flex: 1, textAlign: 'center' }]}>Das ist deine eigene Anzeige.</Text>
+        </View>
+      ) : (
+        <View style={styles.fuss}>
+          <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => setVorschlagOffen(true)}>
+            <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Preis vorschlagen</Text>
+          </Pressable>
+          <Pressable style={styles.knopf} onPress={() => router.push(`/chat/${gespraechOeffnen(a.id)}`)}>
+            <Text style={styles.knopfText}>Nachricht</Text>
+          </Pressable>
+        </View>
+      )}
+      <PreisVorschlag
+        artikel={a}
+        sichtbar={vorschlagOffen}
+        schliessen={() => setVorschlagOffen(false)}
+        senden={(betrag) => {
+          setVorschlagOffen(false);
+          router.push(`/chat/${angebotSenden(a.id, betrag)}`);
+        }}
+      />
     </View>
   );
 }
@@ -211,10 +231,6 @@ const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   leer: { flex: 1, padding: 24, justifyContent: 'center' },
   bild: { height: 320, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  herz: {
-    position: 'absolute', top: 16, right: 16, width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center',
-  },
   inhalt: { padding: 20, gap: 22 },
   klein: { fontSize: 12, color: farben.grau },
   titel: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },

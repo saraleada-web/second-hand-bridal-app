@@ -5,7 +5,8 @@ import { useAppZustand } from '../appZustand';
 import { Artikel, preisText } from '../daten';
 import { vonDE } from '../groessen';
 import { farben } from '../theme';
-import { ArtikelZeichnung, HerzIcon } from './Icons';
+import { ArtikelZeichnung } from './Icons';
+import { LikePille } from './LikePille';
 
 export function groessenAnzeige(a: Artikel, system: 'DE' | 'FR' | 'IT' | 'UK' | 'US'): string {
   if (a.schleier) return a.schleier.laenge + (a.schleier.laengeCm ? ` · ${a.schleier.laengeCm} cm` : '');
@@ -16,8 +17,7 @@ export function groessenAnzeige(a: Artikel, system: 'DE' | 'FR' | 'IT' | 'UK' | 
 }
 
 export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
-  const { filter, favoriten, favoritUmschalten } = useAppZustand();
-  const istFavorit = favoriten.includes(artikel.id);
+  const { filter } = useAppZustand();
 
   return (
     <Link href={`/artikel/${artikel.id}`} asChild>
@@ -28,14 +28,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
           ) : (
             <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.gold} groesse={120} />
           )}
-          <Pressable
-            onPress={() => favoritUmschalten(artikel.id)}
-            accessibilityLabel="Merken"
-            hitSlop={8}
-            style={styles.herz}
-          >
-            <HerzIcon farbe={farben.bordeaux} gefuellt={istFavorit} />
-          </Pressable>
+          <LikePille artikel={artikel} />
           <Text style={styles.km}>{artikel.km} km</Text>
         </View>
         <Text style={styles.preis}>{preisText(artikel.preis)}</Text>
@@ -53,10 +46,6 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
 const styles = StyleSheet.create({
   karte: { flex: 1, gap: 4 },
   bild: { height: 200, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 4, overflow: 'hidden' },
-  herz: {
-    position: 'absolute', top: 10, right: 10, width: 34, height: 34, borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center',
-  },
   km: {
     position: 'absolute', left: 10, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
     overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.92)', fontSize: 12, fontWeight: '500', color: farben.salbeiText,

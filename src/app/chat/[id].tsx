@@ -1,0 +1,124 @@
+// Ein Chat zu einem Artikel: Nachrichten und Preisvorschläge, die angenommen oder abgelehnt werden können.
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Nachricht, useAppZustand } from '../../appZustand';
+import { preisText } from '../../daten';
+import { farben, schrift } from '../../theme';
+
+const STATUS_TEXT = { offen: 'Wartet auf Antwort', angenommen: 'Angenommen ✓', abgelehnt: 'Abgelehnt' } as const;
+
+export default function ChatVerlauf() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten } = useAppZustand();
+  const [text, setText] = useState('');
+  const g = gespraeche.find((x) => x.id === id);
+  const artikel = alleArtikel.find((a) => a.id === g?.artikelId);
+
+  if (!g || !artikel) {
+    return (
+      <View style={styles.leer}>
+        <Text style={styles.grau}>Dieser Chat existiert nicht mehr.</Text>
+      </View>
+    );
+  }
+
+  function angebotBlase(n: Nachricht) {
+    const angebot = n.angebot!;
+    return (
+      <View key={n.id} style={[styles.angebot, n.von === 'ich' ? styles.rechts : styles.links]}>
+        <Text style={styles.angebotTitel}>Preisvorschlag</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Text style={styles.angebotBetrag}>{preisText(angebot.betrag)}</Text>
+          <Text style={styles.durch}>{preisText(artikel!.preis)}</Text>
+        </View>
+        <Text style={[styles.status, angebot.status === 'angenommen' && { color: farben.salbeiText }]}>
+          {STATUS_TEXT[angebot.status]}
+        </Text>
+        {angebot.status === 'offen' && (
+          <>
+            <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable style={[styles.knopfKlein, styles.knopfHell]} onPress={() => angebotBeantworten(g!.id, n.id, 'abgelehnt')}>
+                <Text style={[styles.knopfKleinText, { color: farben.bordeaux }]}>Ablehnen</Text>
+              </Pressable>
+              <Pressable style={styles.knopfKlein} onPress={() => angebotBeantworten(g!.id, n.id, 'angenommen')}>
+                <Text style={styles.knopfKleinText}>Annehmen</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+        {angebot.status === 'angenommen' && (
+          <Text style={styles.grau}>Der Artikel ist für dich zum neuen Preis reserviert. Bezahlung kommt in einem späteren Schritt.</Text>
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.seite} edges={['bottom']}>
+      <Stack.Screen options={{ title: g.mit }} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+        <View style={styles.artikel}>
+          <Text style={styles.fett} numberOfLines={1}>{artikel.titel}</Text>
+          <Text style={styles.grau}>{artikel.marke} · {preisText(artikel.preis)}</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.verlauf}>
+          {g.nachrichten.length === 0 && <Text style={[styles.grau, { textAlign: 'center' }]}>Schreib {g.mit} eine Nachricht.</Text>}
+          {g.nachrichten.map((n) =>
+            n.angebot ? (
+              angebotBlase(n)
+            ) : (
+              <View key={n.id} style={[styles.blase, n.von === 'ich' ? styles.rechts : styles.links, n.von === 'ich' && styles.blaseIch]}>
+                <Text style={[styles.text, n.von === 'ich' && { color: farben.weiss }]}>{n.text}</Text>
+              </View>
+            ),
+          )}
+        </ScrollView>
+        <View style={styles.eingabeZeile}>
+          <TextInput value={text} onChangeText={setText} placeholder="Nachricht" placeholderTextColor={farben.grau} style={styles.eingabe} />
+          <Pressable
+            style={[styles.senden, !text.trim() && { opacity: 0.4 }]}
+            disabled={!text.trim()}
+            onPress={() => {
+              nachrichtSenden(g.id, text.trim());
+              setText('');
+            }}
+          >
+            <Text style={styles.knopfKleinText}>Senden</Text>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  seite: { flex: 1, backgroundColor: farben.hintergrund },
+  leer: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: farben.hintergrund },
+  artikel: { padding: 14, paddingHorizontal: 20, backgroundColor: farben.weiss, borderBottomWidth: 1, borderBottomColor: farben.linie, gap: 2 },
+  verlauf: { padding: 20, gap: 10 },
+  links: { alignSelf: 'flex-start' },
+  rechts: { alignSelf: 'flex-end' },
+  blase: { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: farben.weiss },
+  blaseIch: { backgroundColor: farben.bordeaux },
+  angebot: {
+    width: '80%', padding: 14, borderRadius: 18, gap: 6, backgroundColor: farben.weiss,
+    borderWidth: 1.5, borderColor: farben.gold,
+  },
+  angebotTitel: { fontSize: 11, color: farben.gold, fontFamily: schrift.textMittel, textTransform: 'uppercase', letterSpacing: 0.5 },
+  angebotBetrag: { fontFamily: schrift.titel, fontSize: 28, color: farben.bordeaux },
+  durch: { fontSize: 14, color: farben.grau, textDecorationLine: 'line-through' },
+  status: { fontSize: 13, color: farben.grau, fontFamily: schrift.textMittel },
+  demo: { fontSize: 11, color: farben.grau, marginTop: 4 },
+  knopfKlein: { flex: 1, height: 40, borderRadius: 12, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.bordeaux },
+  knopfKleinText: { color: farben.weiss, fontSize: 14, fontWeight: '600' },
+  text: { fontSize: 15, color: farben.text },
+  grau: { fontSize: 13, color: farben.grau },
+  fett: { fontSize: 15, fontWeight: '600', color: farben.text },
+  eingabeZeile: { flexDirection: 'row', gap: 8, padding: 12, backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie },
+  eingabe: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: farben.flaeche, color: farben.text },
+  senden: { paddingHorizontal: 18, borderRadius: 22, backgroundColor: farben.bordeaux, justifyContent: 'center' },
+});

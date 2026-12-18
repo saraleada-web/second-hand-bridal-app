@@ -233,6 +233,8 @@ export type Artikel = {
   farbton?: Farbton;
   beschreibung: string;
   verkaeuferin: string;
+  /** wie oft andere den Artikel gemerkt (geherzt) haben, ohne mich */
+  likes?: number;
   /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
   fotos?: string[];
   /** Hintergrund der Zeichnung, wenn es keine Fotos gibt */
@@ -247,7 +249,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'A-Linie', stile: ['Romantisch'], extras: ['Mit Schleppe', 'Spitze'] },
     beschreibung: 'Das Kleid meiner Tochter, bei der Hochzeit im Juni getragen. Anprobe bei uns in Pasing gern möglich.',
-    verkaeuferin: 'Andrea K.', bildFarbe: '#F9E9EF',
+    verkaeuferin: 'Andrea K.', bildFarbe: '#F9E9EF', likes: 12,
   },
   {
     id: '2', kategorie: 'Brautkleider', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
@@ -256,14 +258,14 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     masse: { brust: 84, taille: 66, huefte: 92, laenge: 150 },
     kleid: { umfang: 'Nur das Kleid', schnitt: 'Meerjungfrau (Mermaid)', stile: ['Glamour', 'Figurbetont'], extras: ['Ohne Schleppe'] },
     beschreibung: 'Schlichtes, elegantes Kleid. Saum für 1,65 m gekürzt.',
-    verkaeuferin: 'Monika S.', bildFarbe: '#F5EFE6',
+    verkaeuferin: 'Monika S.', bildFarbe: '#F5EFE6', likes: 7,
   },
   {
     id: '3', kategorie: 'Brautschuhe', titel: 'Satin-Pumps in Elfenbein', marke: 'Rainbow Club', preis: 65,
     deGroesse: null, groessenText: 'EU 39', km: 12, ort: 'München-Sendling', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: null,
     schuh: { groesseEU: 39, modell: 'Pumps', absatzhoehe: 'Sehr hoch (ab 8 cm)', materialien: ['Satin'], absatzform: 'Stiletto', passform: 'Normal', spitze: 'Spitz', verzierungen: ['Schlicht / ohne Verzierung'], stile: ['Klassisch', 'Glamourös'] },
     material: [{ name: 'Satin', anteil: 100 }],
-    beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', bildFarbe: '#F1ECE4',
+    beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', bildFarbe: '#F1ECE4', likes: 3,
   },
   {
     id: '4', kategorie: 'Brautkleider', titel: 'Boho-Kleid aus Chiffon', marke: 'Kaviar Gauche', preis: 640,
@@ -271,14 +273,14 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     material: [{ name: 'Seide (Chiffon)', anteil: 70 }, { name: 'Polyamid (Spitze)', anteil: 30 }],
     masse: { brust: 92, taille: 74, huefte: 100, laenge: 148 },
     kleid: { umfang: 'Nur das Kleid', schnitt: 'Boho-Kleid', stile: ['Romantisch'], extras: ['Ohne Schleppe', 'Spitze', 'Blüten oder 3D-Stickerei'] },
-    beschreibung: 'Leichtes Sommerkleid, kleine Gebrauchsspuren am Saum.', verkaeuferin: 'Petra M.', bildFarbe: '#F3EDEE',
+    beschreibung: 'Leichtes Sommerkleid, kleine Gebrauchsspuren am Saum.', verkaeuferin: 'Petra M.', bildFarbe: '#F3EDEE', likes: 9,
   },
   {
     id: '5', kategorie: 'Schleier', titel: 'Kathedralschleier 3 m', marke: 'ohne Marke', preis: 120,
     deGroesse: null, km: 31, ort: 'Dachau', kollektion: null, zustand: 'Sehr gut', gereinigt: true,
     schleier: { laenge: 'Kathedralenlang', laengeCm: 300, form: 'Klassischer Schleier', farbe: 'Ivory / Elfenbein', materialien: ['Soft-Tüll'], verzierungen: ['Spitzenkante'], stile: ['Klassisch', 'Romantisch'] },
     material: [],
-    beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', bildFarbe: '#F7F3EC',
+    beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', bildFarbe: '#F7F3EC', likes: 5,
   },
   {
     id: '6', kategorie: 'Brautkleider', titel: 'Ballkleid aus Tüll', marke: 'Justin Alexander', preis: 980,
@@ -286,34 +288,34 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     material: [{ name: 'Polyester (Tüll)', anteil: 80 }, { name: 'Polyamid', anteil: 20 }],
     masse: { brust: 96, taille: 78, huefte: 104, laenge: 154 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'Prinzessinnenkleid', stile: ['Luxuriös / Old Money', 'Glamour'], extras: ['Mit Schleppe', 'Glitzer', 'Perlen'] },
-    beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', bildFarbe: '#F2EAE2',
+    beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', bildFarbe: '#F2EAE2', likes: 21,
   },
   {
     id: '7', kategorie: 'Accessoires', titel: 'Haarkamm mit Perlen', marke: 'ohne Marke', preis: 45,
     deGroesse: null, km: 18, ort: 'Germering', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
     schmuck: { umfang: 'Einzelstück', art: 'Haarkamm', farben: ['Gold', 'Perlmutt'], materialien: ['Messing', 'Perlen'], stile: ['Romantisch', 'Vintage'] },
     material: [],
-    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F9E9EF',
+    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F9E9EF', likes: 2,
   },
   {
     id: '9', kategorie: 'Brautschuhe', titel: 'Sandalen mit Blockabsatz und Perlen', marke: 'Menbur', preis: 49,
     deGroesse: null, groessenText: 'EU 38,5', km: 42, ort: 'Erding', kollektion: 2024, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: null,
     schuh: { groesseEU: 38.5, modell: 'Sandalen', absatzhoehe: 'Mittel (4–6 cm)', materialien: ['Satin', 'Mesh / Netzstoff'], absatzform: 'Blockabsatz', passform: 'Normal', spitze: 'Offen', verzierungen: ['Perlen'], stile: ['Romantisch', 'Boho'] },
     material: [{ name: 'Satin', anteil: 100 }],
-    beschreibung: 'Bequem zum Durchtanzen, nur bei der Trauung getragen.', verkaeuferin: 'Claudia R.', bildFarbe: '#F5EFE6',
+    beschreibung: 'Bequem zum Durchtanzen, nur bei der Trauung getragen.', verkaeuferin: 'Claudia R.', bildFarbe: '#F5EFE6', likes: 4,
   },
   {
     id: '10', kategorie: 'Schmuck', titel: 'Perlen-Ohrhänger mit Zirkonia', marke: 'Swarovski', preis: 59,
     deGroesse: null, km: 27, ort: 'Fürstenfeldbruck', kollektion: 2023, zustand: 'Sehr gut', gereinigt: null,
     schmuck: { umfang: 'Set', art: 'Ohrhänger', farben: ['Silber', 'Weiß'], materialien: ['Sterling Silber 925', 'Perlen', 'Zirkonia'], stile: ['Elegant', 'Klassisch'] },
     material: [],
-    beschreibung: 'Set aus Ohrhängern und passender Kette, in Originalschachtel.', verkaeuferin: 'Nina F.', bildFarbe: '#F7F3EC',
+    beschreibung: 'Set aus Ohrhängern und passender Kette, in Originalschachtel.', verkaeuferin: 'Nina F.', bildFarbe: '#F7F3EC', likes: 6,
   },
   {
     id: '8', kategorie: 'Brautkleider', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,
     deGroesse: 44, km: 175, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', farbton: 'Weiß', gereinigt: false,
     material: [{ name: 'Polyester', anteil: 100 }],
-    beschreibung: 'Liegt außerhalb von 150 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6',
+    beschreibung: 'Liegt außerhalb von 150 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6', likes: 0,
   },
 ];
 

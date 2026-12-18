@@ -123,6 +123,21 @@ export function kleidFilterAktiv(f: Filter): boolean {
   return f.umfang !== 'Alle' || f.schnitte.length > 0 || f.stile.length > 0 || f.extras.length > 0 || f.nurGereinigt;
 }
 
+/** Mitteilung an mich, z. B. „Lena hat deinen Artikel gemerkt“ */
+export type Mitteilung = { id: string; artikelId: string; text: string; zeit: number; gelesen: boolean };
+
+export type AngebotStatus = 'offen' | 'angenommen' | 'abgelehnt';
+export type Nachricht = {
+  id: string;
+  von: 'ich' | 'sie';
+  zeit: number;
+  text?: string;
+  /** Preisvorschlag in Euro */
+  angebot?: { betrag: number; status: AngebotStatus };
+};
+/** Ein Chat zwischen mir (Käuferin) und der Verkäuferin, immer zu einem Artikel */
+export type Gespraech = { id: string; artikelId: string; mit: string; nachrichten: Nachricht[] };
+
 type AppZustand = {
   filter: Filter;
   setFilter: (aenderung: Partial<Filter>) => void;
@@ -135,6 +150,17 @@ type AppZustand = {
   /** von Nutzerinnen neu angelegte Marken, je Markenliste (siehe MARKEN_LISTEN) */
   eigeneMarken: Record<string, string[]>;
   markeAnlegen: (liste: string, name: string) => void;
+  /** Anzahl Herzen: die der anderen plus meins */
+  likeAnzahl: (a: Artikel) => number;
+  mitteilungen: Mitteilung[];
+  mitteilungenGelesen: () => void;
+  gespraeche: Gespraech[];
+  /** Chat zum Artikel öffnen (oder anlegen). Gibt die Chat-Nummer zurück. */
+  gespraechOeffnen: (artikelId: string) => string;
+  /** Preisvorschlag schicken: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
+  angebotSenden: (artikelId: string, betrag: number) => string;
+  angebotBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
+  nachrichtSenden: (gespraechId: string, text: string) => void;
 };
 
 const Kontext = createContext<AppZustand | null>(null);
@@ -210,6 +236,29 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIEL_ARTIKEL);
   const [favoriten, setFavoriten] = useState<string[]>([]);
   const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
+  const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
+  const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
+
+  const neueId = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
+
+  // Jemand merkt einen Artikel: Zähler hoch und Mitteilung an die Verkäuferin.
+  // Im Prototyp gibt es nur mich, darum bekomme ich die Mitteilung nur für meine eigenen Artikel.
+  // Echte Push-Mitteilungen aufs Handy kommen mit dem Server (Supabase).
+  function vonAnderenGemerkt(artikelId: string, titel: string, wer: string) {
+    setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, likes: (a.likes ?? 0) + 1 } : a)));
+    setMitteilungen((alt) => [
+      { id: neueId(), artikelId, text: `${wer} hat „${titel}“ gemerkt ♡`, zeit: Date.now(), gelesen: false },
+      ...alt,
+    ]);
+  }
+
+  function gespraechFinden(alt: Gespraech[], artikelId: string): [Gespraech[], string] {
+    const da = alt.find((g) => g.artikelId === artikelId);
+    if (da) return [alt, da.id];
+    const artikel = alleArtikel.find((a) => a.id === artikelId);
+    const neu: Gespraech = { id: neueId(), artikelId, mit: artikel?.verkaeuferin ?? 'Verkäuferin', nachrichten: [] };
+    return [[neu, ...alt], neu.id];
+  }
 
   const wert = useMemo<AppZustand>(
     () => ({
@@ -218,7 +267,12 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       resetFilter: () => setFilterState(STANDARD_FILTER),
       alleArtikel,
       gefilterteArtikel: alleArtikel.filter((a) => passtZumFilter(a, filter)).sort((a, b) => a.km - b.km),
-      artikelHinzufuegen: (a) => setAlleArtikel((alt) => [{ ...a, id: String(Date.now()) }, ...alt]),
+      artikelHinzufuegen: (a) => {
+        const id = String(Date.now());
+        setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
+        // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
+        setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
+      },
       favoriten,
       favoritUmschalten: (id) =>
         setFavoriten((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
@@ -229,8 +283,45 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
           if (liste.some((m) => m.toLowerCase() === name.toLowerCase())) return alt;
           return { ...alt, [schluessel]: [...liste, name] };
         }),
+      likeAnzahl: (a) => (a.likes ?? 0) + (favoriten.includes(a.id) ? 1 : 0),
+      mitteilungen,
+      mitteilungenGelesen: () => setMitteilungen((alt) => alt.map((m) => ({ ...m, gelesen: true }))),
+      gespraeche,
+      gespraechOeffnen: (artikelId) => {
+        const [liste, id] = gespraechFinden(gespraeche, artikelId);
+        setGespraeche(liste);
+        return id;
+      },
+      angebotSenden: (artikelId, betrag) => {
+        const [liste, id] = gespraechFinden(gespraeche, artikelId);
+        const nachricht: Nachricht = { id: neueId(), von: 'ich', zeit: Date.now(), angebot: { betrag, status: 'offen' } };
+        setGespraeche(liste.map((g) => (g.id === id ? { ...g, nachrichten: [...g.nachrichten, nachricht] } : g)));
+        return id;
+      },
+      angebotBeantworten: (gespraechId, nachrichtId, status) =>
+        setGespraeche((alt) =>
+          alt.map((g) =>
+            g.id !== gespraechId
+              ? g
+              : {
+                  ...g,
+                  nachrichten: g.nachrichten.map((n) =>
+                    n.id === nachrichtId && n.angebot ? { ...n, angebot: { ...n.angebot, status } } : n,
+                  ),
+                },
+          ),
+        ),
+      nachrichtSenden: (gespraechId, text) =>
+        setGespraeche((alt) =>
+          alt.map((g) =>
+            g.id === gespraechId
+              ? { ...g, nachrichten: [...g.nachrichten, { id: neueId(), von: 'ich', zeit: Date.now(), text }] }
+              : g,
+          ),
+        ),
     }),
-    [filter, alleArtikel, favoriten, eigeneMarken],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filter, alleArtikel, favoriten, eigeneMarken, mitteilungen, gespraeche],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
