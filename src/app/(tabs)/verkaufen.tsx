@@ -390,18 +390,9 @@ export default function Verkaufen() {
         </Feld>
         )}
 
-        <View style={styles.reihe}>
-          <View style={{ flex: 1 }}>
-            <Feld titel="Kollektionsjahr">
-              <Eingabe wert={kollektion} aendern={setKollektion} platzhalter="z. B. 2023" zahl />
-            </Feld>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Feld titel="Preis in € *">
-              <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
-            </Feld>
-          </View>
-        </View>
+        <Feld titel="Kollektionsjahr">
+          <Eingabe wert={kollektion} aendern={setKollektion} platzhalter="z. B. 2023" zahl />
+        </Feld>
 
         <Feld titel="Zustand *">
           <View style={styles.chips}>
@@ -440,6 +431,10 @@ export default function Verkaufen() {
             Käuferinnen sehen deinen Artikel, wenn er in ihrem gewählten Umkreis liegt (höchstens {MAX_UMKREIS_KM} km). Deine genaue Adresse bleibt verborgen.
           </Text>
         </View>
+
+        <Feld titel="Preis in € *">
+          <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
+        </Feld>
 
         <Pressable
           style={[styles.booster, booster && styles.boosterAktiv]}
