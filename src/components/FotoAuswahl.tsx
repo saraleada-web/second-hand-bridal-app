@@ -10,11 +10,9 @@ export const MAX_FOTOS = 30;
 type Props = {
   fotos: string[];
   aendern: (fotos: string[]) => void;
-  /** ohne den Hinweis auf KI-Vorschläge (z. B. bei Set-Teilen) */
-  ohneKi?: boolean;
 };
 
-export function FotoAuswahl({ fotos, aendern, ohneKi }: Props) {
+export function FotoAuswahl({ fotos, aendern }: Props) {
   const frei = MAX_FOTOS - fotos.length;
 
   function keineErlaubnis(was: string) {
@@ -70,6 +68,12 @@ export function FotoAuswahl({ fotos, aendern, ohneKi }: Props) {
 
   return (
     <View style={{ gap: 10 }}>
+      {fotos.length === 0 ? (
+        <Pressable style={[styles.kachel, styles.kachelGross]} onPress={hinzufuegen} accessibilityLabel="Foto hinzufügen">
+          <KameraIcon farbe={farben.bordeaux} groesse={48} />
+          <Text style={[styles.kachelText, { fontSize: 16 }]}>Foto hinzufügen</Text>
+        </Pressable>
+      ) : (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {frei > 0 && (
           <Pressable style={styles.kachel} onPress={hinzufuegen} accessibilityLabel="Foto hinzufügen">
@@ -87,29 +91,24 @@ export function FotoAuswahl({ fotos, aendern, ohneKi }: Props) {
           </Pressable>
         ))}
       </ScrollView>
+      )}
       <Text style={styles.klein}>
         {fotos.length} von {MAX_FOTOS} Fotos · nur Fotos, keine Videos
         {fotos.length > 1 ? ' · tippe ein Foto an, um es zum Titelbild zu machen' : ''}
       </Text>
-      {!ohneKi && <View style={styles.ki}>
-        <Text style={styles.kiTitel}>✨ Bald: Vorschläge aus deinen Fotos</Text>
-        <Text style={styles.klein}>
-          Später erkennt die App auf deinen Fotos zum Beispiel Marke, Kategorie und Farbe (etwa die Marke auf einer Schmuckschachtel) und
-          füllt sie dir als Vorschlag vor.
-        </Text>
-      </View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   kachel: {
-    width: 120, height: 160, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: farben.bordeaux,
+    width: 150, height: 200, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: farben.bordeaux,
     backgroundColor: farben.bordeauxHell, alignItems: 'center', justifyContent: 'center', gap: 8,
   },
+  kachelGross: { width: '100%', height: 240 },
   kachelText: { color: farben.bordeaux, fontFamily: schrift.textMittel, fontSize: 13 },
   klein: { color: farben.grau, fontFamily: schrift.text, fontSize: 12 },
-  foto: { width: 120, height: 160, borderRadius: 10, backgroundColor: farben.flaeche },
+  foto: { width: 150, height: 200, borderRadius: 10, backgroundColor: farben.flaeche },
   titelbild: {
     position: 'absolute', left: 4, bottom: 4, backgroundColor: farben.bordeaux, color: farben.weiss,
     fontFamily: schrift.textMittel, fontSize: 10, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden',
@@ -119,6 +118,4 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center',
   },
   wegText: { color: farben.weiss, fontSize: 15, lineHeight: 17 },
-  ki: { backgroundColor: farben.goldHell, borderRadius: 12, padding: 12, gap: 4 },
-  kiTitel: { color: farben.text, fontFamily: schrift.textMittel, fontSize: 13 },
 });

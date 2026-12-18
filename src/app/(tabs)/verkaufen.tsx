@@ -250,7 +250,7 @@ export default function Verkaufen() {
                     <Feld key={t.teil} titel={`Set-Teil: ${t.teil}`}>
                       <View style={styles.setTeil}>
                         <Text style={styles.klein}>Fotos: {t.teil} *</Text>
-                        <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} ohneKi />
+                        <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} />
                         <Eingabe
                           wert={t.beschreibung ?? ''}
                           aendern={(b) => aendernTeil({ beschreibung: b })}
