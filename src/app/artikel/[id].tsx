@@ -7,7 +7,6 @@ import { ArtikelZeichnung } from '../../components/Icons';
 import { LikePille } from '../../components/LikePille';
 import { PreisVorschlag } from '../../components/PreisVorschlag';
 import { preisText, schuhGroesseText } from '../../daten';
-import { inAllenSystemen } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
 const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', farben.grau];
@@ -132,12 +131,10 @@ export default function ArtikelDetail() {
           <Abschnitt titel={a.deGroesse !== null ? 'Größe (bestellte Größe vor der Schneiderei)' : 'Größe'}>
             {a.deGroesse !== null ? (
               <View style={styles.tabelle}>
-                {inAllenSystemen(a.deGroesse, 'DE').map(({ system, groesse }) => (
-                  <View key={system} style={styles.zelle}>
-                    <Text style={styles.klein}>{system}</Text>
-                    <Text style={styles.wert}>{groesse}</Text>
-                  </View>
-                ))}
+                <View style={styles.zelle}>
+                  <Text style={styles.klein}>DE / EU</Text>
+                  <Text style={styles.wert}>{a.deGroesse}</Text>
+                </View>
               </View>
             ) : (
               <Text style={styles.text}>{a.groessenText}</Text>

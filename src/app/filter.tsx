@@ -13,7 +13,7 @@ import {
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SCHUH_STILE,
   ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE,
 } from '../daten';
-import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
+import { DE_GROESSEN } from '../groessen';
 import { farben, MAX_UMKREIS_KM, schrift } from '../theme';
 
 
@@ -94,18 +94,12 @@ export default function FilterSeite() {
 
         {groesseSichtbar && (
         <>
-        <Abschnitt titel="Größensystem">
-          {GROESSENSYSTEME.map((s) => (
-            <Chip key={s} text={s} rund={false} aktiv={filter.groessenSystem === s} onPress={() => setFilter({ groessenSystem: s })} />
-          ))}
-        </Abschnitt>
-
-        <Abschnitt titel="Größe">
+        <Abschnitt titel="Größe (DE/EU)">
           <Chip text="Alle" rund={false} aktiv={filter.deGroesse === null} onPress={() => setFilter({ deGroesse: null })} />
           {DE_GROESSEN.map((de) => (
             <Chip
               key={de}
-              text={String(vonDE(de, filter.groessenSystem))}
+              text={String(de)}
               rund={false}
               aktiv={filter.deGroesse === de}
               onPress={() => setFilter({ deGroesse: de })}
@@ -113,16 +107,6 @@ export default function FilterSeite() {
           ))}
         </Abschnitt>
 
-        {filter.deGroesse !== null && (
-          <View style={styles.umrechnung}>
-            {inAllenSystemen(filter.deGroesse, 'DE').map(({ system, groesse }) => (
-              <View key={system} style={[styles.umrechnungZelle, system === filter.groessenSystem && styles.umrechnungAktiv]}>
-                <Text style={styles.klein}>{system}</Text>
-                <Text style={styles.wert}>{groesse}</Text>
-              </View>
-            ))}
-          </View>
-        )}
 
         </>
         )}
@@ -267,12 +251,6 @@ const styles = StyleSheet.create({
   inhalt: { padding: 20, gap: 24 },
   titel: { fontSize: 15, fontWeight: '600', color: farben.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  umrechnung: {
-    flexDirection: 'row', backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie,
-    padding: 6, marginTop: -10,
-  },
-  umrechnungZelle: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8 },
-  umrechnungAktiv: { backgroundColor: farben.bordeauxHell },
   klein: { fontSize: 12, color: farben.grau },
   eingabe: {
     minHeight: 46, borderWidth: 1, borderColor: farben.linie, borderRadius: 12, paddingHorizontal: 12,

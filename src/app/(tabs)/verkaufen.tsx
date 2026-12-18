@@ -14,7 +14,7 @@ import {
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SchleierMerkmale,
   MARKEN_LISTEN, markenListenSchluessel, istKleidungsAccessoire, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale, SET_TEILE, SetTeil,
 } from '../../daten';
-import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
+import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, vonDE } from '../../groessen';
 import { boosterPreis, BOOSTER_TAGE, euro, GRATIS_TAGE, JAHRESGEBUEHR_EURO, START_AKTION } from '../../preise';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
@@ -25,7 +25,7 @@ export default function Verkaufen() {
   const [kategorie, setKategorie] = useState<Kategorie>('Brautkleider');
   const [titel, setTitel] = useState('');
   const [marke, setMarke] = useState('');
-  const [system, setSystem] = useState<Groessensystem>('IT');
+  const [system, setSystem] = useState<Groessensystem>('DE');
   const [deGroesse, setDeGroesse] = useState<number | null>(null);
   const [masse, setMasse] = useState({ brust: '', taille: '', huefte: '', laenge: '' });
   const [material, setMaterial] = useState<{ name: string; anteil: string }[]>([{ name: '', anteil: '' }]);
@@ -180,11 +180,7 @@ export default function Verkaufen() {
       {deGroesse !== null && (
       <View style={styles.hinweis}>
         <Text style={styles.hinweisText}>
-          Käuferinnen sehen auch:{' '}
-          {inAllenSystemen(deGroesse, 'DE')
-            .filter((g) => g.system !== system)
-            .map((g) => `${g.system} ${g.groesse}`)
-            .join(' · ')}
+          Käuferinnen sehen: Gr. {deGroesse} (DE/EU){system !== 'DE' ? `, umgerechnet von ${system} ${vonDE(deGroesse, system)}` : ''}
         </Text>
       </View>
       )}

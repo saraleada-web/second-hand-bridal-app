@@ -1,23 +1,21 @@
 // Eine Kachel in der Artikel-Liste (Startseite und Profil).
 import { Link } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { istGeboostet, useAppZustand } from '../appZustand';
+import { istGeboostet } from '../appZustand';
 import { Artikel, preisText } from '../daten';
-import { vonDE } from '../groessen';
 import { farben } from '../theme';
 import { ArtikelZeichnung } from './Icons';
 import { LikePille } from './LikePille';
 
-export function groessenAnzeige(a: Artikel, system: 'DE' | 'FR' | 'IT' | 'UK' | 'US'): string {
+export function groessenAnzeige(a: Artikel): string {
   if (a.schleier) return a.schleier.laenge + (a.schleier.laengeCm ? ` · ${a.schleier.laengeCm} cm` : '');
   if (a.schmuck) return a.deGroesse !== null ? `${a.schmuck.art} · DE ${a.deGroesse}` : `${a.schmuck.art} · ${a.schmuck.umfang}`;
   if (a.deGroesse === null) return a.groessenText ?? '';
-  if (system === 'DE') return `DE ${a.deGroesse} · IT ${vonDE(a.deGroesse, 'IT')}`;
-  return `${system} ${vonDE(a.deGroesse, system)} · DE ${a.deGroesse}`;
+  // Start in Österreich: angezeigt wird nur die DE/EU-Größe (beim Verkaufen kann jedes System gewählt werden)
+  return `Gr. ${a.deGroesse} (DE/EU)`;
 }
 
 export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
-  const { filter } = useAppZustand();
 
   return (
     <Link href={`/artikel/${artikel.id}`} asChild>
@@ -37,7 +35,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
           {artikel.marke} · {artikel.titel}
         </Text>
         <Text style={styles.meta} numberOfLines={1}>
-          {groessenAnzeige(artikel, filter.groessenSystem)}
+          {groessenAnzeige(artikel)}
         </Text>
       </Pressable>
     </Link>
