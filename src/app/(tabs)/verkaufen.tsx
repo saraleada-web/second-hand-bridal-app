@@ -11,7 +11,7 @@ import {
   SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
   VERZIERUNGEN, Zustand, ZUSTAENDE, SCHUH_STILE,
   SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SchleierMerkmale,
-  BRAUTKLEID_MARKEN, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
+  MARKEN_JE_KATEGORIE, ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE, SchmuckMerkmale,
 } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
@@ -51,6 +51,8 @@ export default function Verkaufen() {
   const mitFarbe = istKleid || istSchuh;
   const istSchmuck = kategorie === 'Schmuck' || kategorie === 'Accessoires';
   const istSchleier = kategorie === 'Schleier';
+  const markenliste = MARKEN_JE_KATEGORIE[kategorie];
+  const mitMarkenliste = markenliste !== undefined;
   const mitReinigung = istKleid || istSchleier;
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
@@ -59,8 +61,8 @@ export default function Verkaufen() {
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
     if (!titel.trim()) fehler.push('Titel');
-    if (!marke.trim()) fehler.push(istKleid ? 'Marke (oder „Unbekannt“)' : 'Marke (oder „ohne Marke“)');
-    if (istKleid && marke.trim() && ![...BRAUTKLEID_MARKEN, ...eigeneMarken].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
+    if (!marke.trim()) fehler.push(mitMarkenliste ? 'Marke (oder „Unbekannt“)' : 'Marke (oder „ohne Marke“)');
+    if (mitMarkenliste && marke.trim() && ![...markenliste, ...(eigeneMarken[kategorie] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
       fehler.push('Marke aus der Liste wählen oder als neue Marke anlegen');
     if (istKleid && deGroesse === null) fehler.push('Größe');
     if (!(Number(preis) > 0)) fehler.push('Preis');
@@ -154,11 +156,11 @@ export default function Verkaufen() {
           <Eingabe wert={titel} aendern={setTitel} platzhalter="z. B. Spitzenkleid in A-Linie" />
         </Feld>
         <Feld titel="Marke *">
-          {istKleid ? (
-            <MarkenAuswahl wert={marke} aendern={setMarke} neueErlaubt />
+          {mitMarkenliste ? (
+            <MarkenAuswahl kategorie={kategorie} wert={marke} aendern={setMarke} neueErlaubt />
           ) : (
             <>
-              <Eingabe wert={marke} aendern={setMarke} platzhalter="z. B. Rainbow Club" />
+              <Eingabe wert={marke} aendern={setMarke} platzhalter="Marke eingeben" />
               <Text style={styles.klein}>Keine Marke bekannt? Dann schreib „ohne Marke“.</Text>
             </>
           )}

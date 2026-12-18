@@ -133,6 +133,20 @@ export const BRAUTKLEID_MARKEN = [
   'Watters', 'Unbekannt',
 ];
 
+// Brautschuh-Marken zum Vorauswählen
+export const BRAUTSCHUH_MARKEN = [
+  'ABOUT YOU', 'Aldo', 'Aquazzura', 'ASOS', 'Badgley Mischka', 'Bella Belle', 'Buffalo', 'Caprice', 'CCC', 'Deichmann',
+  'Dune London', 'Elsa Coloured Shoes', 'Fiarucci', 'G. Westerleigh', 'Gabor', 'Guess', 'H&M', 'Harriet Wilde', 'Högl',
+  'Jimmy Choo', 'Kennel & Schmenger', 'Lodi', 'Mango', 'Menbur', 'NA-KD', 'Next', 'Peter Kaiser', 'Rainbow Club',
+  'Reserved', 'ShoeStories', 'Steve Madden', 'Tamaris', 'The Perfect Bridal Company', 'Zalando', 'Zara', 'Unbekannt',
+];
+
+/** Vorauswahl-Marken je Kategorie (Kategorien ohne Liste: freie Eingabe) */
+export const MARKEN_JE_KATEGORIE: Partial<Record<Kategorie, string[]>> = {
+  Brautkleider: BRAUTKLEID_MARKEN,
+  Brautschuhe: BRAUTSCHUH_MARKEN,
+};
+
 export type Material = { name: string; anteil: number };
 
 export type Artikel = {

@@ -1,20 +1,22 @@
 // Marke auswählen: tippen, aus der Liste wählen oder eine neue Marke anlegen.
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { BRAUTKLEID_MARKEN } from '../daten';
+import { Kategorie, MARKEN_JE_KATEGORIE } from '../daten';
 import { farben } from '../theme';
 import { Chip } from './Chip';
 
 type Props = {
+  kategorie: Kategorie;
   wert: string;
   aendern: (marke: string) => void;
   /** true: Nutzerin darf eine neue Marke anlegen (beim Einstellen) */
   neueErlaubt?: boolean;
 };
 
-export function MarkenAuswahl({ wert, aendern, neueErlaubt }: Props) {
+export function MarkenAuswahl({ kategorie, wert, aendern, neueErlaubt }: Props) {
   const { eigeneMarken, markeAnlegen } = useAppZustand();
-  const alle = [...BRAUTKLEID_MARKEN.filter((m) => m !== 'Unbekannt'), ...eigeneMarken].sort((a, b) => a.localeCompare(b, 'de'));
+  const vorgabe = MARKEN_JE_KATEGORIE[kategorie] ?? [];
+  const alle = [...vorgabe.filter((m) => m !== 'Unbekannt'), ...(eigeneMarken[kategorie] ?? [])].sort((a, b) => a.localeCompare(b, 'de'));
   alle.push('Unbekannt');
 
   const suche = wert.trim().toLowerCase();
@@ -49,7 +51,7 @@ export function MarkenAuswahl({ wert, aendern, neueErlaubt }: Props) {
         <Pressable
           onPress={() => {
             const name = wert.trim();
-            markeAnlegen(name);
+            markeAnlegen(kategorie, name);
             aendern(name);
           }}
           style={styles.neu}
