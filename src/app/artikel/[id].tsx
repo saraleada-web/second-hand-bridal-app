@@ -50,7 +50,7 @@ export default function ArtikelDetail() {
             <Text style={styles.titel}>{a.titel}</Text>
             <Text style={styles.preis}>{preisText(a.preis)}</Text>
             <Text style={styles.grau}>
-              ♡ {likeAnzahl(a) === 1 ? '1 Person hat' : `${likeAnzahl(a)} Personen haben`} diesen Artikel gemerkt
+              ♡ {likeAnzahl(a) === 1 ? '1 Person hat' : `${likeAnzahl(a)} Personen haben`} diesen Artikel favorisiert
             </Text>
             <View style={styles.tags}>
               <Text style={[styles.tag, styles.tagGruen]}>{a.zustand}</Text>
