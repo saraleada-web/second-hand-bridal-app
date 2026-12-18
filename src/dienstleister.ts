@@ -1,5 +1,5 @@
-// Tipps: Anzeigen von Hochzeits-Dienstleistern in der Nähe.
-// Beispieldaten (frei erfunden). Später bezahlen Dienstleister für ihre Anzeige.
+// Tipps: Hochzeits-Dienstleister. Am Anfang trägt Sara die Einträge selbst ein (keine bezahlten Anzeigen).
+// Beispieldaten (frei erfunden).
 
 export const DIENSTLEISTER_ARTEN = [
   'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Locations',
@@ -20,8 +20,6 @@ export type Dienstleister = {
   titelbild?: string;
   /** wie oft andere den Dienstleister favorisiert haben (ohne mich) */
   likes?: number;
-  /** Booster gebucht: Anzeige steht oben (bis zu diesem Zeitpunkt, ms) */
-  boostBis?: number;
 };
 
 // Beispieldaten in Österreich (frei erfunden)
@@ -30,7 +28,7 @@ export const BEISPIEL_DIENSTLEISTER: Dienstleister[] = [
   { id: 'd2', likes: 18, art: 'Foto & Video', name: 'Filmreif Hochzeitsvideos', ort: 'Salzburg', breite: 47.809, laenge: 13.055, text: 'Cinematische Hochzeitsfilme mit Drohnenaufnahmen.', preisInfo: 'ab 1.800 €' },
   { id: 'd3', likes: 9, art: 'Juweliere', name: 'Goldschmiede am Stadtplatz', ort: 'Wels', breite: 48.157, laenge: 14.025, text: 'Trauringe nach Maß, auch aus deinem alten Gold.', preisInfo: 'Beratung kostenlos' },
   { id: 'd4', likes: 27, art: 'Hochzeitsplanung', name: 'Ja-Wort Planung', ort: 'Wien', breite: 48.208, laenge: 16.373, text: 'Komplettplanung oder nur Begleitung am großen Tag.' },
-  { id: 'd5', likes: 41, boostBis: Date.now() + 5 * 24 * 60 * 60 * 1000, art: 'Floristik', name: 'Blütezeit Floristik', ort: 'Steyr', breite: 48.043, laenge: 14.421, text: 'Brautsträuße, Anstecker und Tischschmuck aus saisonalen Blumen.', preisInfo: 'Brautstrauß ab 120 €' },
+  { id: 'd5', likes: 41, art: 'Floristik', name: 'Blütezeit Floristik', ort: 'Steyr', breite: 48.043, laenge: 14.421, text: 'Brautsträuße, Anstecker und Tischschmuck aus saisonalen Blumen.', preisInfo: 'Brautstrauß ab 120 €' },
   { id: 'd6', likes: 12, art: 'Dekoration', name: 'Tüll & Kerzenschein', ort: 'Gmunden', breite: 47.918, laenge: 13.799, text: 'Deko zum Mieten: Bögen, Kerzenständer, Tischläufer.' },
   { id: 'd7', likes: 15, art: 'Catering', name: 'Tafelfreude Catering', ort: 'Graz', breite: 47.071, laenge: 15.439, text: 'Regionale Menüs und Buffets, auch vegetarisch und vegan.', preisInfo: 'ab 65 € pro Gast' },
   { id: 'd8', likes: 52, art: 'Locations', name: 'Gut Seeblick', ort: 'St. Wolfgang im Salzkammergut', breite: 47.739, laenge: 13.448, text: 'Gutshof am See für bis zu 150 Gäste, freie Trauung im Garten.' },

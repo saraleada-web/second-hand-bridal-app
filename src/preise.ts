@@ -38,6 +38,3 @@ export function euro(betrag: number): string {
   return betrag.toFixed(2).replace('.', ',') + ' €';
 }
 
-/** Booster für Dienstleister-Anzeigen (Tipps): gleiche Wirkung wie bei Artikeln (oben + „🚀 Boost“).
- *  Preis und Dauer legt Sara noch fest; Buchen kommt mit dem Dienstleister-Konto. */
-export const BOOSTER_DIENSTLEISTER: { euro: number | null; tage: number | null } = { euro: null, tage: null };

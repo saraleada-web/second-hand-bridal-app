@@ -14,8 +14,6 @@ import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jemand
 
-const geboostet = (d: { boostBis?: number }) => (d.boostBis ?? 0) > Date.now();
-
 export default function Tipps() {
   const { favoritenDienstleister, dienstleisterFavoritUmschalten } = useAppZustand();
   const [art, setArt] = useState<DienstleisterArt | 'Alle'>('Alle');
@@ -28,8 +26,7 @@ export default function Tipps() {
     .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
     .filter((d) => d.km === null || d.km <= km)
     .filter((d) => art === 'Alle' || d.art === art)
-    // Geboostete Anzeigen zuerst, danach nach Entfernung
-    .sort((a, b) => Number(geboostet(b)) - Number(geboostet(a)) || (a.km ?? 0) - (b.km ?? 0));
+    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
 
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
@@ -76,11 +73,10 @@ export default function Tipps() {
                 umschalten={() => dienstleisterFavoritUmschalten(item.id)}
                 gross
               />
-              {geboostet(item) && <Text style={styles.boost}>🚀 Boost</Text>}
             </View>
             <View style={styles.inhalt}>
             <View style={{ gap: 2 }}>
-              <Text style={styles.art}>{item.art} · Anzeige</Text>
+              <Text style={styles.art}>{item.art}</Text>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.ort}>{item.ort}{item.km !== null ? ` · ${item.km} km` : ''}</Text>
               <Text style={styles.ort}>
@@ -107,10 +103,6 @@ export default function Tipps() {
 }
 
 const styles = StyleSheet.create({
-  boost: {
-    position: 'absolute', right: 16, top: 16, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999,
-    overflow: 'hidden', backgroundColor: farben.gold, fontSize: 12, fontWeight: '600', color: farben.weiss,
-  },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   box: { backgroundColor: farben.weiss, borderRadius: 18, padding: 16, gap: 12, borderWidth: 1, borderColor: farben.linie },
   frage: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
