@@ -34,7 +34,6 @@ export default function Tipps() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: PLATZ_FUER_LEISTE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 4 }}>
-            <Text style={styles.titel}>Tipps</Text>
             <Text style={styles.untertitel}>Dienstleister für deinen großen Tag.</Text>
 
             <View style={styles.box}>

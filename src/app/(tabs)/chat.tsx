@@ -28,7 +28,6 @@ export default function Chat() {
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <ScrollView contentContainerStyle={styles.inhalt}>
-        <Text style={styles.titel}>Chat</Text>
 
         {mitteilungen.length > 0 && (
           <View style={{ gap: 8 }}>

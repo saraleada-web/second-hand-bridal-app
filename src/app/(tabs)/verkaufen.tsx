@@ -190,7 +190,6 @@ export default function Verkaufen() {
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
-        <Text style={styles.ueberschrift}>Artikel einstellen</Text>
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
         <View style={styles.hinweisGold}>
           <Text style={[styles.hinweisText, { color: farben.text }]}>
