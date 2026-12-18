@@ -57,6 +57,7 @@ export type SchuhMerkmale = {
   passform: (typeof PASSFORMEN)[number];
   spitze: (typeof SCHUHSPITZEN)[number];
   verzierungen: (typeof VERZIERUNGEN)[number][];
+  stile: (typeof SCHLEIER_STILE)[number][];
 };
 
 export function schuhGroesseText(g: number) {
@@ -94,6 +95,33 @@ export type SchmuckMerkmale = {
   stile: (typeof SCHMUCK_STILE)[number][];
 };
 
+// Merkmale nur für Schleier
+export const SCHLEIER_LAENGEN = [
+  'Birdcage / Netzschleier', 'Schulterlang', 'Ellenbogenlang', 'Fingerspitzenlang', 'Kapellenlang', 'Kathedralenlang',
+] as const;
+export const SCHLEIER_FORMEN = [
+  'Klassischer Schleier', 'Rund geschnittener Schleier', 'Ovaler Schleier', 'Gerade geschnittener Schleier',
+  'Mantilla-Schleier', 'Blusher (Gesichtsschleier)', 'Zweilagiger Schleier', 'Mehrlagiger Schleier',
+] as const;
+export const SCHLEIER_FARBEN = ['Reinweiß', 'Ivory / Elfenbein', 'Offwhite', 'Creme', 'Champagner', 'Blush / Rosé', 'Nude'] as const;
+export const SCHLEIER_MATERIALIEN = ['Feintüll', 'Soft-Tüll', 'Illusionstüll', 'Seidentüll', 'Organza', 'Spitze', 'Netzstoff'] as const;
+export const SCHLEIER_VERZIERUNGEN = ['Ohne Verzierung', 'Spitzenkante', 'Perlen', 'Strass / Kristalle', '3D-Blüten', 'Stickereien'] as const;
+export const SCHLEIER_STILE = ['Klassisch', 'Romantisch', 'Modern', 'Minimalistisch', 'Vintage', 'Boho', 'Glamourös', 'Luxuriös / Old Money'] as const;
+
+export type SchleierMerkmale = {
+  laenge: (typeof SCHLEIER_LAENGEN)[number];
+  /** freiwillig: genaue Länge in cm */
+  laengeCm?: number;
+  form: (typeof SCHLEIER_FORMEN)[number];
+  farbe: (typeof SCHLEIER_FARBEN)[number];
+  materialien: (typeof SCHLEIER_MATERIALIEN)[number][];
+  verzierungen: (typeof SCHLEIER_VERZIERUNGEN)[number][];
+  stile: (typeof SCHLEIER_STILE)[number][];
+};
+
+// Stil bei Brautschuhen (Annahme: gleiche Liste wie beim Schleier)
+export const SCHUH_STILE = SCHLEIER_STILE;
+
 export type Material = { name: string; anteil: number };
 
 export type Artikel = {
@@ -120,6 +148,8 @@ export type Artikel = {
   schuh?: SchuhMerkmale;
   /** bei Schmuck und Accessoires */
   schmuck?: SchmuckMerkmale;
+  /** nur bei Schleiern */
+  schleier?: SchleierMerkmale;
   /** Farbe bei Brautkleidern und Brautschuhen */
   farbton?: Farbton;
   beschreibung: string;
@@ -150,7 +180,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   {
     id: '3', kategorie: 'Brautschuhe', titel: 'Satin-Pumps in Elfenbein', marke: 'Rainbow Club', preis: 65,
     deGroesse: null, groessenText: 'EU 39', km: 12, ort: 'München-Sendling', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: null,
-    schuh: { groesseEU: 39, modell: 'Pumps', absatzhoehe: 'Sehr hoch (ab 8 cm)', materialien: ['Satin'], absatzform: 'Stiletto', passform: 'Normal', spitze: 'Spitz', verzierungen: ['Schlicht / ohne Verzierung'] },
+    schuh: { groesseEU: 39, modell: 'Pumps', absatzhoehe: 'Sehr hoch (ab 8 cm)', materialien: ['Satin'], absatzform: 'Stiletto', passform: 'Normal', spitze: 'Spitz', verzierungen: ['Schlicht / ohne Verzierung'], stile: ['Klassisch', 'Glamourös'] },
     material: [{ name: 'Satin', anteil: 100 }],
     beschreibung: '8 cm Absatz, sehr bequem.', verkaeuferin: 'Julia W.', bildFarbe: '#F1ECE4',
   },
@@ -164,8 +194,9 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   },
   {
     id: '5', kategorie: 'Schleier', titel: 'Kathedralschleier 3 m', marke: 'ohne Marke', preis: 120,
-    deGroesse: null, groessenText: 'Einheitsgröße', km: 31, ort: 'Dachau', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
-    material: [{ name: 'Tüll', anteil: 100 }],
+    deGroesse: null, km: 31, ort: 'Dachau', kollektion: null, zustand: 'Sehr gut', gereinigt: true,
+    schleier: { laenge: 'Kathedralenlang', laengeCm: 300, form: 'Klassischer Schleier', farbe: 'Ivory / Elfenbein', materialien: ['Soft-Tüll'], verzierungen: ['Spitzenkante'], stile: ['Klassisch', 'Romantisch'] },
+    material: [],
     beschreibung: 'Tüll mit Spitzenkante.', verkaeuferin: 'Andrea K.', bildFarbe: '#F7F3EC',
   },
   {
@@ -186,7 +217,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   {
     id: '9', kategorie: 'Brautschuhe', titel: 'Sandalen mit Blockabsatz und Perlen', marke: 'Menbur', preis: 49,
     deGroesse: null, groessenText: 'EU 38,5', km: 42, ort: 'Erding', kollektion: 2024, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: null,
-    schuh: { groesseEU: 38.5, modell: 'Sandalen', absatzhoehe: 'Mittel (4–6 cm)', materialien: ['Satin', 'Mesh / Netzstoff'], absatzform: 'Blockabsatz', passform: 'Normal', spitze: 'Offen', verzierungen: ['Perlen'] },
+    schuh: { groesseEU: 38.5, modell: 'Sandalen', absatzhoehe: 'Mittel (4–6 cm)', materialien: ['Satin', 'Mesh / Netzstoff'], absatzform: 'Blockabsatz', passform: 'Normal', spitze: 'Offen', verzierungen: ['Perlen'], stile: ['Romantisch', 'Boho'] },
     material: [{ name: 'Satin', anteil: 100 }],
     beschreibung: 'Bequem zum Durchtanzen, nur bei der Trauung getragen.', verkaeuferin: 'Claudia R.', bildFarbe: '#F5EFE6',
   },

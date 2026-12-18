@@ -8,6 +8,7 @@ import { farben } from '../theme';
 import { ArtikelZeichnung, HerzIcon } from './Icons';
 
 export function groessenAnzeige(a: Artikel, system: 'DE' | 'FR' | 'IT' | 'UK' | 'US'): string {
+  if (a.schleier) return a.schleier.laenge + (a.schleier.laengeCm ? ` · ${a.schleier.laengeCm} cm` : '');
   if (a.schmuck) return `${a.schmuck.art} · ${a.schmuck.umfang}`;
   if (a.deGroesse === null) return a.groessenText ?? '';
   if (system === 'DE') return `DE ${a.deGroesse} · IT ${vonDE(a.deGroesse, 'IT')}`;

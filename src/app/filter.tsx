@@ -7,6 +7,7 @@ import { PreisRegler } from '../components/PreisRegler';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
   SCHUHGROESSEN, SCHUHSPITZEN, schuhGroesseText, STILE, UMFAENGE, VERZIERUNGEN, ZUSTAENDE,
+  SCHLEIER_FARBEN, SCHLEIER_FORMEN, SCHLEIER_LAENGEN, SCHLEIER_MATERIALIEN, SCHLEIER_STILE, SCHLEIER_VERZIERUNGEN, SCHUH_STILE,
   ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE,
 } from '../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
@@ -23,6 +24,7 @@ export default function FilterSeite() {
   const { filter, setFilter, resetFilter, gefilterteArtikel } = useAppZustand();
   const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider';
   const schuhFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautschuhe';
+  const schleierSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schleier';
   const schmuckSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schmuck';
   const accessoiresSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Accessoires';
 
@@ -161,6 +163,29 @@ export default function FilterSeite() {
             <Abschnitt titel="Passform">{mehrfach('passformen', PASSFORMEN)}</Abschnitt>
             <Abschnitt titel="Schuhspitze">{mehrfach('spitzen', SCHUHSPITZEN)}</Abschnitt>
             <Abschnitt titel="Verzierung">{mehrfach('verzierungen', VERZIERUNGEN)}</Abschnitt>
+            <Abschnitt titel="Stil">{mehrfach('schuhStile', SCHUH_STILE)}</Abschnitt>
+          </>
+        )}
+
+        {schleierSichtbar && (
+          <>
+            <View style={styles.trenner}>
+              <Text style={styles.trennerTitel}>Nur für Schleier</Text>
+              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Schleier.</Text>
+            </View>
+            <Abschnitt titel="Schleierlänge">{mehrfach('schleierLaengen', SCHLEIER_LAENGEN)}</Abschnitt>
+            <View style={{ gap: 8 }}>
+              <Text style={styles.titel}>Länge in cm (optional)</Text>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <ZahlFeld platzhalter="von" wert={filter.schleierCmVon} aendern={(v) => setFilter({ schleierCmVon: v })} />
+                <ZahlFeld platzhalter="bis" wert={filter.schleierCmBis} aendern={(v) => setFilter({ schleierCmBis: v })} />
+              </View>
+            </View>
+            <Abschnitt titel="Schleierform / Schnitt">{mehrfach('schleierFormen', SCHLEIER_FORMEN)}</Abschnitt>
+            <Abschnitt titel="Farbe">{mehrfach('schleierFarben', SCHLEIER_FARBEN)}</Abschnitt>
+            <Abschnitt titel="Material">{mehrfach('schleierMaterialien', SCHLEIER_MATERIALIEN)}</Abschnitt>
+            <Abschnitt titel="Verzierung">{mehrfach('schleierVerzierungen', SCHLEIER_VERZIERUNGEN)}</Abschnitt>
+            <Abschnitt titel="Stil">{mehrfach('schleierStile', SCHLEIER_STILE)}</Abschnitt>
           </>
         )}
 
@@ -200,6 +225,22 @@ export default function FilterSeite() {
         </Pressable>
       </View>
     </View>
+  );
+}
+
+function ZahlFeld({ platzhalter, wert, aendern }: { platzhalter: string; wert: number | null; aendern: (v: number | null) => void }) {
+  return (
+    <TextInput
+      value={wert === null ? '' : String(wert)}
+      onChangeText={(t) => {
+        const nur = t.replace(/[^0-9]/g, '');
+        aendern(nur === '' ? null : Number(nur));
+      }}
+      placeholder={`${platzhalter} cm`}
+      placeholderTextColor={farben.grau}
+      keyboardType="number-pad"
+      style={[styles.eingabe, { flex: 1 }]}
+    />
   );
 }
 

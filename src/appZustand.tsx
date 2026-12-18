@@ -1,7 +1,7 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
-import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
+import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { MAX_UMKREIS_KM } from './theme';
 
@@ -34,6 +34,16 @@ export type Filter = {
   passformen: SchuhMerkmale['passform'][];
   spitzen: SchuhMerkmale['spitze'][];
   verzierungen: SchuhMerkmale['verzierungen'];
+  schuhStile: SchuhMerkmale['stile'];
+  // nur für Schleier:
+  schleierLaengen: SchleierMerkmale['laenge'][];
+  schleierCmVon: number | null;
+  schleierCmBis: number | null;
+  schleierFormen: SchleierMerkmale['form'][];
+  schleierFarben: SchleierMerkmale['farbe'][];
+  schleierMaterialien: SchleierMerkmale['materialien'];
+  schleierVerzierungen: SchleierMerkmale['verzierungen'];
+  schleierStile: SchleierMerkmale['stile'];
   // nur für Schmuck und Accessoires:
   schmuckUmfang: SchmuckMerkmale['umfang'] | 'Alle';
   schmuckArten: SchmuckMerkmale['art'][];
@@ -68,12 +78,29 @@ export const STANDARD_FILTER: Filter = {
   passformen: [],
   spitzen: [],
   verzierungen: [],
+  schuhStile: [],
+  schleierLaengen: [],
+  schleierCmVon: null,
+  schleierCmBis: null,
+  schleierFormen: [],
+  schleierFarben: [],
+  schleierMaterialien: [],
+  schleierVerzierungen: [],
+  schleierStile: [],
   schmuckUmfang: 'Alle',
   schmuckArten: [],
   schmuckFarben: [],
   schmuckMaterialien: [],
   schmuckStile: [],
 };
+
+/** Ist mindestens ein Filter gesetzt, der nur für Schleier gilt? */
+export function schleierFilterAktiv(f: Filter): boolean {
+  return (
+    f.schleierCmVon !== null || f.schleierCmBis !== null ||
+    [f.schleierLaengen, f.schleierFormen, f.schleierFarben, f.schleierMaterialien, f.schleierVerzierungen, f.schleierStile].some((l) => l.length > 0)
+  );
+}
 
 /** Ist mindestens ein Filter gesetzt, der nur für Schmuck und Accessoires gilt? */
 export function schmuckFilterAktiv(f: Filter): boolean {
@@ -82,7 +109,7 @@ export function schmuckFilterAktiv(f: Filter): boolean {
 
 /** Ist mindestens ein Filter gesetzt, der nur für Brautschuhe gilt? */
 export function schuhFilterAktiv(f: Filter): boolean {
-  return [f.schuhGroessen, f.modelle, f.absatzhoehen, f.schuhMaterialien, f.absatzformen, f.passformen, f.spitzen, f.verzierungen]
+  return [f.schuhGroessen, f.modelle, f.absatzhoehen, f.schuhMaterialien, f.absatzformen, f.passformen, f.spitzen, f.verzierungen, f.schuhStile]
     .some((liste) => liste.length > 0);
 }
 
@@ -140,6 +167,20 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
     if (!eineVon(f.passformen, [s.passform])) return false;
     if (!eineVon(f.spitzen, [s.spitze])) return false;
     if (!eineVon(f.verzierungen, s.verzierungen)) return false;
+    if (!eineVon(f.schuhStile, s.stile)) return false;
+  }
+  // Schleier-Filter
+  if (schleierFilterAktiv(f)) {
+    const v = a.schleier;
+    if (a.kategorie !== 'Schleier' || !v) return false;
+    if (!eineVon(f.schleierLaengen, [v.laenge])) return false;
+    if (f.schleierCmVon !== null && (v.laengeCm === undefined || v.laengeCm < f.schleierCmVon)) return false;
+    if (f.schleierCmBis !== null && (v.laengeCm === undefined || v.laengeCm > f.schleierCmBis)) return false;
+    if (!eineVon(f.schleierFormen, [v.form])) return false;
+    if (!eineVon(f.schleierFarben, [v.farbe])) return false;
+    if (!eineVon(f.schleierMaterialien, v.materialien)) return false;
+    if (!eineVon(f.schleierVerzierungen, v.verzierungen)) return false;
+    if (!eineVon(f.schleierStile, v.stile)) return false;
   }
   // Schmuck- und Accessoire-Filter
   if (schmuckFilterAktiv(f)) {

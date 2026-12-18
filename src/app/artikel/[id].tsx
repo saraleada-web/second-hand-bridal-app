@@ -74,6 +74,20 @@ export default function ArtikelDetail() {
                 <Merkmal name="Passform" wert={a.schuh.passform} />
                 <Merkmal name="Schuhspitze" wert={a.schuh.spitze} />
                 {a.schuh.verzierungen.length > 0 && <Merkmal name="Verzierung" wert={a.schuh.verzierungen.join(', ')} />}
+                {a.schuh.stile?.length > 0 && <Merkmal name="Stil" wert={a.schuh.stile.join(', ')} />}
+              </View>
+            </Abschnitt>
+          )}
+
+          {a.schleier && (
+            <Abschnitt titel="Der Schleier">
+              <View style={styles.merkmale}>
+                <Merkmal name="Länge" wert={a.schleier.laenge + (a.schleier.laengeCm ? ` (${a.schleier.laengeCm} cm)` : '')} />
+                <Merkmal name="Form" wert={a.schleier.form} />
+                <Merkmal name="Farbe" wert={a.schleier.farbe} />
+                {a.schleier.materialien.length > 0 && <Merkmal name="Material" wert={a.schleier.materialien.join(', ')} />}
+                {a.schleier.verzierungen.length > 0 && <Merkmal name="Verzierung" wert={a.schleier.verzierungen.join(', ')} />}
+                {a.schleier.stile.length > 0 && <Merkmal name="Stil" wert={a.schleier.stile.join(', ')} />}
               </View>
             </Abschnitt>
           )}
@@ -90,8 +104,8 @@ export default function ArtikelDetail() {
             </Abschnitt>
           )}
 
-          {!a.schmuck && (
-          <Abschnitt titel="Größe">
+          {!a.schmuck && !a.schleier && (
+          <Abschnitt titel={a.deGroesse !== null ? 'Größe (bestellte Größe vor der Schneiderei)' : 'Größe'}>
             {a.deGroesse !== null ? (
               <View style={styles.tabelle}>
                 {inAllenSystemen(a.deGroesse, 'DE').map(({ system, groesse }) => (
@@ -122,7 +136,7 @@ export default function ArtikelDetail() {
             </Abschnitt>
           )}
 
-          {!a.schuh && !a.schmuck && (
+          {!a.schuh && !a.schmuck && !a.schleier && (
           <Abschnitt titel="Material">
             <View style={styles.balken}>
               {a.material.map((m, i) => (
