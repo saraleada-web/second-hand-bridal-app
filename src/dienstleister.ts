@@ -16,6 +16,8 @@ export type Dienstleister = {
   laenge: number;
   text: string;
   preisInfo?: string;
+  /** Titelbild (Foto der Location, eines Brautstraußes usw.). Ohne Foto zeigt die App eine Zeichnung. */
+  titelbild?: string;
 };
 
 // Beispieldaten in Österreich (frei erfunden)
