@@ -11,7 +11,7 @@ import { KarteUmkreis } from '../../components/KarteUmkreis';
 import { KmRegler } from '../../components/KmRegler';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
-import { ALLE_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt } from '../../dienstleister';
+import { ALLE_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt, DIVERSES_UNTERARTEN, DiversesUnterart } from '../../dienstleister';
 
 // Nur Kategorien zeigen, in denen es auch Einträge gibt
 const ARTEN_MIT_EINTRAG = DIENSTLEISTER_ARTEN.filter((a) => ALLE_DIENSTLEISTER.some((d) => d.art === a));
@@ -22,6 +22,7 @@ const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jema
 export default function Tipps() {
   const { favoritenDienstleister, dienstleisterFavoritUmschalten } = useAppZustand();
   const [art, setArt] = useState<DienstleisterArt | 'Alle'>('Alle');
+  const [unterart, setUnterart] = useState<DiversesUnterart | 'Alle'>('Alle');
   const [land, setLand] = useState<Land>('Österreich');
   const [hochzeitsort, setHochzeitsort] = useState<Ort | null>(null);
   const [km, setKm] = useState(50);
@@ -31,6 +32,7 @@ export default function Tipps() {
     .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
     .filter((d) => d.km === null || d.km <= km)
     .filter((d) => art === 'Alle' || d.art === art)
+    .filter((d) => art !== 'Diverses' || unterart === 'Alle' || d.unterart === unterart)
     .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
 
   return (
@@ -68,9 +70,16 @@ export default function Tipps() {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {(['Alle', ...ARTEN_MIT_EINTRAG] as const).map((a) => (
-                <Chip key={a} text={a} aktiv={art === a} onPress={() => setArt(a)} />
+                <Chip key={a} text={a} aktiv={art === a} onPress={() => { setArt(a); setUnterart('Alle'); }} />
               ))}
             </ScrollView>
+            {art === 'Diverses' && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {(['Alle', ...DIVERSES_UNTERARTEN] as const).map((u) => (
+                  <Chip key={u} text={u} aktiv={unterart === u} onPress={() => setUnterart(u)} />
+                ))}
+              </ScrollView>
+            )}
           </View>
         }
         renderItem={({ item }) => (
@@ -86,7 +95,7 @@ export default function Tipps() {
             </View>
             <View style={styles.inhalt}>
             <View style={{ gap: 2 }}>
-              <Text style={styles.art}>{item.art}</Text>
+              <Text style={styles.art}>{item.unterart ?? item.art}</Text>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.ort}>{item.ort}{item.km !== null ? ` · ${item.km} km` : ''}</Text>
               {(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0) > 0 && (

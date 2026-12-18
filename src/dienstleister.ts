@@ -3,10 +3,15 @@
 
 export const DIENSTLEISTER_ARTEN = [
   'Locations', 'Trauung', 'Brautstyling', 'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band',
-  // Diverses: z. B. Mietwagen, Hochzeitskutsche, Kinderbetreuung
   'Diverses',
 ] as const;
 export type DienstleisterArt = (typeof DIENSTLEISTER_ARTEN)[number];
+
+/** Untergruppen von "Diverses" */
+export const DIVERSES_UNTERARTEN = [
+  'Hochzeitsautos & Kutschen', 'Kinderbetreuung', 'Gastgeschenke & Gästeanstecker', 'Einladungen & Papeterie',
+] as const;
+export type DiversesUnterart = (typeof DIVERSES_UNTERARTEN)[number];
 
 export type Dienstleister = {
   id: string;
@@ -16,6 +21,8 @@ export type Dienstleister = {
   /** Lage des Dienstleisters, für die Entfernung zum Hochzeitsort */
   breite: number;
   laenge: number;
+  /** nur bei Diverses: Untergruppe */
+  unterart?: DiversesUnterart;
   text: string;
   preisInfo?: string;
   /** Titelbild (Foto der Location, eines Brautstraußes usw.). Ohne Foto zeigt die App eine Zeichnung. */
