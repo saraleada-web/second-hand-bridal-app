@@ -162,6 +162,9 @@ type AppZustand = {
   /** von Nutzerinnen neu angelegte Marken, je Markenliste (siehe MARKEN_LISTEN) */
   eigeneMarken: Record<string, string[]>;
   markeAnlegen: (liste: string, name: string) => void;
+  /** favorisierte Dienstleister (Tipps) */
+  favoritenDienstleister: string[];
+  dienstleisterFavoritUmschalten: (id: string) => void;
   /** Anzahl Herzen: die der anderen plus meins */
   likeAnzahl: (a: Artikel) => number;
   mitteilungen: Mitteilung[];
@@ -284,6 +287,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [filter, setFilterState] = useState<Filter>(STANDARD_FILTER);
   const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIEL_ARTIKEL);
   const [favoriten, setFavoriten] = useState<string[]>([]);
+  const [favoritenDienstleister, setFavoritenDienstleister] = useState<string[]>([]);
   const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
   const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
@@ -336,6 +340,9 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
           if (liste.some((m) => m.toLowerCase() === name.toLowerCase())) return alt;
           return { ...alt, [schluessel]: [...liste, name] };
         }),
+      favoritenDienstleister,
+      dienstleisterFavoritUmschalten: (id) =>
+        setFavoritenDienstleister((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
       likeAnzahl: (a) => (a.likes ?? 0) + (favoriten.includes(a.id) ? 1 : 0),
       mitteilungen,
       mitteilungenGelesen: () => setMitteilungen((alt) => alt.map((m) => ({ ...m, gelesen: true }))),
@@ -387,7 +394,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, eigeneMarken, mitteilungen, gespraeche, standort, mitgliedschaft],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, mitgliedschaft],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

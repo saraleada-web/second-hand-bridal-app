@@ -7,11 +7,21 @@ import { HerzIcon } from './Icons';
 
 export function LikePille({ artikel, gross }: { artikel: Artikel; gross?: boolean }) {
   const { favoriten, favoritUmschalten, likeAnzahl } = useAppZustand();
-  const gemerkt = favoriten.includes(artikel.id);
-  const anzahl = likeAnzahl(artikel);
+  return (
+    <HerzPille
+      anzahl={likeAnzahl(artikel)}
+      gemerkt={favoriten.includes(artikel.id)}
+      umschalten={() => favoritUmschalten(artikel.id)}
+      gross={gross}
+    />
+  );
+}
+
+/** Herz mit Zahl, für Artikel und Dienstleister */
+export function HerzPille({ anzahl, gemerkt, umschalten, gross }: { anzahl: number; gemerkt: boolean; umschalten: () => void; gross?: boolean }) {
   return (
     <Pressable
-      onPress={() => favoritUmschalten(artikel.id)}
+      onPress={umschalten}
       accessibilityLabel={gemerkt ? 'Nicht mehr merken' : 'Merken'}
       hitSlop={8}
       style={[styles.pille, gross && styles.gross, gemerkt && styles.aktiv]}
