@@ -253,6 +253,8 @@ export type Artikel = {
   setTeile?: SetTeil[];
   /** wie oft andere den Artikel gemerkt (geherzt) haben, ohne mich */
   likes?: number;
+  /** gewählter Hintergrund je Foto (wird später automatisch freigestellt) */
+  fotoHintergruende?: Record<string, string>;
   /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
   fotos?: string[];
   /** Hintergrund der Zeichnung, wenn es keine Fotos gibt */

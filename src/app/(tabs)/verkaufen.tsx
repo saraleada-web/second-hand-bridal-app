@@ -5,7 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
-import { FotoAuswahl } from '../../components/FotoAuswahl';
+import { FotoAuswahl, Hintergrund } from '../../components/FotoAuswahl';
 import { MarkenAuswahl } from '../../components/MarkenAuswahl';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
@@ -48,6 +48,7 @@ export default function Verkaufen() {
   const [preis, setPreis] = useState('');
   const [fotos, setFotos] = useState<string[]>([]);
   const [fehlerListe, setFehlerListe] = useState<string[]>([]);
+  const [hintergruende, setHintergruende] = useState<Record<string, Hintergrund>>({});
   const [booster, setBooster] = useState(false);
   // Set: weitere Teile mit eigenen Fotos und kurzer Beschreibung
   const [setTeile, setSetTeile] = useState<SetTeil[]>([]);
@@ -151,11 +152,12 @@ export default function Verkaufen() {
       beschreibung: beschreibung.trim(),
       verkaeuferin: 'Ich',
       fotos,
+      fotoHintergruende: hintergruende,
       boostBis: booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({});
     router.navigate('/');
   }
 
@@ -194,7 +196,7 @@ export default function Verkaufen() {
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
 
         <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'}>
-          <FotoAuswahl fotos={fotos} aendern={setFotos} />
+          <FotoAuswahl fotos={fotos} aendern={setFotos} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
         </Feld>
 
         <Feld titel="Kategorie">
@@ -250,7 +252,7 @@ export default function Verkaufen() {
                     <Feld key={t.teil} titel={`Set-Teil: ${t.teil}`}>
                       <View style={styles.setTeil}>
                         <Text style={styles.klein}>Fotos: {t.teil} *</Text>
-                        <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} />
+                        <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
                         <Eingabe
                           wert={t.beschreibung ?? ''}
                           aendern={(b) => aendernTeil({ beschreibung: b })}

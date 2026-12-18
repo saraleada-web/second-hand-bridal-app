@@ -27,7 +27,7 @@ export default function Profil() {
           </View>
           <View style={{ gap: 4 }}>
             <Text style={styles.name}>Mein Profil</Text>
-            <Text style={styles.grau}>München · Anmeldung kommt in Schritt 3</Text>
+            <Text style={styles.grau}>München</Text>
           </View>
         </View>
 
