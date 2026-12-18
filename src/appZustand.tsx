@@ -197,6 +197,8 @@ function kategorieWechseln(alt: Filter, neu: Filter): Filter {
   for (const felder of Object.values(KATEGORIE_FELDER)) {
     for (const f of felder) if (!behalten.has(f)) (ergebnis as Record<string, unknown>)[f] = STANDARD_FILTER[f];
   }
+  // Schmuck und Accessoires teilen sich Felder, haben aber verschiedene Arten
+  ergebnis.schmuckArten = STANDARD_FILTER.schmuckArten;
   return ergebnis;
 }
 
