@@ -65,6 +65,7 @@ export default function RootLayout() {
         <Stack.Screen name="umkreis" options={{ title: 'Umkreis', presentation: 'modal' }} />
         <Stack.Screen name="artikel/[id]" options={{ title: '' }} />
         <Stack.Screen name="set/[id]" options={{ title: 'Set', headerTintColor: farben.bordeaux }} />
+        <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />
       </Stack>
     </AppZustandProvider>

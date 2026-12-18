@@ -1,8 +1,8 @@
 // Titelbild für eine Dienstleister-Anzeige. Mit echtem Foto, sonst eine Zeichnung passend zur Art.
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { DienstleisterArt } from '../dienstleister';
-import { farben } from '../theme';
+import { farben, schrift } from '../theme';
 
 const HINTERGRUND: Record<DienstleisterArt, string> = {
   'Foto & Video': '#F3EDEE',
@@ -15,6 +15,8 @@ const HINTERGRUND: Record<DienstleisterArt, string> = {
   'Musik/DJ/Band': '#F3EDEE',
   Diverses: '#F7F3EC',
   Locations: '#EEF0F3',
+  Trauung: '#F7F3EC',
+  Brautstyling: '#F9E9EF',
 };
 
 function Zeichnung({ art }: { art: DienstleisterArt }) {
@@ -40,6 +42,10 @@ function Zeichnung({ art }: { art: DienstleisterArt }) {
       return (<><Rect x={26} y={40} width={68} height={44} rx={6} {...s} /><Path d="M44 40v-8a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v8M26 58h68" {...s} /><Circle cx={60} cy={58} r={5} {...s} /></>);
     case 'Locations':
       return (<><Path d="M24 94V54l12-8v-12h8v6l16-12 16 12v-6h8v12l12 8v40z" {...s} /><Path d="M52 94V74a8 8 0 0 1 16 0v20" {...s} /><Path d="M34 64h8M78 64h8" {...s} /></>);
+    case 'Trauung':
+      return (<><Path d="M60 14v14M53 21h14" {...s} /><Path d="M36 94V54l24-22 24 22v40z" {...s} /><Path d="M52 94V76a8 8 0 0 1 16 0v18" {...s} /><Circle cx={60} cy={56} r={6} {...s} /></>);
+    case 'Brautstyling':
+      return (<><Path d="M60 18c-16 0-26 12-26 28s10 28 26 28 26-12 26-28-10-28-26-28z" {...s} /><Path d="M60 74v14M46 94h28" {...s} /><Path d="M72 34c4 3 6 8 6 12" {...s} /><Path d="M90 60l10-10M94 66l10-10M86 54l10-10" {...s} /></>);
   }
 }
 
@@ -49,9 +55,13 @@ export function DienstleisterBild({ art, uri }: { art: DienstleisterArt; uri?: s
       {uri ? (
         <Image source={{ uri }} style={StyleSheet.absoluteFill} />
       ) : (
-        <Svg width={120} height={110} viewBox="0 0 120 110">
-          <Zeichnung art={art} />
-        </Svg>
+        <>
+          <Svg width={120} height={110} viewBox="0 0 120 110">
+            <Zeichnung art={art} />
+          </Svg>
+          {/* Deutlich machen, dass das kein echtes Foto des Betriebs ist */}
+          <Text style={styles.platzhalter}>Platzhalter</Text>
+        </>
       )}
     </View>
   );
@@ -59,4 +69,9 @@ export function DienstleisterBild({ art, uri }: { art: DienstleisterArt; uri?: s
 
 const styles = StyleSheet.create({
   bild: { height: 180, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  platzhalter: {
+    position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.85)', fontSize: 10, color: farben.grau, fontFamily: schrift.textMittel,
+    textTransform: 'uppercase', letterSpacing: 0.5, overflow: 'hidden',
+  },
 });

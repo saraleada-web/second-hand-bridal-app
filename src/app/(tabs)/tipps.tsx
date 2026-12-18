@@ -1,6 +1,7 @@
 // Tipps: Anzeigen von Fotografen, Juwelieren, Planern, Floristen usw. in der Nähe.
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../../components/Chip';
 import { useAppZustand } from '../../appZustand';
@@ -10,7 +11,10 @@ import { KarteUmkreis } from '../../components/KarteUmkreis';
 import { KmRegler } from '../../components/KmRegler';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
-import { BEISPIEL_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt } from '../../dienstleister';
+import { ALLE_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt } from '../../dienstleister';
+
+// Nur Kategorien zeigen, in denen es auch Einträge gibt
+const ARTEN_MIT_EINTRAG = DIENSTLEISTER_ARTEN.filter((a) => ALLE_DIENSTLEISTER.some((d) => d.art === a));
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jemand
@@ -23,7 +27,7 @@ export default function Tipps() {
   const [km, setKm] = useState(50);
 
   // Entfernung jedes Dienstleisters zum Hochzeitsort; ohne Ort werden alle gezeigt
-  const liste = BEISPIEL_DIENSTLEISTER
+  const liste = ALLE_DIENSTLEISTER
     .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
     .filter((d) => d.km === null || d.km <= km)
     .filter((d) => art === 'Alle' || d.art === art)
@@ -63,7 +67,7 @@ export default function Tipps() {
               )}
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {(['Alle', ...DIENSTLEISTER_ARTEN] as const).map((a) => (
+              {(['Alle', ...ARTEN_MIT_EINTRAG] as const).map((a) => (
                 <Chip key={a} text={a} aktiv={art === a} onPress={() => setArt(a)} />
               ))}
             </ScrollView>
@@ -85,13 +89,22 @@ export default function Tipps() {
               <Text style={styles.art}>{item.art}</Text>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.ort}>{item.ort}{item.km !== null ? ` · ${item.km} km` : ''}</Text>
-              <Text style={styles.ort}>
-                ♡ {(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0)}-mal favorisiert
-              </Text>
+              {(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0) > 0 && (
+                <Text style={styles.ort}>
+                  ♡ {(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0)}-mal favorisiert
+                </Text>
+              )}
             </View>
             <Text style={styles.text}>{item.text}</Text>
+            {item.oeffentlich && <Text style={styles.quelle}>ⓘ Eintrag aus öffentlichen Quellen</Text>}
             <View style={styles.fuss}>
-              <Text style={styles.preis}>{item.preisInfo ?? ''}</Text>
+              {item.website ? (
+                <Pressable onPress={() => Linking.openURL(`https://${item.website}`)} hitSlop={8}>
+                  <Text style={styles.link}>Website ›</Text>
+                </Pressable>
+              ) : (
+                <Text style={styles.preis}>{item.preisInfo ?? ''}</Text>
+              )}
               <Pressable
                 style={styles.knopf}
                 onPress={() => Alert.alert('Kommt bald', 'Anfragen an Dienstleister kommen zusammen mit dem Chat.')}
@@ -99,6 +112,14 @@ export default function Tipps() {
                 <Text style={styles.knopfText}>Anfragen</Text>
               </Pressable>
             </View>
+            <Pressable
+              style={styles.partner}
+              onPress={() => router.push({ pathname: '/partner', params: { id: item.id } })}
+            >
+              <Text style={styles.partnerText}>
+                Du bietest diese Dienstleistung an? <Text style={styles.link}>Registriere dich im Partnerbereich</Text> und pflege deinen Eintrag.
+              </Text>
+            </Pressable>
             </View>
           </View>
         )}
@@ -125,5 +146,9 @@ const styles = StyleSheet.create({
   fuss: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   preis: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
   knopf: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: farben.bordeaux },
+  quelle: { fontSize: 11, color: farben.grau, fontFamily: schrift.text },
+  link: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
+  partner: { borderTopWidth: 1, borderTopColor: farben.linie, paddingTop: 10 },
+  partnerText: { fontSize: 12, lineHeight: 17, color: farben.grau, fontFamily: schrift.text },
   knopfText: { color: farben.weiss, fontFamily: schrift.textMittel, fontSize: 13 },
 });
