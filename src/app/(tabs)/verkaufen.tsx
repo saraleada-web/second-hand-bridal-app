@@ -388,7 +388,7 @@ export default function Verkaufen() {
 
         <View style={styles.hinweis}>
           <Text style={styles.hinweisText}>
-            Dein Artikel ist nur für Käuferinnen im Umkreis von {MAX_UMKREIS_KM} km sichtbar. Deine genaue Adresse bleibt verborgen.
+            Käuferinnen sehen deinen Artikel, wenn er in ihrem gewählten Umkreis liegt (höchstens {MAX_UMKREIS_KM} km). Deine genaue Adresse bleibt verborgen.
           </Text>
         </View>
 

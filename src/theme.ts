@@ -20,7 +20,8 @@ export const farben = {
   warnung: '#A8432A',
 };
 
-export const MAX_UMKREIS_KM = 150;
+export const MAX_UMKREIS_KM = 1000; // weiter als das geht der Regler nicht
+export const STANDARD_UMKREIS_KM = 150; // Startwert, bis die Nutzerin etwas anderes wählt
 
 // Schriften aus dem Logo: Cormorant Garamond für Überschriften.
 // Die Dateien werden in src/app/_layout.tsx geladen.

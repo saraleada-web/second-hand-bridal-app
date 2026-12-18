@@ -6,6 +6,11 @@ import { farben } from '../theme';
 
 const KNOPF = 32;
 
+// Der Regler ist links feiner als rechts (quadratisch): kurze Strecken lassen sich genau einstellen,
+// trotzdem reicht er bis 1000 km.
+const anteilZuKm = (anteil: number, min: number, max: number) => Math.round(min + anteil * anteil * (max - min));
+const kmZuAnteil = (km: number, min: number, max: number) => Math.sqrt((km - min) / (max - min));
+
 type Props = { min: number; max: number; wert: number; aendern: (km: number) => void };
 
 export function KmRegler({ min, max, wert, aendern }: Props) {
@@ -16,20 +21,20 @@ export function KmRegler({ min, max, wert, aendern }: Props) {
   w.current.breite = breite;
   w.current.aendern = aendern;
 
-  const zuPixel = (km: number) => ((km - min) / (max - min)) * breite;
+  const zuPixel = (km: number) => kmZuAnteil(km, min, max) * breite;
 
   const geste = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => {
-        w.current.start = ((w.current.wert - min) / (max - min)) * w.current.breite;
+        w.current.start = kmZuAnteil(w.current.wert, min, max) * w.current.breite;
       },
       onPanResponderMove: (_, g) => {
         const b = w.current.breite;
         if (!b) return;
         const px = Math.min(Math.max(w.current.start + g.dx, 0), b);
-        w.current.aendern(Math.round(min + (px / b) * (max - min)));
+        w.current.aendern(anteilZuKm(px / b, min, max));
       },
     }),
   ).current;

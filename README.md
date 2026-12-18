@@ -1,6 +1,6 @@
 # Happily Reloved
 
-App für Second-Hand-Brautmode: Brautkleider, Schuhe und Accessoires, nur gebraucht und nur im Umkreis von max. 150 km.
+App für Second-Hand-Brautmode: Brautkleider, Schuhe und Accessoires, nur gebraucht und nur im selbst gewählten Umkreis (max. 1000 km).
 
 Technik: [Expo](https://expo.dev) (React Native, TypeScript), später [Supabase](https://supabase.com) als Datenbank.
 
@@ -51,7 +51,7 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
   - `umkreis.tsx`: „Wie weit würdest du fahren?“ mit Karte (öffnet sich über die km-Bubble)
   - `filter.tsx`: Filter
   - `artikel/[id].tsx`: Artikel-Detail
-- `src/theme.ts`: App-Name, Farben und die 150-km-Grenze
+- `src/theme.ts`: App-Name, Farben und die Umkreis-Grenzen (Start 150 km, max. 1000 km)
 - `src/daten.ts`: Beispiel-Artikel (bis die Datenbank kommt)
 - `src/appZustand.tsx`: gemeinsame Daten und die Filter-Regeln
 - `src/groessen.ts`: Umrechnung der Größen DE / FR / IT / UK / US

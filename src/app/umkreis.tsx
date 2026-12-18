@@ -1,5 +1,5 @@
 // Umkreis wählen: öffnet sich über den km-Knopf auf der Startseite.
-// Schieberegler auf den Kilometer genau (höchstens 150 km), dazu die Standort-Freigabe.
+// Schieberegler auf den Kilometer genau (höchstens 1000 km), dazu die Standort-Freigabe.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

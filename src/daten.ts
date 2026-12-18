@@ -313,9 +313,9 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   },
   {
     id: '8', kategorie: 'Brautkleider', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,
-    deGroesse: 44, km: 175, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', farbton: 'Weiß', gereinigt: false,
+    deGroesse: 44, km: 1200, ort: 'Nürnberg', kollektion: 2020, zustand: 'Gut', farbton: 'Weiß', gereinigt: false,
     material: [{ name: 'Polyester', anteil: 100 }],
-    beschreibung: 'Liegt außerhalb von 150 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6', likes: 0,
+    beschreibung: 'Liegt außerhalb von 1000 km und darf darum nie angezeigt werden.', verkaeuferin: 'Test', bildFarbe: '#F5EFE6', likes: 0,
   },
 ];
 

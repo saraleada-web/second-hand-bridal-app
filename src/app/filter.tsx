@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
+import { KmRegler } from '../components/KmRegler';
 import { MarkenAuswahl } from '../components/MarkenAuswahl';
 import { markenListenSchluessel } from '../daten';
 import { PreisRegler } from '../components/PreisRegler';
@@ -13,9 +14,8 @@ import {
   ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE,
 } from '../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
-import { farben, schrift } from '../theme';
+import { farben, MAX_UMKREIS_KM, schrift } from '../theme';
 
-const UMKREISE = [10, 25, 50, 100, 150];
 
 /** Hilfsfunktion: einen Wert in einer Liste an- oder abwählen */
 function umschalten<T>(liste: T[], wert: T): T[] {
@@ -57,9 +57,9 @@ export default function FilterSeite() {
         </Abschnitt>
 
         <Abschnitt titel="Umkreis" wert={`${filter.umkreisKm} km`}>
-          {UMKREISE.map((km) => (
-            <Chip key={km} text={`${km} km`} aktiv={filter.umkreisKm === km} onPress={() => setFilter({ umkreisKm: km })} />
-          ))}
+          <View style={{ width: '100%' }}>
+            <KmRegler min={1} max={MAX_UMKREIS_KM} wert={filter.umkreisKm} aendern={(km) => setFilter({ umkreisKm: km })} />
+          </View>
         </Abschnitt>
 
         <View style={{ gap: 10 }}>

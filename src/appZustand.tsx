@@ -3,7 +3,7 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { MAX_UMKREIS_KM } from './theme';
+import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 export type Filter = {
   kategorie: Kategorie | 'Alle';
@@ -56,7 +56,7 @@ export const MAX_PREIS = 5000;
 
 export const STANDARD_FILTER: Filter = {
   kategorie: 'Alle',
-  umkreisKm: MAX_UMKREIS_KM,
+  umkreisKm: STANDARD_UMKREIS_KM,
   groessenSystem: 'DE',
   deGroesse: null,
   zustaende: [],
@@ -175,7 +175,7 @@ const Kontext = createContext<AppZustand | null>(null);
 
 /** Die wichtigste Regel der App: Was das hier nicht besteht, wird nie angezeigt. */
 export function passtZumFilter(a: Artikel, f: Filter): boolean {
-  if (a.km > MAX_UMKREIS_KM) return false; // harte Grenze 150 km
+  if (a.km > MAX_UMKREIS_KM) return false; // harte Grenze 1000 km
   if (a.km > f.umkreisKm) return false;
   if (f.kategorie !== 'Alle' && a.kategorie !== f.kategorie) return false;
   // Kleidergröße gilt für alles, was eine Kleidergröße hat (Kleider, Jacken, Lingerie)

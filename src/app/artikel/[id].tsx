@@ -19,7 +19,7 @@ export default function ArtikelDetail() {
   const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
 
-  // Sicherheitsnetz: auch per Link nie etwas außerhalb von 150 km zeigen.
+  // Sicherheitsnetz: auch per Link nie etwas außerhalb der Höchstgrenze zeigen.
   if (!a || a.km > MAX_UMKREIS_KM) {
     return (
       <View style={styles.leer}>

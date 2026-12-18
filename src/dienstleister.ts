@@ -25,5 +25,5 @@ export const BEISPIEL_DIENSTLEISTER: Dienstleister[] = [
   { id: 'd6', art: 'Dekoration', name: 'Tüll & Kerzenschein', ort: 'Erding', km: 38, text: 'Deko zum Mieten: Bögen, Kerzenständer, Tischläufer.' },
   { id: 'd7', art: 'Catering', name: 'Tafelfreude Catering', ort: 'Rosenheim', km: 58, text: 'Regionale Menüs und Buffets, auch vegetarisch und vegan.', preisInfo: 'ab 65 € pro Gast' },
   { id: 'd8', art: 'Locations', name: 'Gut Seeblick', ort: 'Starnberg', km: 27, text: 'Gutshof am See für bis zu 150 Gäste, freie Trauung im Garten.' },
-  { id: 'd9', art: 'Locations', name: 'Schlosshotel Waldeck', ort: 'Regensburg', km: 160, text: 'Schloss mit Festsaal.' }, // Test: liegt außerhalb von 150 km
+  { id: 'd9', art: 'Locations', name: 'Schlosshotel Waldeck', ort: 'Regensburg', km: 1100, text: 'Schloss mit Festsaal.' }, // Test: liegt außerhalb von 1000 km
 ];
