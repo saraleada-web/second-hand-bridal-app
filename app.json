@@ -31,6 +31,14 @@
           "imageWidth": 220,
           "backgroundColor": "#FFFFFF"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Happily Reloved braucht Zugriff auf deine Fotos, damit du Bilder zu deinem Artikel hinzufügen kannst.",
+          "cameraPermission": "Happily Reloved braucht die Kamera, damit du deinen Artikel direkt fotografieren kannst.",
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "happilyreloved"

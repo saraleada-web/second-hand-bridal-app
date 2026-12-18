@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
+import { FotoAuswahl } from '../../components/FotoAuswahl';
 import { MarkenAuswahl } from '../../components/MarkenAuswahl';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
@@ -44,6 +45,7 @@ export default function Verkaufen() {
   const [schleier, setSchleier] = useState<Partial<SchleierMerkmale>>(LEERER_SCHLEIER);
   const [schleierCm, setSchleierCm] = useState('');
   const [preis, setPreis] = useState('');
+  const [fotos, setFotos] = useState<string[]>([]);
   const [beschreibung, setBeschreibung] = useState('');
 
   const istKleid = kategorie === 'Brautkleider';
@@ -62,6 +64,7 @@ export default function Verkaufen() {
     const fehler: string[] = [];
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
+    if (fotos.length === 0) fehler.push('Mindestens 1 Foto');
     if (!titel.trim()) fehler.push('Titel');
     if (!marke.trim()) fehler.push('Marke (oder „Unbekannt“)');
     if (marke.trim() && ![...MARKEN_LISTEN[markenSchluessel], ...(eigeneMarken[markenSchluessel] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
@@ -135,10 +138,11 @@ export default function Verkaufen() {
         : undefined,
       beschreibung: beschreibung.trim(),
       verkaeuferin: 'Ich',
+      fotos,
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]);
     router.navigate('/');
   }
 
@@ -186,6 +190,10 @@ export default function Verkaufen() {
               <Chip key={k} text={k} aktiv={kategorie === k} onPress={() => setKategorie(k)} />
             ))}
           </View>
+        </Feld>
+
+        <Feld titel="Fotos *">
+          <FotoAuswahl fotos={fotos} aendern={setFotos} />
         </Feld>
 
         <Feld titel="Titel *">

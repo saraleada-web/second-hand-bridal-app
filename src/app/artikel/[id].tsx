@@ -1,6 +1,6 @@
 // Artikel-Detail: alle Infos zu einem Kleid, Schuh oder Accessoire.
 import { useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelZeichnung, HerzIcon } from '../../components/Icons';
 import { preisText, schuhGroesseText } from '../../daten';
@@ -12,6 +12,7 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { alleArtikel, favoriten, favoritUmschalten } = useAppZustand();
+  const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
 
   // Sicherheitsnetz: auch per Link nie etwas außerhalb von 150 km zeigen.
@@ -27,7 +28,15 @@ export default function ArtikelDetail() {
     <View style={styles.seite}>
       <ScrollView>
         <View style={[styles.bild, { backgroundColor: a.bildFarbe }]}>
-          <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
+          {a.fotos?.length ? (
+            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={StyleSheet.absoluteFill}>
+              {a.fotos.map((uri, i) => (
+                <Image key={uri + i} source={{ uri }} style={{ width: breite, height: '100%' }} />
+              ))}
+            </ScrollView>
+          ) : (
+            <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
+          )}
           <Pressable onPress={() => favoritUmschalten(a.id)} accessibilityLabel="Merken" style={styles.herz}>
             <HerzIcon farbe={farben.bordeaux} groesse={20} gefuellt={favoriten.includes(a.id)} />
           </Pressable>
@@ -201,7 +210,7 @@ function Abschnitt({ titel, children }: { titel: string; children: React.ReactNo
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   leer: { flex: 1, padding: 24, justifyContent: 'center' },
-  bild: { height: 320, alignItems: 'center', justifyContent: 'center' },
+  bild: { height: 320, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   herz: {
     position: 'absolute', top: 16, right: 16, width: 44, height: 44, borderRadius: 22,
     backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center',

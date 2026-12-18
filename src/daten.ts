@@ -137,7 +137,7 @@ export const BRAUTKLEID_MARKEN = [
 // Brautschuh-Marken zum Vorauswählen
 export const BRAUTSCHUH_MARKEN = [
   'ABOUT YOU', 'Aldo', 'Aquazzura', 'ASOS', 'Badgley Mischka', 'Bella Belle', 'Buffalo', 'Caprice', 'CCC', 'Deichmann',
-  'Dune London', 'Elsa Coloured Shoes', 'Fiarucci', 'G. Westerleigh', 'Gabor', 'Guess', 'H&M', 'Harriet Wilde', 'Högl',
+  'Dune London', 'Elsa Coloured Shoes', 'Fiorucci', 'G. Westerleigh', 'Gabor', 'Guess', 'H&M', 'Harriet Wilde', 'Högl',
   'Jimmy Choo', 'Kennel & Schmenger', 'Lodi', 'Mango', 'Menbur', 'NA-KD', 'Next', 'Peter Kaiser', 'Rainbow Club',
   'Reserved', 'ShoeStories', 'Steve Madden', 'Tamaris', 'The Perfect Bridal Company', 'Zara', 'Unbekannt',
 ];
@@ -233,7 +233,9 @@ export type Artikel = {
   farbton?: Farbton;
   beschreibung: string;
   verkaeuferin: string;
-  /** Hintergrund der Zeichnung, bis echte Fotos kommen */
+  /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
+  fotos?: string[];
+  /** Hintergrund der Zeichnung, wenn es keine Fotos gibt */
   bildFarbe: string;
 };
 

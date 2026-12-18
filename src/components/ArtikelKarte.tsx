@@ -1,6 +1,6 @@
 // Eine Kachel in der Artikel-Liste (Startseite und Profil).
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
 import { Artikel, preisText } from '../daten';
 import { vonDE } from '../groessen';
@@ -23,7 +23,11 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
     <Link href={`/artikel/${artikel.id}`} asChild>
       <Pressable style={styles.karte}>
         <View style={[styles.bild, { backgroundColor: artikel.bildFarbe }]}>
-          <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.gold} groesse={120} />
+          {artikel.fotos?.length ? (
+            <Image source={{ uri: artikel.fotos[0] }} style={StyleSheet.absoluteFill} />
+          ) : (
+            <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.gold} groesse={120} />
+          )}
           <Pressable
             onPress={() => favoritUmschalten(artikel.id)}
             accessibilityLabel="Merken"
@@ -48,7 +52,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
 
 const styles = StyleSheet.create({
   karte: { flex: 1, gap: 4 },
-  bild: { height: 200, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  bild: { height: 200, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 4, overflow: 'hidden' },
   herz: {
     position: 'absolute', top: 10, right: 10, width: 34, height: 34, borderRadius: 17,
     backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center',
