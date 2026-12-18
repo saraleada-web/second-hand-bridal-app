@@ -1,26 +1,60 @@
-// Filter: Umkreis, Größe (mit Größensystem), Zustand und Preis.
+// Filter: Kategorie, Umkreis, Größe, Zustand, Preis und die Brautkleid-Merkmale.
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useAppZustand } from '../appZustand';
+import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
-import { ZUSTAENDE } from '../daten';
+import { PreisRegler } from '../components/PreisRegler';
+import { EXTRAS, KATEGORIEN, SCHNITTE, STILE, UMFAENGE, ZUSTAENDE } from '../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
-import { farben } from '../theme';
+import { farben, schrift } from '../theme';
 
 const UMKREISE = [10, 25, 50, 100, 150];
-const PREISE = [200, 500, 1000, 1500, 3000];
+
+/** Hilfsfunktion: einen Wert in einer Liste an- oder abwählen */
+function umschalten<T>(liste: T[], wert: T): T[] {
+  return liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert];
+}
 
 export default function FilterSeite() {
   const { filter, setFilter, resetFilter, gefilterteArtikel } = useAppZustand();
+  const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider';
+
+  // Mehrfachauswahl-Chips für eine Liste im Filter
+  const mehrfach = <K extends 'schnitte' | 'stile' | 'extras' | 'zustaende'>(feld: K, optionen: readonly Filter[K][number][]) =>
+    optionen.map((o) => (
+      <Chip
+        key={o}
+        text={o}
+        aktiv={(filter[feld] as string[]).includes(o)}
+        onPress={() => setFilter({ [feld]: umschalten(filter[feld] as string[], o) } as Partial<Filter>)}
+      />
+    ));
 
   return (
     <View style={styles.seite}>
       <ScrollView contentContainerStyle={styles.inhalt}>
+        <Abschnitt titel="Kategorie">
+          {(['Alle', ...KATEGORIEN] as const).map((k) => (
+            <Chip key={k} text={k} aktiv={filter.kategorie === k} onPress={() => setFilter({ kategorie: k })} />
+          ))}
+        </Abschnitt>
+
         <Abschnitt titel="Umkreis" wert={`${filter.umkreisKm} km`}>
           {UMKREISE.map((km) => (
             <Chip key={km} text={`${km} km`} aktiv={filter.umkreisKm === km} onPress={() => setFilter({ umkreisKm: km })} />
           ))}
         </Abschnitt>
+
+        <View style={{ gap: 10 }}>
+          <Text style={styles.titel}>Preis</Text>
+          <PreisRegler
+            min={0}
+            max={MAX_PREIS}
+            von={filter.minPreis}
+            bis={filter.maxPreis}
+            aendern={(von, bis) => setFilter({ minPreis: von, maxPreis: bis })}
+          />
+        </View>
 
         <Abschnitt titel="Größensystem">
           {GROESSENSYSTEME.map((s) => (
@@ -52,27 +86,33 @@ export default function FilterSeite() {
           </View>
         )}
 
-        <Abschnitt titel="Zustand">
-          {ZUSTAENDE.map((z) => {
-            const aktiv = filter.zustaende.includes(z);
-            return (
-              <Chip
-                key={z}
-                text={z}
-                aktiv={aktiv}
-                onPress={() =>
-                  setFilter({ zustaende: aktiv ? filter.zustaende.filter((x) => x !== z) : [...filter.zustaende, z] })
-                }
-              />
-            );
-          })}
-        </Abschnitt>
+        <Abschnitt titel="Zustand">{mehrfach('zustaende', ZUSTAENDE)}</Abschnitt>
 
-        <Abschnitt titel="Preis bis">
-          {PREISE.map((p) => (
-            <Chip key={p} text={`${p} €`} aktiv={filter.maxPreis === p} onPress={() => setFilter({ maxPreis: p })} />
-          ))}
-        </Abschnitt>
+        {kleidFilterSichtbar && (
+          <>
+            <View style={styles.trenner}>
+              <Text style={styles.trennerTitel}>Nur für Brautkleider</Text>
+              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch Brautkleider.</Text>
+            </View>
+
+            <Abschnitt titel="Nur das Kleid oder ganzes Set">
+              <Chip text="Alle" aktiv={filter.umfang === 'Alle'} onPress={() => setFilter({ umfang: 'Alle' })} />
+              {UMFAENGE.map((u) => (
+                <Chip key={u} text={u} aktiv={filter.umfang === u} onPress={() => setFilter({ umfang: u })} />
+              ))}
+            </Abschnitt>
+            <Text style={[styles.klein, { marginTop: -16 }]}>Set heißt z. B. mit Schleier und Schuhen zusammen.</Text>
+
+            <Abschnitt titel="Schnitt">{mehrfach('schnitte', SCHNITTE)}</Abschnitt>
+            <Abschnitt titel="Stilrichtung">{mehrfach('stile', STILE)}</Abschnitt>
+            <Abschnitt titel="Extras">{mehrfach('extras', EXTRAS)}</Abschnitt>
+
+            <Abschnitt titel="Nach der Feier professionell gereinigt?">
+              <Chip text="Ja, nur gereinigte" aktiv={filter.nurGereinigt} onPress={() => setFilter({ nurGereinigt: true })} />
+              <Chip text="Nicht unbedingt" aktiv={!filter.nurGereinigt} onPress={() => setFilter({ nurGereinigt: false })} />
+            </Abschnitt>
+          </>
+        )}
 
         <Pressable onPress={resetFilter} style={styles.reset}>
           <Text style={styles.resetText}>Alle Filter zurücksetzen</Text>
@@ -92,7 +132,7 @@ function Abschnitt({ titel, wert, children }: { titel: string; wert?: string; ch
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={styles.titel}>{titel}</Text>
+        <Text style={[styles.titel, { flexShrink: 1 }]}>{titel}</Text>
         {wert && <Text style={[styles.titel, { color: farben.bordeaux }]}>{wert}</Text>}
       </View>
       <View style={styles.chips}>{children}</View>
@@ -111,8 +151,10 @@ const styles = StyleSheet.create({
   },
   umrechnungZelle: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8 },
   umrechnungAktiv: { backgroundColor: farben.bordeauxHell },
-  klein: { fontSize: 11, color: farben.grau },
+  klein: { fontSize: 12, color: farben.grau },
   wert: { fontSize: 17, fontWeight: '600', color: farben.text },
+  trenner: { borderTopWidth: 1, borderTopColor: farben.linie, paddingTop: 20, gap: 4 },
+  trennerTitel: { fontFamily: schrift.titel, fontSize: 24, color: farben.bordeaux },
   reset: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   resetText: { color: farben.bordeaux, fontWeight: '600', fontSize: 15 },
   fuss: { padding: 20, paddingBottom: 32, backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie },

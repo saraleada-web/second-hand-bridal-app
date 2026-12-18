@@ -37,7 +37,7 @@ export default function Umkreis() {
         <View style={styles.frage}>
           <Text style={styles.titel}>Wie weit würdest du für dein Traumkleid fahren?</Text>
           <Text style={styles.untertitel}>
-            Zur Anprobe und zum Abholen. Du siehst nur Kleider in diesem Umkreis, höchstens {MAX_UMKREIS_KM} km.
+            Zur Anprobe und zum Abholen. Du siehst nur Artikel in diesem Umkreis, höchstens {MAX_UMKREIS_KM} km.
           </Text>
         </View>
 

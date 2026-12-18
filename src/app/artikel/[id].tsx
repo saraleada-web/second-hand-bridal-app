@@ -50,6 +50,17 @@ export default function ArtikelDetail() {
             </View>
           </View>
 
+          {a.kleid && (
+            <Abschnitt titel="Das Kleid">
+              <View style={styles.merkmale}>
+                <Merkmal name="Umfang" wert={a.kleid.umfang} />
+                <Merkmal name="Schnitt" wert={a.kleid.schnitt} />
+                {a.kleid.stile.length > 0 && <Merkmal name="Stil" wert={a.kleid.stile.join(', ')} />}
+                {a.kleid.extras.length > 0 && <Merkmal name="Extras" wert={a.kleid.extras.join(', ')} />}
+              </View>
+            </Abschnitt>
+          )}
+
           <Abschnitt titel="Größe">
             {a.deGroesse !== null ? (
               <View style={styles.tabelle}>
@@ -121,6 +132,15 @@ export default function ArtikelDetail() {
   );
 }
 
+function Merkmal({ name, wert }: { name: string; wert: string }) {
+  return (
+    <View style={styles.merkmal}>
+      <Text style={styles.grau}>{name}</Text>
+      <Text style={[styles.fett, { flexShrink: 1, textAlign: 'right' }]}>{wert}</Text>
+    </View>
+  );
+}
+
 function Abschnitt({ titel, children }: { titel: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
@@ -153,6 +173,8 @@ const styles = StyleSheet.create({
   zelle: { flex: 1, alignItems: 'center', paddingVertical: 8 },
   wert: { fontSize: 17, fontWeight: '600', color: farben.text },
   masse: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  merkmale: { backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie },
+  merkmal: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, padding: 12, borderBottomWidth: 1, borderBottomColor: farben.flaeche },
   mass: {
     width: '48%', flexDirection: 'row', justifyContent: 'space-between', padding: 12,
     backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie,

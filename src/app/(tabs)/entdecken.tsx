@@ -8,8 +8,8 @@ import { Kategorie, KATEGORIEN } from '../../daten';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 const BESCHREIBUNG: Record<Kategorie, string> = {
-  Kleider: 'Brautkleider aller Stile',
-  Schuhe: 'Pumps, Sandaletten, Ballerinas',
+  Brautkleider: 'Alle Schnitte und Stile',
+  Brautschuhe: 'Pumps, Sandaletten, Ballerinas',
   Schleier: 'Kurz, lang, Kathedrale',
   Schmuck: 'Haarschmuck, Ohrringe, Ketten',
   Accessoires: 'Bolero, Handschuhe, Taschen',

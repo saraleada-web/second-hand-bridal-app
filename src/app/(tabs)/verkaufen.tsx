@@ -5,7 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
-import { Kategorie, KATEGORIEN, Material, Zustand, ZUSTAENDE } from '../../daten';
+import { Extra, EXTRAS, Kategorie, KATEGORIEN, Material, Schnitt, SCHNITTE, Stil, STILE, Umfang, UMFAENGE, Zustand, ZUSTAENDE } from '../../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
@@ -13,7 +13,7 @@ const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC']
 
 export default function Verkaufen() {
   const { artikelHinzufuegen } = useAppZustand();
-  const [kategorie, setKategorie] = useState<Kategorie>('Kleider');
+  const [kategorie, setKategorie] = useState<Kategorie>('Brautkleider');
   const [titel, setTitel] = useState('');
   const [marke, setMarke] = useState('');
   const [system, setSystem] = useState<Groessensystem>('IT');
@@ -24,16 +24,22 @@ export default function Verkaufen() {
   const [kollektion, setKollektion] = useState('');
   const [zustand, setZustand] = useState<Zustand>('Sehr gut');
   const [gereinigt, setGereinigt] = useState<boolean | null>(null);
+  const [umfang, setUmfang] = useState<Umfang | null>(null);
+  const [schnitt, setSchnitt] = useState<Schnitt | null>(null);
+  const [stile, setStile] = useState<Stil[]>([]);
+  const [extras, setExtras] = useState<Extra[]>([]);
   const [preis, setPreis] = useState('');
   const [beschreibung, setBeschreibung] = useState('');
 
-  const istKleid = kategorie === 'Kleider';
+  const istKleid = kategorie === 'Brautkleider';
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
   function einstellen() {
     const fehler: string[] = [];
     if (!titel.trim()) fehler.push('Titel');
     if (!(Number(preis) > 0)) fehler.push('Preis');
+    if (istKleid && !umfang) fehler.push('Nur das Kleid oder ganzes Set');
+    if (istKleid && !schnitt) fehler.push('Schnitt');
     if (istKleid && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
     if (material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length) {
@@ -53,6 +59,7 @@ export default function Verkaufen() {
       kollektion: Number(kollektion) || null,
       zustand,
       gereinigt: istKleid ? gereinigt : null,
+      kleid: istKleid && umfang && schnitt ? { umfang, schnitt, stile, extras } : undefined,
       material: material
         .filter((m) => m.name.trim())
         .map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
@@ -64,7 +71,7 @@ export default function Verkaufen() {
       farbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]);
     router.navigate('/');
   }
 
@@ -87,6 +94,40 @@ export default function Verkaufen() {
         <Feld titel="Marke">
           <Eingabe wert={marke} aendern={setMarke} platzhalter="z. B. Pronovias" />
         </Feld>
+
+        {istKleid && (
+          <>
+            <Feld titel="Nur das Kleid oder ganzes Set?">
+              <View style={styles.chips}>
+                {UMFAENGE.map((u) => (
+                  <Chip key={u} text={u} aktiv={umfang === u} onPress={() => setUmfang(u)} />
+                ))}
+              </View>
+              <Text style={styles.klein}>Set heißt z. B. mit Schleier und Schuhen zusammen.</Text>
+            </Feld>
+            <Feld titel="Schnitt">
+              <View style={styles.chips}>
+                {SCHNITTE.map((x) => (
+                  <Chip key={x} text={x} aktiv={schnitt === x} onPress={() => setSchnitt(x)} />
+                ))}
+              </View>
+            </Feld>
+            <Feld titel="Stilrichtung (mehrere möglich)">
+              <View style={styles.chips}>
+                {STILE.map((x) => (
+                  <Chip key={x} text={x} aktiv={stile.includes(x)} onPress={() => setStile(stile.includes(x) ? stile.filter((y) => y !== x) : [...stile, x])} />
+                ))}
+              </View>
+            </Feld>
+            <Feld titel="Extras (mehrere möglich)">
+              <View style={styles.chips}>
+                {EXTRAS.map((x) => (
+                  <Chip key={x} text={x} aktiv={extras.includes(x)} onPress={() => setExtras(extras.includes(x) ? extras.filter((y) => y !== x) : [...extras, x])} />
+                ))}
+              </View>
+            </Feld>
+          </>
+        )}
 
         {istKleid ? (
           <Feld titel="Größe laut Etikett">

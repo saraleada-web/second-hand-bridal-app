@@ -58,7 +58,7 @@ export function FilterIcon({ farbe, groesse = 20 }: IconProps) {
 
 /** Zeichnung für ein Artikelbild, bis echte Fotos kommen. */
 export function ArtikelZeichnung({ kategorie, farbe, groesse = 120 }: { kategorie: Kategorie; farbe: string; groesse?: number }) {
-  if (kategorie === 'Schuhe') {
+  if (kategorie === 'Brautschuhe') {
     return (
       <Svg width={groesse} height={groesse * 0.7} viewBox="0 0 80 56" fill="none" stroke={farbe} strokeWidth={1.4}>
         <Path d="M6 40c10 0 20-3 28-10l12-14c3-3 7-2 8 2l4 16c1 5 6 8 14 8v6H50c-6 0-10-4-14-4-8 0-18 4-30 4z" />
@@ -66,7 +66,7 @@ export function ArtikelZeichnung({ kategorie, farbe, groesse = 120 }: { kategori
       </Svg>
     );
   }
-  if (kategorie === 'Kleider') {
+  if (kategorie === 'Brautkleider') {
     return (
       <Svg width={groesse * 0.7} height={groesse} viewBox="0 0 64 92" fill="none" stroke={farbe} strokeWidth={1.4}>
         <Path d="M25 4c0 6-2 10-2 14 0 5 2 9 4 11L10 84c14 6 30 6 44 0L37 29c2-2 4-6 4-11 0-4-2-8-2-14" />
