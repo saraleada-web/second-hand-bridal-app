@@ -4,11 +4,24 @@
 export const GRATIS_TAGE = 7;
 /** Danach: Gebühr pro Jahr in Euro */
 export const JAHRESGEBUEHR_EURO = 2.99;
-/** Wofür gilt die Jahresgebühr? (noch mit Sara zu klären, Annahme: pro Konto) */
+/** Die Jahresgebühr gilt pro Konto (Sara, 18.12.), egal wie viele Artikel */
 export const GEBUEHR_GILT_PRO: 'Konto' | 'Artikel' = 'Konto';
 
-/** Booster: Preis in Euro, egal wie teuer der Artikel ist */
-export const BOOSTER_EURO = 4.99;
+/** Start-Aktion: in diesen Städten stellen die ersten Verkäuferinnen eine Zeit lang gratis ein */
+export const START_AKTION = {
+  staedte: ['Wien', 'Graz', 'Linz', 'Salzburg', 'Innsbruck'],
+  /** so viele Verkäuferinnen je Stadt */
+  plaetzeJeStadt: 70,
+  /** so viele Monate gratis */
+  monate: 3,
+};
+
+/** Booster: Preis in Euro pro Artikel, je Kategorie (egal wie teuer der Artikel ist) */
+export const BOOSTER_EURO_BRAUTKLEID = 4.99;
+export const BOOSTER_EURO_SONST = 2.99;
+export function boosterPreis(kategorie: string): number {
+  return kategorie === 'Brautkleider' ? BOOSTER_EURO_BRAUTKLEID : BOOSTER_EURO_SONST;
+}
 /** Booster: so viele Tage steht der Artikel weiter oben */
 export const BOOSTER_TAGE = 10;
 
