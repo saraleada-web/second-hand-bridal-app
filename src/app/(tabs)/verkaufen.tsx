@@ -17,7 +17,7 @@ import {
 import { DE_GROESSEN, GROESSENSYSTEME, Groessensystem, inAllenSystemen, vonDE } from '../../groessen';
 import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
-const FARBEN_FUER_BILD = ['#F4E9EC', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
+const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
   const { artikelHinzufuegen, eigeneMarken } = useAppZustand();

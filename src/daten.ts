@@ -247,7 +247,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'A-Linie', stile: ['Romantisch'], extras: ['Mit Schleppe', 'Spitze'] },
     beschreibung: 'Das Kleid meiner Tochter, bei der Hochzeit im Juni getragen. Anprobe bei uns in Pasing gern möglich.',
-    verkaeuferin: 'Andrea K.', bildFarbe: '#F4E9EC',
+    verkaeuferin: 'Andrea K.', bildFarbe: '#F9E9EF',
   },
   {
     id: '2', kategorie: 'Brautkleider', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
@@ -293,7 +293,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     deGroesse: null, km: 18, ort: 'Germering', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
     schmuck: { umfang: 'Einzelstück', art: 'Haarkamm', farben: ['Gold', 'Perlmutt'], materialien: ['Messing', 'Perlen'], stile: ['Romantisch', 'Vintage'] },
     material: [],
-    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F4E9EC',
+    beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F9E9EF',
   },
   {
     id: '9', kategorie: 'Brautschuhe', titel: 'Sandalen mit Blockabsatz und Perlen', marke: 'Menbur', preis: 49,

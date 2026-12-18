@@ -8,8 +8,8 @@ export const farben = {
   weiss: '#FFFFFF',
   text: '#2A2326',
   grau: '#6B5F63',
-  bordeaux: '#5C1F33',
-  bordeauxHell: '#F4E9EC',
+  bordeaux: '#B94C72', // mittleres Pink (früher Bordeaux #5C1F33), Name bleibt gleich
+  bordeauxHell: '#F9E9EF',
   gold: '#A8844F',
   goldHell: '#F5EFE6',
   salbei: '#4F6B5D',
