@@ -373,10 +373,14 @@ export default function Verkaufen() {
           <TextInput
             value={beschreibung}
             onChangeText={setBeschreibung}
-            placeholder="Wie oft getragen, gereinigt, geändert? Anprobe möglich?"
+            placeholder={
+              istKleid
+                ? 'Erwähne Besonderheiten: Hat das Kleid eingenähte Cups? Wurde etwas verändert oder hinzugefügt? Ergänze auch gerne Fotos vom Hochzeitstag.'
+                : 'Erwähne Besonderheiten: Wurde etwas verändert oder hinzugefügt? Ergänze auch gerne Fotos vom Hochzeitstag.'
+            }
             placeholderTextColor={farben.grau}
             multiline
-            style={[styles.eingabe, { height: 100, paddingTop: 12, textAlignVertical: 'top' }]}
+            style={[styles.eingabe, { height: 120, paddingTop: 12, textAlignVertical: 'top' }]}
           />
         </Feld>
 
