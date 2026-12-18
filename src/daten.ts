@@ -63,6 +63,37 @@ export function schuhGroesseText(g: number) {
   return 'EU ' + String(g).replace('.', ',');
 }
 
+// Merkmale für Schmuck und Accessoires (ohne Größe)
+export const SCHMUCK_UMFAENGE = ['Einzelstück', 'Set'] as const;
+export const SCHMUCK_ARTEN_GRUPPEN = [
+  { gruppe: 'Halsschmuck', arten: ['Halsketten', 'Colliers', 'Choker', 'Y-Ketten', 'Anhänger'] },
+  { gruppe: 'Ohrschmuck', arten: ['Ohrstecker', 'Ohrhänger', 'Creolen', 'Ohrclips'] },
+  { gruppe: 'Armschmuck', arten: ['Armbänder', 'Armreifen', 'Armkettchen'] },
+  { gruppe: 'Weitere Schmuckstücke', arten: ['Fußkettchen', 'Broschen'] },
+] as const;
+export const ACCESSOIRE_ARTEN = [
+  'Diadem / Tiara', 'Haarreif', 'Haarkamm', 'Haarnadeln', 'Haarspangen', 'Haarkette', 'Einzelne Blüten', 'Schleierbefestigung', 'Diverses',
+] as const;
+export const SCHMUCK_FARBEN = [
+  'Silber', 'Gold', 'Roségold', 'Weißgold-Optik', 'Perlmutt', 'Weiß', 'Ivory / Elfenbein', 'Champagner', 'Rosé', 'Kristall', 'Mehrfarbig',
+] as const;
+export const SCHMUCK_MATERIALIEN = [
+  'Edelstahl', 'Sterling Silber 925', 'Vergoldetes Silber', 'Gold', 'Messing', 'Zinklegierung', 'Perlen', 'Süßwasserperlen',
+  'Kristall', 'Zirkonia', 'Strass', 'Acryl', 'Steine', 'Resin',
+] as const;
+export const SCHMUCK_STILE = [
+  'Klassisch', 'Elegant', 'Romantisch', 'Modern', 'Minimalistisch', 'Vintage', 'Boho', 'Glamourös', 'Verspielt', 'Extravagant', 'Floral / Blumen',
+] as const;
+export type SchmuckArt = (typeof SCHMUCK_ARTEN_GRUPPEN)[number]['arten'][number] | (typeof ACCESSOIRE_ARTEN)[number];
+
+export type SchmuckMerkmale = {
+  umfang: (typeof SCHMUCK_UMFAENGE)[number];
+  art: SchmuckArt;
+  farben: (typeof SCHMUCK_FARBEN)[number][];
+  materialien: (typeof SCHMUCK_MATERIALIEN)[number][];
+  stile: (typeof SCHMUCK_STILE)[number][];
+};
+
 export type Material = { name: string; anteil: number };
 
 export type Artikel = {
@@ -87,6 +118,8 @@ export type Artikel = {
   kleid?: KleidMerkmale;
   /** nur bei Brautschuhen */
   schuh?: SchuhMerkmale;
+  /** bei Schmuck und Accessoires */
+  schmuck?: SchmuckMerkmale;
   /** Farbe bei Brautkleidern und Brautschuhen */
   farbton?: Farbton;
   beschreibung: string;
@@ -144,9 +177,10 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     beschreibung: 'Großer Rock mit Korsage.', verkaeuferin: 'Sabine H.', bildFarbe: '#F2EAE2',
   },
   {
-    id: '7', kategorie: 'Schmuck', titel: 'Haarkamm mit Perlen', marke: 'ohne Marke', preis: 45,
-    deGroesse: null, groessenText: 'Einheitsgröße', km: 18, ort: 'Germering', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
-    material: [{ name: 'Messing vergoldet', anteil: 100 }],
+    id: '7', kategorie: 'Accessoires', titel: 'Haarkamm mit Perlen', marke: 'ohne Marke', preis: 45,
+    deGroesse: null, km: 18, ort: 'Germering', kollektion: null, zustand: 'Sehr gut', gereinigt: null,
+    schmuck: { umfang: 'Einzelstück', art: 'Haarkamm', farben: ['Gold', 'Perlmutt'], materialien: ['Messing', 'Perlen'], stile: ['Romantisch', 'Vintage'] },
+    material: [],
     beschreibung: 'Passt zu Hochsteckfrisuren.', verkaeuferin: 'Lisa B.', bildFarbe: '#F4E9EC',
   },
   {
@@ -155,6 +189,13 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     schuh: { groesseEU: 38.5, modell: 'Sandalen', absatzhoehe: 'Mittel (4–6 cm)', materialien: ['Satin', 'Mesh / Netzstoff'], absatzform: 'Blockabsatz', passform: 'Normal', spitze: 'Offen', verzierungen: ['Perlen'] },
     material: [{ name: 'Satin', anteil: 100 }],
     beschreibung: 'Bequem zum Durchtanzen, nur bei der Trauung getragen.', verkaeuferin: 'Claudia R.', bildFarbe: '#F5EFE6',
+  },
+  {
+    id: '10', kategorie: 'Schmuck', titel: 'Perlen-Ohrhänger mit Zirkonia', marke: 'Swarovski', preis: 59,
+    deGroesse: null, km: 27, ort: 'Fürstenfeldbruck', kollektion: 2023, zustand: 'Sehr gut', gereinigt: null,
+    schmuck: { umfang: 'Set', art: 'Ohrhänger', farben: ['Silber', 'Weiß'], materialien: ['Sterling Silber 925', 'Perlen', 'Zirkonia'], stile: ['Elegant', 'Klassisch'] },
+    material: [],
+    beschreibung: 'Set aus Ohrhängern und passender Kette, in Originalschachtel.', verkaeuferin: 'Nina F.', bildFarbe: '#F7F3EC',
   },
   {
     id: '8', kategorie: 'Brautkleider', titel: 'Kleid für die Standesamt-Hochzeit', marke: 'Lillian West', preis: 450,

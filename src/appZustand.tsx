@@ -1,7 +1,7 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
-import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
+import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { MAX_UMKREIS_KM } from './theme';
 
@@ -34,6 +34,12 @@ export type Filter = {
   passformen: SchuhMerkmale['passform'][];
   spitzen: SchuhMerkmale['spitze'][];
   verzierungen: SchuhMerkmale['verzierungen'];
+  // nur für Schmuck und Accessoires:
+  schmuckUmfang: SchmuckMerkmale['umfang'] | 'Alle';
+  schmuckArten: SchmuckMerkmale['art'][];
+  schmuckFarben: SchmuckMerkmale['farben'];
+  schmuckMaterialien: SchmuckMerkmale['materialien'];
+  schmuckStile: SchmuckMerkmale['stile'];
 };
 
 export const MAX_PREIS = 5000;
@@ -62,7 +68,17 @@ export const STANDARD_FILTER: Filter = {
   passformen: [],
   spitzen: [],
   verzierungen: [],
+  schmuckUmfang: 'Alle',
+  schmuckArten: [],
+  schmuckFarben: [],
+  schmuckMaterialien: [],
+  schmuckStile: [],
 };
+
+/** Ist mindestens ein Filter gesetzt, der nur für Schmuck und Accessoires gilt? */
+export function schmuckFilterAktiv(f: Filter): boolean {
+  return f.schmuckUmfang !== 'Alle' || [f.schmuckArten, f.schmuckFarben, f.schmuckMaterialien, f.schmuckStile].some((l) => l.length > 0);
+}
 
 /** Ist mindestens ein Filter gesetzt, der nur für Brautschuhe gilt? */
 export function schuhFilterAktiv(f: Filter): boolean {
@@ -124,6 +140,16 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
     if (!eineVon(f.passformen, [s.passform])) return false;
     if (!eineVon(f.spitzen, [s.spitze])) return false;
     if (!eineVon(f.verzierungen, s.verzierungen)) return false;
+  }
+  // Schmuck- und Accessoire-Filter
+  if (schmuckFilterAktiv(f)) {
+    const m = a.schmuck;
+    if ((a.kategorie !== 'Schmuck' && a.kategorie !== 'Accessoires') || !m) return false;
+    if (f.schmuckUmfang !== 'Alle' && m.umfang !== f.schmuckUmfang) return false;
+    if (!eineVon(f.schmuckArten, [m.art])) return false;
+    if (!eineVon(f.schmuckFarben, m.farben)) return false;
+    if (!eineVon(f.schmuckMaterialien, m.materialien)) return false;
+    if (!eineVon(f.schmuckStile, m.stile)) return false;
   }
   if (f.farbtoene.length > 0 && (!a.farbton || !f.farbtoene.includes(a.farbton))) return false;
   if (f.marke.trim() && !a.marke.toLowerCase().includes(f.marke.trim().toLowerCase())) return false;

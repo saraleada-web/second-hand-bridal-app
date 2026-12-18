@@ -78,6 +78,19 @@ export default function ArtikelDetail() {
             </Abschnitt>
           )}
 
+          {a.schmuck && (
+            <Abschnitt titel={a.kategorie === 'Schmuck' ? 'Der Schmuck' : 'Das Accessoire'}>
+              <View style={styles.merkmale}>
+                <Merkmal name="Art" wert={a.schmuck.art} />
+                <Merkmal name="Umfang" wert={a.schmuck.umfang} />
+                {a.schmuck.farben.length > 0 && <Merkmal name="Farbe" wert={a.schmuck.farben.join(', ')} />}
+                {a.schmuck.materialien.length > 0 && <Merkmal name="Material" wert={a.schmuck.materialien.join(', ')} />}
+                {a.schmuck.stile.length > 0 && <Merkmal name="Stil" wert={a.schmuck.stile.join(', ')} />}
+              </View>
+            </Abschnitt>
+          )}
+
+          {!a.schmuck && (
           <Abschnitt titel="Größe">
             {a.deGroesse !== null ? (
               <View style={styles.tabelle}>
@@ -92,6 +105,7 @@ export default function ArtikelDetail() {
               <Text style={styles.text}>{a.groessenText}</Text>
             )}
           </Abschnitt>
+          )}
 
           {a.masse && (
             <Abschnitt titel="Maße (nach Änderungsschneiderei)">
@@ -108,7 +122,7 @@ export default function ArtikelDetail() {
             </Abschnitt>
           )}
 
-          {!a.schuh && (
+          {!a.schuh && !a.schmuck && (
           <Abschnitt titel="Material">
             <View style={styles.balken}>
               {a.material.map((m, i) => (

@@ -7,6 +7,7 @@ import { PreisRegler } from '../components/PreisRegler';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
   SCHUHGROESSEN, SCHUHSPITZEN, schuhGroesseText, STILE, UMFAENGE, VERZIERUNGEN, ZUSTAENDE,
+  ACCESSOIRE_ARTEN, SCHMUCK_ARTEN_GRUPPEN, SCHMUCK_FARBEN, SCHMUCK_MATERIALIEN, SCHMUCK_STILE, SCHMUCK_UMFAENGE,
 } from '../daten';
 import { DE_GROESSEN, GROESSENSYSTEME, inAllenSystemen, vonDE } from '../groessen';
 import { farben, schrift } from '../theme';
@@ -22,6 +23,8 @@ export default function FilterSeite() {
   const { filter, setFilter, resetFilter, gefilterteArtikel } = useAppZustand();
   const kleidFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider';
   const schuhFilterSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Brautschuhe';
+  const schmuckSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Schmuck';
+  const accessoiresSichtbar = filter.kategorie === 'Alle' || filter.kategorie === 'Accessoires';
 
   // Mehrfachauswahl-Chips für eine Liste im Filter
   type ListenFeld = {
@@ -81,7 +84,7 @@ export default function FilterSeite() {
           <Abschnitt titel="Farbe">{mehrfach('farbtoene', FARBTOENE)}</Abschnitt>
         )}
 
-        {filter.kategorie !== 'Brautschuhe' && (
+        {(filter.kategorie === 'Alle' || filter.kategorie === 'Brautkleider') && (
         <>
         <Abschnitt titel="Größensystem">
           {GROESSENSYSTEME.map((s) => (
@@ -158,6 +161,31 @@ export default function FilterSeite() {
             <Abschnitt titel="Passform">{mehrfach('passformen', PASSFORMEN)}</Abschnitt>
             <Abschnitt titel="Schuhspitze">{mehrfach('spitzen', SCHUHSPITZEN)}</Abschnitt>
             <Abschnitt titel="Verzierung">{mehrfach('verzierungen', VERZIERUNGEN)}</Abschnitt>
+          </>
+        )}
+
+        {(schmuckSichtbar || accessoiresSichtbar) && (
+          <>
+            <View style={styles.trenner}>
+              <Text style={styles.trennerTitel}>
+                {schmuckSichtbar && accessoiresSichtbar ? 'Nur für Schmuck und Accessoires' : schmuckSichtbar ? 'Nur für Schmuck' : 'Nur für Accessoires'}
+              </Text>
+              <Text style={styles.klein}>Sobald du hier etwas wählst, siehst du nur noch diese Artikel.</Text>
+            </View>
+            <Abschnitt titel="Einzelstück oder Set">
+              <Chip text="Alle" aktiv={filter.schmuckUmfang === 'Alle'} onPress={() => setFilter({ schmuckUmfang: 'Alle' })} />
+              {SCHMUCK_UMFAENGE.map((u) => (
+                <Chip key={u} text={u} aktiv={filter.schmuckUmfang === u} onPress={() => setFilter({ schmuckUmfang: u })} />
+              ))}
+            </Abschnitt>
+            {schmuckSichtbar &&
+              SCHMUCK_ARTEN_GRUPPEN.map((g) => (
+                <Abschnitt key={g.gruppe} titel={g.gruppe}>{mehrfach('schmuckArten', g.arten)}</Abschnitt>
+              ))}
+            {accessoiresSichtbar && <Abschnitt titel="Art des Accessoires">{mehrfach('schmuckArten', ACCESSOIRE_ARTEN)}</Abschnitt>}
+            <Abschnitt titel="Farbe">{mehrfach('schmuckFarben', SCHMUCK_FARBEN)}</Abschnitt>
+            <Abschnitt titel="Material">{mehrfach('schmuckMaterialien', SCHMUCK_MATERIALIEN)}</Abschnitt>
+            <Abschnitt titel="Stil">{mehrfach('schmuckStile', SCHMUCK_STILE)}</Abschnitt>
           </>
         )}
 
