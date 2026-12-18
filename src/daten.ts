@@ -139,20 +139,35 @@ export const BRAUTSCHUH_MARKEN = [
   'ABOUT YOU', 'Aldo', 'Aquazzura', 'ASOS', 'Badgley Mischka', 'Bella Belle', 'Buffalo', 'Caprice', 'CCC', 'Deichmann',
   'Dune London', 'Elsa Coloured Shoes', 'Fiarucci', 'G. Westerleigh', 'Gabor', 'Guess', 'H&M', 'Harriet Wilde', 'Högl',
   'Jimmy Choo', 'Kennel & Schmenger', 'Lodi', 'Mango', 'Menbur', 'NA-KD', 'Next', 'Peter Kaiser', 'Rainbow Club',
-  'Reserved', 'ShoeStories', 'Steve Madden', 'Tamaris', 'The Perfect Bridal Company', 'Zalando', 'Zara', 'Unbekannt',
+  'Reserved', 'ShoeStories', 'Steve Madden', 'Tamaris', 'The Perfect Bridal Company', 'Zara', 'Unbekannt',
 ];
 
-// Lingerie-Marken zum Vorauswählen (Annahme: gängige Marken, gern anpassen)
+// Marken für Brautunterwäsche & Lingerie (Saras Liste)
 export const LINGERIE_MARKEN = [
-  'Chantelle', 'Calvin Klein', 'Hunkemöller', 'Intimissimi', 'Lascana', 'Marie Jo', 'Passionata', 'Simone Pérèle',
-  'Triumph', "Victoria's Secret", 'Unbekannt',
+  'Anita', 'ASOS', 'Boux Avenue', 'Calvin Klein', 'Etam', 'H&M', 'Hunkemöller', 'Intimissimi', 'Lascana',
+  'Magic Bodyfashion', 'Oysho', 'SKIMS', 'Sloggi', 'Spanx', 'Triumph', 'Wolford', 'Wonderbra', 'Unbekannt',
 ];
 
-// Accessoire-Marken zum Vorauswählen
+// Accessoire-Marken zum Vorauswählen (alle Accessoires außer Lingerie und Taschen)
 export const ACCESSOIRE_MARKEN = [
-  'ABOUT YOU', 'Abrazi', 'Accessorize', 'Aldo', 'ASOS', 'Bianco Evento', 'Bijou Brigitte', "Claire's", 'Emmerling', 'Fuchs',
-  'H&M', 'Hervé Paris', 'Juvelan', 'Kleemeier', 'Lilly', 'Mango', 'Parfois', 'Poirier', 'Sibania',
-  'The Perfect Bridal Company', 'Weise', 'Zalando', 'Zara', 'Unbekannt',
+  'ABOUT YOU', 'Abrazi', 'Accessorize', 'Aldo', 'ASOS', 'Bianco Evento', 'Bijou Brigitte', "Claire's", 'Emmerling',
+  'Fuchs', 'H&M', 'Hervé Paris', 'Juvelan', 'Kleemeier', 'Lilly', 'Mango', 'Parfois', 'Poirier', 'Sibania',
+  'The Perfect Bridal Company', 'Weise', 'Zara', 'Unbekannt',
+];
+
+// Marken für Brauttaschen (Saras Liste)
+export const TASCHEN_MARKEN = [
+  'Abrazi', 'Aldo', 'ASOS', 'Guess', 'H&M', 'Lulu Guinness', 'Mango', 'Parfois', 'Poirier', 'Rainbow Club',
+  'Ted Baker', 'Zara', 'Unbekannt',
+];
+
+// Schmuck-Marken (Saras Liste, Doppelte entfernt)
+export const SCHMUCK_MARKEN = [
+  'ABOUT YOU', 'Abrazi', 'Accessorize', 'Aldo', 'Apart', 'ASOS', 'Bianco Evento', 'Bijou Brigitte',
+  'Brautschmuck Blenk', 'Christ', "Claire's", 'Elli', 'Emmerling', 'Engelsrufer', 'Fossil', 'Fuchs', 'H&M',
+  'Hervé Paris', 'Julie Julsen', 'Juvelan', 'Juwelo', 'Kleemeier', 'Lilly', 'Mango', 'NA-KD', 'Pandora', 'Parfois',
+  'PDPAOLA', 'Pilgrim', 'Poirier', 'Purelei', 'Sibania', 'SIX', 'Swarovski', 'The Perfect Bridal Company',
+  'Thomas Sabo', 'Thomas Sabo Charm Club', 'Weise', 'XENOX', 'Zara', 'Unbekannt',
 ];
 
 /** Accessoire-Arten, die Kleidung sind: Sie bekommen Größe, Kleider-Farben und eine Markenliste. */
@@ -162,12 +177,15 @@ export function istKleidungsAccessoire(art?: string): boolean {
 }
 
 /** Welche Markenliste gilt? Lingerie hat eine eigene Liste, alle anderen Accessoires die Accessoire-Marken. */
-export function markenListenSchluessel(kategorie: Kategorie, art?: string): string | undefined {
+export function markenListenSchluessel(kategorie: Kategorie | 'Alle', art?: string): string {
   if (kategorie === 'Brautkleider') return 'Brautkleider';
   if (kategorie === 'Brautschuhe') return 'Brautschuhe';
   if (kategorie === 'Accessoires' && art === 'Brautunterwäsche & Lingerie') return 'Lingerie';
+  if (kategorie === 'Accessoires' && art === 'Brauttaschen') return 'Taschen';
   if (kategorie === 'Accessoires') return 'Accessoires';
-  return undefined;
+  if (kategorie === 'Schmuck') return 'Schmuck';
+  if (kategorie === 'Schleier') return 'Schleier';
+  return 'Alle';
 }
 
 export const MARKEN_LISTEN: Record<string, string[]> = {
@@ -175,7 +193,13 @@ export const MARKEN_LISTEN: Record<string, string[]> = {
   Brautschuhe: BRAUTSCHUH_MARKEN,
   Lingerie: LINGERIE_MARKEN,
   Accessoires: ACCESSOIRE_MARKEN,
+  Taschen: TASCHEN_MARKEN,
+  Schmuck: SCHMUCK_MARKEN,
+  // Annahme: Schleier kommen meist von Brautmode- und Brautaccessoire-Marken
+  Schleier: [...new Set([...BRAUTKLEID_MARKEN, ...ACCESSOIRE_MARKEN])],
 };
+// „Alle“ (z. B. im Filter ohne Kategorie): alle Marken aus allen Listen
+MARKEN_LISTEN.Alle = [...new Set(Object.values(MARKEN_LISTEN).flat())];
 
 export type Material = { name: string; anteil: number };
 

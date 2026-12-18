@@ -55,7 +55,6 @@ export default function Verkaufen() {
   // Jacken und Lingerie sind Kleidung: mit Größe, Kleider-Farben und Markenliste
   const istKleidungsAcc = kategorie === 'Accessoires' && istKleidungsAccessoire(schmuck.art);
   const markenSchluessel = markenListenSchluessel(kategorie, schmuck.art);
-  const mitMarkenliste = markenSchluessel !== undefined;
   const mitReinigung = istKleid || istSchleier;
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
@@ -64,8 +63,8 @@ export default function Verkaufen() {
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
     if (!titel.trim()) fehler.push('Titel');
-    if (!marke.trim()) fehler.push(mitMarkenliste ? 'Marke (oder „Unbekannt“)' : 'Marke (oder „ohne Marke“)');
-    if (markenSchluessel && marke.trim() && ![...MARKEN_LISTEN[markenSchluessel], ...(eigeneMarken[markenSchluessel] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
+    if (!marke.trim()) fehler.push('Marke (oder „Unbekannt“)');
+    if (marke.trim() && ![...MARKEN_LISTEN[markenSchluessel], ...(eigeneMarken[markenSchluessel] ?? [])].some((m) => m.toLowerCase() === marke.trim().toLowerCase()))
       fehler.push('Marke aus der Liste wählen oder als neue Marke anlegen');
     if (mitKleidergroesse && deGroesse === null) fehler.push('Größe');
     if (!(Number(preis) > 0)) fehler.push('Preis');
@@ -193,14 +192,7 @@ export default function Verkaufen() {
           <Eingabe wert={titel} aendern={setTitel} platzhalter="z. B. Spitzenkleid in A-Linie" />
         </Feld>
         <Feld titel="Marke *">
-          {mitMarkenliste ? (
-            <MarkenAuswahl liste={markenSchluessel!} wert={marke} aendern={setMarke} neueErlaubt />
-          ) : (
-            <>
-              <Eingabe wert={marke} aendern={setMarke} platzhalter="Marke eingeben" />
-              <Text style={styles.klein}>Keine Marke bekannt? Dann schreib „ohne Marke“.</Text>
-            </>
-          )}
+          <MarkenAuswahl liste={markenSchluessel} wert={marke} aendern={setMarke} neueErlaubt />
         </Feld>
 
         {istKleid && (

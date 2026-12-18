@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { Filter, MAX_PREIS, useAppZustand } from '../appZustand';
 import { Chip } from '../components/Chip';
 import { MarkenAuswahl } from '../components/MarkenAuswahl';
+import { markenListenSchluessel } from '../daten';
 import { PreisRegler } from '../components/PreisRegler';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, EXTRAS, FARBTOENE, KATEGORIEN, PASSFORMEN, SCHNITTE, SCHUH_MATERIALIEN, SCHUH_MODELLE,
@@ -74,17 +75,11 @@ export default function FilterSeite() {
 
         <View style={{ gap: 10 }}>
           <Text style={styles.titel}>Marke</Text>
-          {filter.kategorie === 'Brautkleider' || filter.kategorie === 'Brautschuhe' || filter.kategorie === 'Accessoires' ? (
-            <MarkenAuswahl liste={filter.kategorie} wert={filter.marke} aendern={(m) => setFilter({ marke: m })} />
-          ) : (
-            <TextInput
-              value={filter.marke}
-              onChangeText={(t) => setFilter({ marke: t })}
-              placeholder="z. B. Pronovias"
-              placeholderTextColor={farben.grau}
-              style={styles.eingabe}
-            />
-          )}
+          <MarkenAuswahl
+            liste={markenListenSchluessel(filter.kategorie, filter.schmuckArten.length === 1 ? filter.schmuckArten[0] : undefined)}
+            wert={filter.marke}
+            aendern={(m) => setFilter({ marke: m })}
+          />
         </View>
 
         {filter.kategorie !== 'Schleier' && filter.kategorie !== 'Schmuck' && (

@@ -17,7 +17,8 @@ type Props = {
 export function MarkenAuswahl({ liste, wert, aendern, neueErlaubt }: Props) {
   const { eigeneMarken, markeAnlegen } = useAppZustand();
   const vorgabe = MARKEN_LISTEN[liste] ?? [];
-  const alle = [...vorgabe.filter((m) => m !== 'Unbekannt'), ...(eigeneMarken[liste] ?? [])].sort((a, b) => a.localeCompare(b, 'de'));
+  const eigene = liste === 'Alle' ? Object.values(eigeneMarken).flat() : eigeneMarken[liste] ?? [];
+  const alle = [...new Set([...vorgabe, ...eigene])].filter((m) => m !== 'Unbekannt').sort((a, b) => a.localeCompare(b, 'de'));
   alle.push('Unbekannt');
 
   const suche = wert.trim().toLowerCase();
