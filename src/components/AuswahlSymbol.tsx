@@ -1,5 +1,6 @@
 // Kleine Symbole in den Auswahl-Knöpfen (Filter und Verkaufen):
-// Farben als Farbtupfer, Stoffe als runde Textur, Schuhspitze, Absatz, Schnitt und Schleierlänge als feine Linien.
+// Farben als Farbtupfer, Stoffe als runde Textur, Schuhspitze und Absatz als feine Linien,
+// der Schnitt des Kleides als filigranes Kleid im Stil des Logos. Beim Schleier bewusst keine Symbole.
 // Alles selbst gezeichnet, keine fremden Fotos. Ein Symbol wird über den Text des Knopfs gefunden.
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { farben } from '../theme';
@@ -29,7 +30,6 @@ const TEXTUREN: Record<string, Textur> = {
 };
 
 // ---------- Linien-Symbole ----------
-const MIEDER = 'M10 3h4l1 6H9z';
 const LINIEN: Record<string, string[]> = {
   // Schuhspitze (von oben gesehen)
   'Spitz': ['M7 22C7 13 9 7 12 2c3 5 5 11 5 20'],
@@ -44,29 +44,43 @@ const LINIEN: Record<string, string[]> = {
   'Keilabsatz': ['M3 8q6 2 10 9l8 .6q1.4 1.2 0 2.4H3z'],
   'Plateau': ['M3 7q6 2 10 7l8 .6q1.4 1 0 2H21v3.4h-9V17', 'M3 7v13h3.5v-8'],
   'Flach': ['M2.5 17q.5-3 5.5-3 6 0 12 2 2 1 1 3H3.5q-1 0-1-2z'],
-  // Schnitt des Kleides
-  'A-Linie': [MIEDER, 'M9 9 4 22h16L15 9'],
-  'Prinzessinnenkleid': [MIEDER, 'M9 9Q2 13 2.5 22h19Q22 13 15 9'],
-  'Meerjungfrau (Mermaid)': [MIEDER, 'M9 9q1.5 6 0 9l-4 4h14l-4-4q-1.5-3 0-9'],
-  'Fit and Flare': [MIEDER, 'M9 9q1 5-1 8l-4 5h16l-4-5q-2-3-1-8'],
-  'Boho-Kleid': [MIEDER, 'M9 9 4.5 21q2 1.5 3.75 0t3.75 0 3.75 0 3.75 0L15 9'],
-  'Etui / gerade geschnitten': [MIEDER, 'M9 9 8 22h8L15 9'],
-  'Empire-Kleid': ['M10 3h4l.6 4H9.4z', 'M9.4 7 7 22h10L14.6 7'],
-  'Vintage-Kleid': [MIEDER, 'M9 9 5 18h14L15 9'],
-  'Standesamtkleid': [MIEDER, 'M9 9 7.5 16h9L15 9'],
-  // Schleierlänge (Kopf mit Schleier, Linie unten = Boden)
-  'Birdcage / Netzschleier': ['M5.5 5.5q3.5-3 7 0v3q-3.5 2-7 0z'],
-  'Schulterlang': ['M10 4q4 0 4 4v3'],
-  'Ellenbogenlang': ['M10 4q4.5 0 4.5 4v7'],
-  'Fingerspitzenlang': ['M10 4q5 0 5 4v11'],
-  'Kapellenlang': ['M10 4q5 0 5 4v12q1 2 4 2'],
-  'Kathedralenlang': ['M10 4q5 0 5 4v12q2 2 7 2'],
 };
-const SCHLEIER = ['Birdcage / Netzschleier', 'Schulterlang', 'Ellenbogenlang', 'Fingerspitzenlang', 'Kapellenlang', 'Kathedralenlang'];
+
+// ---------- Schnitt des Kleides: filigran wie das Kleid im Logo (gleiche Koordinaten wie im Logo) ----------
+/** Mieder mit Herzausschnitt, von der linken Taille über den Ausschnitt zur rechten Taille */
+const MIEDER_LOGO = 'M33 36 C32.5 30 30 24 29 15 C31 11.5 37.5 11.5 40 17 C42.5 11.5 49 11.5 51 15 C50 24 47.5 30 47 36';
+const MIEDER_EMPIRE = 'M34 28 C33 24 30.5 19 29 15 C31 11.5 37.5 11.5 40 17 C42.5 11.5 49 11.5 51 15 C49.5 19 47 24 46 28';
+/** Wellen-Saum von rechts nach links, wie im Logo */
+function saum(rechts: number, links: number, y: number) {
+  const n = Math.max(2, Math.round((rechts - links) / 12));
+  const schritt = (rechts - links) / n;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    d += ` Q${(rechts - schritt * (i + 0.5)).toFixed(1)} ${y - 4} ${(rechts - schritt * (i + 1)).toFixed(1)} ${y}`;
+  }
+  return d;
+}
+type Kleid = { umriss: string; linien: string[] };
+const kleid = (mieder: string, rechts: string, sr: number, sl: number, y: number, links: string, linien: string[]): Kleid => ({
+  umriss: `${mieder} ${rechts}${saum(sr, sl, y)} ${links} Z`,
+  linien,
+});
+const TAILLE = 'M33 36 Q40 38.5 47 36';
+const KLEIDER: Record<string, Kleid> = {
+  'A-Linie': kleid(MIEDER_LOGO, 'C60 44 72 70 77 111', 77, 3, 111, 'C8 70 20 44 33 36', [TAILLE, 'M37 38 Q33 70 26 111 M43 38 Q47 70 54 111']),
+  'Prinzessinnenkleid': kleid(MIEDER_LOGO, 'C66 40 80 72 79 110', 79, 1, 110, 'C0 72 14 40 33 36', [TAILLE, 'M10 70 Q40 78 70 70', 'M36 38 Q28 74 22 110 M44 38 Q52 74 58 110']),
+  'Meerjungfrau (Mermaid)': kleid(MIEDER_LOGO, 'C50 55 52 75 47 86 C53 96 62 104 68 111', 68, 12, 111, 'C18 104 27 96 33 86 C28 75 30 55 33 36', [TAILLE, 'M33 86 Q40 89 47 86']),
+  'Fit and Flare': kleid(MIEDER_LOGO, 'C50 48 50 58 48 66 C58 80 68 95 72 111', 72, 8, 111, 'C12 95 22 80 32 66 C30 58 30 48 33 36', [TAILLE, 'M32 66 Q40 69 48 66']),
+  'Boho-Kleid': kleid(MIEDER_LOGO, 'C54 48 62 75 66 111', 66, 14, 111, 'C18 75 26 48 33 36', [TAILLE, 'M24 80 Q40 84 56 80', 'M20 96 Q40 100 60 96']),
+  'Etui / gerade geschnitten': kleid(MIEDER_LOGO, 'C49 60 51 90 52 111', 52, 28, 111, 'C29 90 31 60 33 36', [TAILLE]),
+  'Empire-Kleid': kleid(MIEDER_EMPIRE, 'C54 50 60 80 62 111', 62, 18, 111, 'C20 80 26 50 34 28', ['M34 28 Q40 30.5 46 28', 'M38 30 Q36 70 32 111 M42 30 Q44 70 48 111']),
+  'Vintage-Kleid': kleid(MIEDER_LOGO, 'C58 44 68 66 71 92', 71, 9, 92, 'C12 66 22 44 33 36', [TAILLE, 'M37 38 Q33 64 28 92 M43 38 Q47 64 52 92']),
+  'Standesamtkleid': kleid(MIEDER_LOGO, 'C54 44 60 58 62 76', 62, 18, 76, 'C20 58 26 44 33 36', [TAILLE]),
+};
 
 /** Gibt es für diesen Knopf-Text ein Symbol? */
 export function hatSymbol(text: string) {
-  return text in FARBEN || text in METALLE || BUNT.includes(text) || text in TEXTUREN || text in LINIEN;
+  return text in FARBEN || text in METALLE || BUNT.includes(text) || text in TEXTUREN || text in LINIEN || text in KLEIDER;
 }
 
 export function AuswahlSymbol({ text, aktiv }: { text: string; aktiv: boolean }) {
@@ -129,16 +143,23 @@ export function AuswahlSymbol({ text, aktiv }: { text: string; aktiv: boolean })
     );
   }
 
+  if (text in KLEIDER) {
+    const farbe = aktiv ? farben.weiss : farben.gold;
+    const k = KLEIDER[text];
+    return (
+      <Svg width={26} height={26} viewBox="-16 2 112 112">
+        <Path d={k.umriss} fill={farbe} fillOpacity={0.08} stroke={farbe} strokeWidth={3.6} strokeLinejoin="round" strokeLinecap="round" />
+        {k.linien.map((d, i) => (
+          <Path key={i} d={d} fill="none" stroke={farbe} strokeWidth={2.2} strokeOpacity={0.6} strokeLinecap="round" />
+        ))}
+      </Svg>
+    );
+  }
+
   if (text in LINIEN) {
     const farbe = aktiv ? farben.weiss : farben.gold;
     return (
       <Svg width={GROESSE} height={GROESSE} viewBox="0 0 24 24">
-        {SCHLEIER.includes(text) && (
-          <>
-            <Circle cx={9} cy={7} r={2.6} fill="none" stroke={farbe} strokeWidth={1.4} />
-            <Path d="M2 22.5h20" stroke={farbe} strokeWidth={0.8} strokeOpacity={0.5} />
-          </>
-        )}
         {LINIEN[text].map((d, i) => (
           <Path key={i} d={d} fill="none" stroke={farbe} strokeWidth={1.4} strokeLinejoin="round" strokeLinecap="round" />
         ))}
