@@ -412,7 +412,7 @@ export default function Verkaufen() {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.boosterTitel}>✨ Booster</Text>
             <Text style={styles.boosterText}>
-              Dein Artikel steht {BOOSTER_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und wird als „Hervorgehoben“ markiert.
+              Dein Artikel steht {BOOSTER_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und bekommt das Etikett „🚀 Boost“.
               Preis: {euro(boosterPreis(kategorie))} für {BOOSTER_TAGE} Tage (Bezahlung kommt später, im Prototyp kostenlos).
             </Text>
           </View>

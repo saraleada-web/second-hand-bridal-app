@@ -20,7 +20,8 @@ export function OrtAuswahl({ orte, wert, aendern }: Props) {
   }
 
   const s = suche.trim().toLowerCase();
-  const treffer = s ? orte.filter((o) => o.name.toLowerCase().includes(s)) : orte;
+  // Vorschläge erst beim Tippen, damit die Liste keinen Platz wegnimmt
+  const treffer = s ? orte.filter((o) => o.name.toLowerCase().includes(s)).sort((a, b) => Number(!a.name.toLowerCase().startsWith(s)) - Number(!b.name.toLowerCase().startsWith(s))) : [];
 
   return (
     <View style={{ gap: 10 }}>
@@ -33,10 +34,10 @@ export function OrtAuswahl({ orte, wert, aendern }: Props) {
         style={styles.eingabe}
       />
       <View style={styles.liste}>
-        {treffer.slice(0, 15).map((o) => (
+        {treffer.slice(0, 6).map((o) => (
           <Chip key={o.name} text={o.name} aktiv={false} onPress={() => { aendern(o); setSuche(''); }} />
         ))}
-        {treffer.length === 0 && <Text style={styles.klein}>Kein Ort gefunden. Probier die nächstgrößere Stadt.</Text>}
+        {s !== '' && treffer.length === 0 && <Text style={styles.klein}>Kein Ort gefunden. Probier die nächstgrößere Stadt.</Text>}
       </View>
     </View>
   );

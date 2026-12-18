@@ -30,7 +30,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
           )}
           <LikePille artikel={artikel} />
           <Text style={styles.km}>{artikel.km} km</Text>
-          {istGeboostet(artikel) && <Text style={styles.boost}>Hervorgehoben</Text>}
+          {istGeboostet(artikel) && <Text style={styles.boost}>🚀 Boost</Text>}
         </View>
         <Text style={styles.preis}>{preisText(artikel.preis)}</Text>
         <Text style={styles.marke} numberOfLines={1}>
