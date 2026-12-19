@@ -156,11 +156,15 @@ export type Mitgliedschaft = { start: number | null; gratisBis: number | null; c
  * echtes Teilen, Abstimmen ohne App und gemeinsame Mappen brauchen den Server (Supabase).
  */
 export type MappenArt = 'engere' | 'eigene' | 'gemeinsam';
+/** Was liegt in der Mappe: Artikel (Kleider usw.) oder Dienstleister aus Tipps */
+export type MappenInhalt = 'artikel' | 'dienstleister';
+/** artikelId = Nummer des Artikels bzw. bei Dienstleister-Mappen die Nummer des Dienstleisters */
 export type MappenEintrag = { artikelId: string; von: string };
 export type Mappe = {
   id: string;
   name: string;
   art: MappenArt;
+  inhalt: MappenInhalt;
   eintraege: MappenEintrag[];
   /** wer ist dabei (nur bei gemeinsamen Mappen wichtig) */
   mitglieder: string[];
@@ -170,8 +174,9 @@ export type Mappe = {
 export const ICH = 'Ich';
 
 const START_MAPPEN: Mappe[] = [
-  { id: 'engere', name: 'Engere Auswahl', art: 'engere', eintraege: [], mitglieder: [ICH], stimmen: {} },
-  { id: 'inspirationen', name: 'Unsere Inspirationen', art: 'gemeinsam', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'engere', name: 'Engere Auswahl', art: 'engere', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'dl-auswahl', name: 'Meine Dienstleister-Auswahl', art: 'eigene', inhalt: 'dienstleister', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'inspirationen', name: 'Unsere Inspirationen', art: 'gemeinsam', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
 ];
 
 type AppZustand = {
@@ -207,7 +212,7 @@ type AppZustand = {
   codeEinloesen: (code: string) => { ok: boolean; text: string };
   mappen: Mappe[];
   /** Neue Mappe anlegen. Gibt die Nummer der Mappe zurück. */
-  mappeAnlegen: (name: string, gemeinsam: boolean) => string;
+  mappeAnlegen: (name: string, gemeinsam: boolean, inhalt: MappenInhalt) => string;
   mappeLoeschen: (mappeId: string) => void;
   /** Artikel in die Mappe legen oder wieder herausnehmen */
   mappenEintragUmschalten: (mappeId: string, artikelId: string) => void;
@@ -444,9 +449,9 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         return { ok: true, text: `Start-Aktion ${stadt}: ${START_AKTION.monate} Monate mehr gratis!` };
       },
       mappen,
-      mappeAnlegen: (name, gemeinsam) => {
+      mappeAnlegen: (name, gemeinsam, inhalt) => {
         const id = neueId();
-        setMappen((alt) => [...alt, { id, name, art: gemeinsam ? 'gemeinsam' : 'eigene', eintraege: [], mitglieder: [ICH], stimmen: {} }]);
+        setMappen((alt) => [...alt, { id, name, art: gemeinsam ? 'gemeinsam' : 'eigene', inhalt, eintraege: [], mitglieder: [ICH], stimmen: {} }]);
         return id;
       },
       mappeLoeschen: (mappeId) => setMappen((alt) => alt.filter((m) => m.id !== mappeId || m.art === 'engere')),
@@ -492,7 +497,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
               alt.map((m) => {
                 if (m.id !== mappeId) return m;
                 const mitglieder = m.mitglieder.includes('Julia') ? m.mitglieder : [...m.mitglieder, 'Julia'];
-                const kleid = alleArtikel.find(
+                const kleid = m.inhalt !== 'artikel' ? undefined : alleArtikel.find(
                   (a) => a.kategorie === 'Brautkleid' && a.verkaeuferin !== ICH && !m.eintraege.some((e) => e.artikelId === a.id),
                 );
                 const eintraege = kleid ? [...m.eintraege, { artikelId: kleid.id, von: 'Julia' }] : m.eintraege;

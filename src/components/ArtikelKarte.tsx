@@ -1,11 +1,13 @@
 // Eine Kachel in der Artikel-Liste (Startseite und Profil).
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { istGeboostet } from '../appZustand';
 import { Artikel, preisText } from '../daten';
 import { farben } from '../theme';
 import { ArtikelZeichnung } from './Icons';
 import { LikePille } from './LikePille';
+import { MappenAuswahl } from './MappenAuswahl';
 
 export function groessenAnzeige(a: Artikel): string {
   if (a.schleier) return a.schleier.laenge + (a.schleier.laengeCm ? ` · ${a.schleier.laengeCm} cm` : '');
@@ -16,10 +18,13 @@ export function groessenAnzeige(a: Artikel): string {
 }
 
 export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
+  // Lange gedrückt halten: direkt in eine Mappe legen
+  const [mappenOffen, setMappenOffen] = useState(false);
 
   return (
+    <>
     <Link href={`/artikel/${artikel.id}`} asChild>
-      <Pressable style={styles.karte}>
+      <Pressable style={styles.karte} onLongPress={() => setMappenOffen(true)} delayLongPress={350}>
         <View style={[styles.bild, { backgroundColor: artikel.bildFarbe }]}>
           {artikel.fotos?.length ? (
             <Image source={{ uri: artikel.fotos[0] }} style={StyleSheet.absoluteFill} />
@@ -39,6 +44,8 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
         </Text>
       </Pressable>
     </Link>
+    <MappenAuswahl artikelId={artikel.id} titel={artikel.titel} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
+    </>
   );
 }
 

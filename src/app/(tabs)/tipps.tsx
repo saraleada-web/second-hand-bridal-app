@@ -8,6 +8,7 @@ import { useAppZustand } from '../../appZustand';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { HerzPille } from '../../components/LikePille';
 import { KarteUmkreis } from '../../components/KarteUmkreis';
+import { MappenAuswahl } from '../../components/MappenAuswahl';
 import { KmRegler } from '../../components/KmRegler';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
@@ -26,6 +27,8 @@ export default function Tipps() {
   const [land, setLand] = useState<Land>('Österreich');
   const [hochzeitsort, setHochzeitsort] = useState<Ort | null>(null);
   const [km, setKm] = useState(50);
+  // Dienstleister, der gerade in eine Mappe gelegt wird (über ••• oder langes Drücken)
+  const [ablegen, setAblegen] = useState<{ id: string; name: string } | null>(null);
 
   // Entfernung jedes Dienstleisters zum Hochzeitsort; ohne Ort werden alle gezeigt
   const liste = ALLE_DIENSTLEISTER
@@ -85,7 +88,7 @@ export default function Tipps() {
           </View>
         }
         renderItem={({ item }) => (
-          <View style={styles.karte}>
+          <Pressable style={styles.karte} onLongPress={() => setAblegen({ id: item.id, name: item.name })} delayLongPress={350}>
             <View>
               <DienstleisterBild art={item.art} uri={item.titelbild} />
               <HerzPille
@@ -97,7 +100,12 @@ export default function Tipps() {
             </View>
             <View style={styles.inhalt}>
             <View style={{ gap: 2 }}>
-              <Text style={styles.art}>{item.unterart ?? item.art}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={[styles.art, { flex: 1 }]}>{item.unterart ?? item.art}</Text>
+                <Pressable onPress={() => setAblegen({ id: item.id, name: item.name })} hitSlop={12} accessibilityLabel="Zu Mappe hinzufügen">
+                  <Text style={styles.punkte}>•••</Text>
+                </Pressable>
+              </View>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.ort}>{item.ort}{item.km !== null ? ` · ${item.km} km` : ''}</Text>
               {(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0) > 0 && (
@@ -132,9 +140,16 @@ export default function Tipps() {
               </Text>
             </Pressable>
             </View>
-          </View>
+          </Pressable>
         )}
         ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis.</Text>}
+      />
+      <MappenAuswahl
+        artikelId={ablegen?.id ?? ''}
+        titel={ablegen?.name}
+        inhalt="dienstleister"
+        sichtbar={ablegen !== null}
+        schliessen={() => setAblegen(null)}
       />
     </SafeAreaView>
   );
@@ -158,6 +173,7 @@ const styles = StyleSheet.create({
   fuss: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   preis: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
   knopf: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: farben.bordeaux },
+  punkte: { fontSize: 14, color: farben.grau, letterSpacing: 1, paddingHorizontal: 4 },
   quelle: { fontSize: 11, color: farben.grau, fontFamily: schrift.text },
   link: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
   partner: { borderTopWidth: 1, borderTopColor: farben.linie, paddingTop: 10 },

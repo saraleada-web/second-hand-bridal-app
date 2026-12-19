@@ -49,18 +49,20 @@ function Zeichnung({ art }: { art: DienstleisterArt }) {
   }
 }
 
-export function DienstleisterBild({ art, uri }: { art: DienstleisterArt; uri?: string }) {
+/** groesse: für kleine quadratische Vorschaubilder (z. B. in Mappen), sonst volle Breite */
+export function DienstleisterBild({ art, uri, groesse }: { art: DienstleisterArt; uri?: string; groesse?: number }) {
+  const klein = groesse !== undefined;
   return (
-    <View style={[styles.bild, { backgroundColor: HINTERGRUND[art] }]}>
+    <View style={[styles.bild, { backgroundColor: HINTERGRUND[art] }, klein && { width: groesse, height: groesse, borderRadius: 10 }]}>
       {uri ? (
         <Image source={{ uri }} style={StyleSheet.absoluteFill} />
       ) : (
         <>
-          <Svg width={120} height={110} viewBox="0 0 120 110">
+          <Svg width={klein ? groesse * 0.7 : 120} height={klein ? groesse * 0.65 : 110} viewBox="0 0 120 110">
             <Zeichnung art={art} />
           </Svg>
           {/* Deutlich machen, dass das kein echtes Foto des Betriebs ist */}
-          <Text style={styles.platzhalter}>Platzhalter</Text>
+          {!klein && <Text style={styles.platzhalter}>Platzhalter</Text>}
         </>
       )}
     </View>

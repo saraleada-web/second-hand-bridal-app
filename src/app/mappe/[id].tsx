@@ -1,9 +1,13 @@
 // Eine Mappe öffnen: Kleider darin, Abstimmung, Teilen und (bei gemeinsamen Mappen) Freundinnen einladen.
-// "favoriten" ist die automatische Mappe mit allen geherzten Artikeln.
+// "favoriten" = automatische Mappe mit allen geherzten Artikeln, "favoriten-dl" = alle geherzten Dienstleister.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { ICH, useAppZustand } from '../../appZustand';
 import { ArtikelMini } from '../../components/ArtikelMini';
+import { DienstleisterBild } from '../../components/DienstleisterBild';
+import { MappenAuswahl } from '../../components/MappenAuswahl';
+import { ALLE_DIENSTLEISTER } from '../../dienstleister';
 import { preisText } from '../../daten';
 import { farben, schrift } from '../../theme';
 
@@ -13,16 +17,19 @@ const APP_LINK = 'https://happilyreloved.app';
 
 export default function MappeSeite() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, favoriten, favoritUmschalten, mappen, inEngereVerschieben, mappenEintragUmschalten, stimmeUmschalten, mappeGeteilt, freundinEingeladen, mappeLoeschen } = useAppZustand();
+  const { alleArtikel, favoriten, favoritUmschalten, favoritenDienstleister, dienstleisterFavoritUmschalten, mappen, inEngereVerschieben, mappenEintragUmschalten, stimmeUmschalten, mappeGeteilt, freundinEingeladen, mappeLoeschen } = useAppZustand();
 
-  const istFavoriten = id === 'favoriten';
+  const [ablegen, setAblegen] = useState<string | null>(null); // Eintrag, der in eine andere Mappe soll
+  const istFavoriten = id === 'favoriten' || id === 'favoriten-dl';
   const mappe = mappen.find((m) => m.id === id);
+  const inhalt = id === 'favoriten-dl' ? 'dienstleister' : id === 'favoriten' ? 'artikel' : mappe?.inhalt ?? 'artikel';
   if (!istFavoriten && !mappe) {
     return <View style={styles.seite}><Text style={[styles.grau, { padding: 24 }]}>Diese Mappe gibt es nicht mehr.</Text></View>;
   }
 
-  const name = istFavoriten ? 'Alle Favoriten' : mappe!.name;
-  const eintraege = istFavoriten ? favoriten.map((artikelId) => ({ artikelId, von: ICH })) : mappe!.eintraege;
+  const name = id === 'favoriten' ? 'Alle Favoriten' : id === 'favoriten-dl' ? 'Favorisierte Dienstleister' : mappe!.name;
+  const herzListe = inhalt === 'artikel' ? favoriten : favoritenDienstleister;
+  const eintraege = istFavoriten ? herzListe.map((artikelId) => ({ artikelId, von: ICH })) : mappe!.eintraege;
   // Abstimmen gibt es nur in der engeren Auswahl
   const abstimmung = mappe?.art === 'engere';
   const stimmen = (artikelId: string) => mappe?.stimmen[artikelId] ?? [];
@@ -49,14 +56,18 @@ export default function MappeSeite() {
   // Menü hinter den drei Pünktchen
   const menue = (artikelId: string, titel: string) => {
     const knoepfe: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [];
-    if (mappe?.art !== 'engere') {
+    if (inhalt === 'artikel' && mappe?.art !== 'engere') {
       knoepfe.push({ text: 'In engere Auswahl verschieben', onPress: () => inEngereVerschieben(id, artikelId) });
     }
-    knoepfe.push({ text: 'Artikel ansehen', onPress: () => router.push(`/artikel/${artikelId}`) });
+    knoepfe.push({ text: 'In eine Mappe legen …', onPress: () => setAblegen(artikelId) });
+    if (inhalt === 'artikel') knoepfe.push({ text: 'Artikel ansehen', onPress: () => router.push(`/artikel/${artikelId}`) });
     knoepfe.push({
       text: istFavoriten ? 'Herz entfernen' : 'Aus dieser Mappe entfernen',
       style: 'destructive',
-      onPress: () => (istFavoriten ? favoritUmschalten(artikelId) : mappenEintragUmschalten(id, artikelId)),
+      onPress: () =>
+        istFavoriten
+          ? inhalt === 'artikel' ? favoritUmschalten(artikelId) : dienstleisterFavoritUmschalten(artikelId)
+          : mappenEintragUmschalten(id, artikelId),
     });
     knoepfe.push({ text: 'Abbrechen', style: 'cancel' });
     Alert.alert(titel, undefined, knoepfe);
@@ -104,11 +115,31 @@ export default function MappeSeite() {
         {liste.length === 0 ? (
           <Text style={styles.leer}>
             {istFavoriten
-              ? 'Tippe auf das Herz bei einem Artikel, dann landet er hier.'
-              : 'Noch leer. Öffne einen Artikel und tippe auf „Zu Mappe hinzufügen“.'}
+              ? 'Tippe auf das Herz, dann landet es hier.'
+              : inhalt === 'artikel'
+                ? 'Noch leer. Halte einen Artikel in der Übersicht lange gedrückt oder öffne ihn und tippe auf „Zu Mappe hinzufügen“.'
+                : 'Noch leer. Tippe in Tipps bei einem Dienstleister auf ••• oder halte ihn lange gedrückt.'}
           </Text>
         ) : (
           liste.map(({ artikelId, von }) => {
+            if (inhalt === 'dienstleister') {
+              const d = ALLE_DIENSTLEISTER.find((x) => x.id === artikelId);
+              if (!d) return null;
+              return (
+                <View key={artikelId} style={styles.zeile}>
+                  <DienstleisterBild art={d.art} uri={d.titelbild} groesse={84} />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={styles.krone}>{(d.unterart ?? d.art).toUpperCase()}</Text>
+                    <Text style={styles.titel} numberOfLines={2}>{d.name}</Text>
+                    <Text style={styles.grau} numberOfLines={1}>{d.ort}</Text>
+                    {von !== ICH && <Text style={styles.grau}>hinzugefügt von {von}</Text>}
+                  </View>
+                  <Pressable onPress={() => menue(artikelId, d.name)} hitSlop={10} style={styles.punkte} accessibilityLabel="Mehr">
+                    <Text style={styles.punkteText}>•••</Text>
+                  </Pressable>
+                </View>
+              );
+            }
             const a = alleArtikel.find((x) => x.id === artikelId);
             if (!a) return null;
             const s = stimmen(artikelId);
@@ -151,6 +182,12 @@ export default function MappeSeite() {
           </Pressable>
         )}
       </ScrollView>
+      <MappenAuswahl
+        artikelId={ablegen ?? ''}
+        inhalt={inhalt}
+        sichtbar={ablegen !== null}
+        schliessen={() => setAblegen(null)}
+      />
     </View>
   );
 }

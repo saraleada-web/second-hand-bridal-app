@@ -1,18 +1,22 @@
-// Fenster "Zu Mappe hinzufügen": Artikel in eine oder mehrere Mappen legen oder eine neue Mappe anlegen.
+// Fenster "Zu Mappe hinzufügen": Artikel oder Dienstleister in eine oder mehrere Mappen legen oder eine neue Mappe anlegen.
+// Es werden nur passende Mappen gezeigt (Artikel-Mappen bzw. Dienstleister-Mappen).
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { useAppZustand } from '../appZustand';
+import { MappenInhalt, useAppZustand } from '../appZustand';
 import { farben, schrift } from '../theme';
 
-export function MappenAuswahl({ artikelId, sichtbar, schliessen }: { artikelId: string; sichtbar: boolean; schliessen: () => void }) {
-  const { mappen, mappenEintragUmschalten, mappeAnlegen } = useAppZustand();
+type Props = { artikelId: string; sichtbar: boolean; schliessen: () => void; inhalt?: MappenInhalt; titel?: string };
+
+export function MappenAuswahl({ artikelId, sichtbar, schliessen, inhalt = 'artikel', titel }: Props) {
+  const { mappen: alleMappen, mappenEintragUmschalten, mappeAnlegen } = useAppZustand();
+  const mappen = alleMappen.filter((m) => m.inhalt === inhalt);
   const [neuerName, setNeuerName] = useState('');
   const [gemeinsam, setGemeinsam] = useState(false);
 
   const anlegen = () => {
     const name = neuerName.trim();
     if (!name) return;
-    const id = mappeAnlegen(name, gemeinsam);
+    const id = mappeAnlegen(name, gemeinsam, inhalt);
     mappenEintragUmschalten(id, artikelId);
     setNeuerName('');
     setGemeinsam(false);
@@ -24,6 +28,7 @@ export function MappenAuswahl({ artikelId, sichtbar, schliessen }: { artikelId: 
         <Pressable style={{ flex: 1 }} onPress={schliessen} />
         <View style={styles.fenster}>
           <Text style={styles.titel}>Zu Mappe hinzufügen</Text>
+          {titel && <Text style={styles.klein} numberOfLines={1}>{titel}</Text>}
           <ScrollView style={{ maxHeight: 280 }} contentContainerStyle={{ gap: 8 }}>
             {mappen.map((m) => {
               const drin = m.eintraege.some((e) => e.artikelId === artikelId);
@@ -32,7 +37,7 @@ export function MappenAuswahl({ artikelId, sichtbar, schliessen }: { artikelId: 
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>{m.name}</Text>
                     <Text style={styles.klein}>
-                      {m.eintraege.length} {m.eintraege.length === 1 ? 'Artikel' : 'Artikel'}
+                      {m.eintraege.length} {inhalt === 'artikel' ? 'Artikel' : m.eintraege.length === 1 ? 'Dienstleister' : 'Dienstleister'}
                       {m.art === 'gemeinsam' ? ' · gemeinsame Mappe' : ''}
                     </Text>
                   </View>
@@ -47,7 +52,7 @@ export function MappenAuswahl({ artikelId, sichtbar, schliessen }: { artikelId: 
             <TextInput
               value={neuerName}
               onChangeText={setNeuerName}
-              placeholder="z. B. Schuhe für die Feier"
+              placeholder={inhalt === 'artikel' ? 'z. B. Schuhe für die Feier' : 'z. B. Fotografen, die mir gefallen'}
               placeholderTextColor={farben.grau}
               style={styles.eingabe}
               returnKeyType="done"

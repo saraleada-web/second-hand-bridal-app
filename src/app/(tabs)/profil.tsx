@@ -6,19 +6,32 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { ArtikelMini } from '../../components/ArtikelMini';
+import { DienstleisterBild } from '../../components/DienstleisterBild';
+import { NeueMappe } from '../../components/NeueMappe';
+import { ALLE_DIENSTLEISTER } from '../../dienstleister';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
-  const { alleArtikel, favoriten, mappen } = useAppZustand();
+  const { alleArtikel, favoriten, favoritenDienstleister, mappen } = useAppZustand();
+  const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
 
   const eigene = alleArtikel.filter((a) => a.verkaeuferin === 'Ich');
   const liste = eigene;
 
   // Alle Mappen als Kacheln, zuerst die automatische Favoriten-Mappe
-  const kacheln = [
-    { id: 'favoriten', name: 'Alle Favoriten', ids: favoriten, gemeinsam: false, mitglieder: 1 },
-    ...mappen.map((m) => ({ id: m.id, name: m.name, ids: m.eintraege.map((e) => e.artikelId), gemeinsam: m.art === 'gemeinsam', mitglieder: m.mitglieder.length })),
+  // Erst die Artikel-Mappen, dann die Dienstleister-Mappen; am Ende die Kachel "Neue Mappe"
+  type Kachel = { id: string; name: string; ids: string[]; gemeinsam: boolean; mitglieder: number; dienstleister: boolean };
+  const ausMappe = (m: (typeof mappen)[number]): Kachel => ({
+    id: m.id, name: m.name, ids: m.eintraege.map((e) => e.artikelId), gemeinsam: m.art === 'gemeinsam',
+    mitglieder: m.mitglieder.length, dienstleister: m.inhalt === 'dienstleister',
+  });
+  const kacheln: (Kachel | null)[] = [
+    { id: 'favoriten', name: 'Alle Favoriten', ids: favoriten, gemeinsam: false, mitglieder: 1, dienstleister: false },
+    ...mappen.filter((m) => m.inhalt === 'artikel').map(ausMappe),
+    { id: 'favoriten-dl', name: 'Favorisierte Dienstleister', ids: favoritenDienstleister, gemeinsam: false, mitglieder: 1, dienstleister: true },
+    ...mappen.filter((m) => m.inhalt === 'dienstleister').map(ausMappe),
+    null,
   ];
   const kachelReihen: (typeof kacheln)[] = [];
   for (let i = 0; i < kacheln.length; i += 2) kachelReihen.push(kacheln.slice(i, i + 2));
@@ -56,7 +69,7 @@ export default function Profil() {
           {(['anzeigen', 'mappen'] as const).map((t) => (
             <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabAktiv]}>
               <Text style={[styles.tabText, tab === t && { color: farben.bordeaux }]}>
-                {t === 'anzeigen' ? `Meine Anzeigen (${eigene.length})` : `Meine Mappen (${kacheln.length})`}
+                {t === 'anzeigen' ? `Meine Anzeigen (${eigene.length})` : `Meine Mappen (${kacheln.length - 1})`}
               </Text>
             </Pressable>
           ))}
@@ -72,23 +85,38 @@ export default function Profil() {
             </View>
             {kachelReihen.map((r, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
-                {r.map((k) => (
+                {r.map((k) =>
+                  k === null ? (
+                    <Pressable key="neu" style={{ flex: 1, gap: 6 }} onPress={() => setNeueMappeOffen(true)}>
+                      <View style={[styles.collage, styles.neuKachel]}>
+                        <Text style={styles.neuPlus}>＋</Text>
+                      </View>
+                      <Text style={styles.mappeName}>Neue Mappe</Text>
+                      <Text style={styles.grau}>für Artikel oder Dienstleister</Text>
+                    </Pressable>
+                  ) : (
                   <Pressable key={k.id} style={{ flex: 1, gap: 6 }} onPress={() => router.push(`/mappe/${k.id}`)}>
                     <View style={styles.collage}>
-                      {[0, 1, 2, 3].map((n) => (
-                        <ArtikelMini key={n} artikel={alleArtikel.find((a) => a.id === k.ids[n])} groesse={74} rund={8} />
-                      ))}
+                      {[0, 1, 2, 3].map((n) => {
+                        const d = k.dienstleister ? ALLE_DIENSTLEISTER.find((x) => x.id === k.ids[n]) : undefined;
+                        return d ? (
+                          <DienstleisterBild key={n} art={d.art} uri={d.titelbild} groesse={74} />
+                        ) : (
+                          <ArtikelMini key={n} artikel={k.dienstleister ? undefined : alleArtikel.find((a) => a.id === k.ids[n])} groesse={74} rund={8} />
+                        );
+                      })}
                     </View>
                     <Text style={styles.mappeName} numberOfLines={1}>{k.name}</Text>
                     <Text style={styles.grau}>
-                      {k.ids.length} Artikel{k.gemeinsam ? ` · gemeinsam (${k.mitglieder})` : ''}
+                      {k.ids.length} {k.dienstleister ? 'Dienstleister' : 'Artikel'}{k.gemeinsam ? ` · gemeinsam (${k.mitglieder})` : ''}
                     </Text>
                   </Pressable>
-                ))}
+                  ),
+                )}
                 {r.length === 1 && <View style={{ flex: 1 }} />}
               </View>
             ))}
-            <Text style={styles.grau}>Neue Mappen legst du direkt beim Artikel an: „Zu Mappe hinzufügen“.</Text>
+            <Text style={styles.grau}>Tipp: Halte einen Artikel oder Dienstleister in der Übersicht lange gedrückt, um ihn direkt in eine Mappe zu legen.</Text>
             <Pressable style={styles.einladen} onPress={appTeilen}>
               <Text style={styles.einladenText}>Freundinnen zur App einladen</Text>
             </Pressable>
@@ -107,6 +135,13 @@ export default function Profil() {
         )}
 
       </ScrollView>
+      <NeueMappe
+        sichtbar={neueMappeOffen}
+        schliessen={(id) => {
+          setNeueMappeOffen(false);
+          if (id) router.push(`/mappe/${id}`);
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -134,6 +169,8 @@ const styles = StyleSheet.create({
   tipp: { backgroundColor: farben.goldHell, borderRadius: 16, padding: 14, gap: 4 },
   tippTitel: { fontSize: 15, fontWeight: '600', color: farben.text },
   collage: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 14, backgroundColor: farben.weiss, borderWidth: 1, borderColor: farben.linie, justifyContent: 'center' },
+  neuKachel: { height: 164, alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed', borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
+  neuPlus: { fontSize: 34, color: farben.bordeaux },
   mappeName: { fontSize: 15, fontWeight: '600', color: farben.text },
   einladen: { height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   einladenText: { color: farben.bordeaux, fontSize: 15, fontWeight: '600' },
