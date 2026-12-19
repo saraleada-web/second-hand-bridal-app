@@ -74,6 +74,9 @@ export default function RootLayout() {
         <Stack.Screen name="set/[id]" options={{ title: 'Set', headerTintColor: farben.bordeaux }} />
         <Stack.Screen name="mappe/[id]" options={{ title: 'Mappe' }} />
         <Stack.Screen name="anprobe" options={{ title: 'Virtuelle Anprobe' }} />
+        <Stack.Screen name="faq" options={{ title: 'Häufige Fragen' }} />
+        <Stack.Screen name="support" options={{ title: 'Support' }} />
+        <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
         <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />
       </Stack>

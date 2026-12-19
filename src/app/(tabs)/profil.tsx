@@ -1,7 +1,7 @@
 // Profil: eigene Anzeigen, Mappen (Favoriten, Engere Auswahl, gemeinsame Mappen) und virtuelle Anprobe.
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
@@ -35,6 +35,18 @@ export default function Profil() {
   ];
   const kachelReihen: (typeof kacheln)[] = [];
   for (let i = 0; i < kacheln.length; i += 2) kachelReihen.push(kacheln.slice(i, i + 2));
+
+  // Konto löschen: Apple verlangt, dass man das direkt in der App kann.
+  // Im Prototyp gibt es noch kein echtes Konto; mit der Anmeldung (Supabase) werden dann alle Daten gelöscht.
+  const kontoLoeschen = () =>
+    Alert.alert(
+      'Konto wirklich löschen?',
+      'Deine Anzeigen, Mappen, Favoriten und Nachrichten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Konto löschen', style: 'destructive', onPress: () => Alert.alert('Prototyp', 'Hier wird später dein Konto gelöscht. Im Prototyp gibt es noch kein Konto.') },
+      ],
+    );
 
   const appTeilen = () =>
     Share.share({ message: 'Ich suche mein Brautkleid auf Happily Reloved. Lade dir die App herunter und such mit mir: https://happilyreloved.app' });
@@ -134,6 +146,23 @@ export default function Profil() {
           ))
         )}
 
+
+        {/* Hilfe & Konto */}
+        <View style={styles.liste}>
+          {([
+            ['Häufige Fragen (FAQ)', '/faq'],
+            ['Support kontaktieren', '/support'],
+            ['Datenschutz (DSGVO)', '/datenschutz'],
+          ] as const).map(([text, ziel]) => (
+            <Pressable key={ziel} style={styles.listenZeile} onPress={() => router.push(ziel)}>
+              <Text style={styles.listenText}>{text}</Text>
+              <Text style={styles.pfeilKlein}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Pressable onPress={kontoLoeschen} style={{ alignItems: 'center', padding: 8 }}>
+          <Text style={styles.loeschen}>Konto löschen</Text>
+        </Pressable>
       </ScrollView>
       <NeueMappe
         sichtbar={neueMappeOffen}
@@ -169,6 +198,11 @@ const styles = StyleSheet.create({
   tipp: { backgroundColor: farben.goldHell, borderRadius: 16, padding: 14, gap: 4 },
   tippTitel: { fontSize: 15, fontWeight: '600', color: farben.text },
   collage: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 14, backgroundColor: farben.weiss, borderWidth: 1, borderColor: farben.linie, justifyContent: 'center' },
+  liste: { backgroundColor: farben.weiss, borderRadius: 16, borderWidth: 1, borderColor: farben.linie, overflow: 'hidden', marginTop: 8 },
+  listenZeile: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: farben.flaeche },
+  listenText: { flex: 1, fontSize: 15, color: farben.text },
+  pfeilKlein: { fontSize: 22, color: farben.grau },
+  loeschen: { fontSize: 14, color: '#B3261E', fontWeight: '500' },
   neuKachel: { height: 164, alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed', borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
   neuPlus: { fontSize: 34, color: farben.bordeaux },
   mappeName: { fontSize: 15, fontWeight: '600', color: farben.text },
