@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { AppZustandProvider } from '../appZustand';
+import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
 import { farben, schrift } from '../theme';
 
@@ -28,6 +29,8 @@ export default function RootLayout() {
   // Begrüßung mit Sektgläsern. Im Prototyp bei jedem Start nach dem Logo,
   // später nur einmal direkt nach der Registrierung.
   const [begruessung, setBegruessung] = useState(true);
+  // Danach eine kurze Anleitung (Tippen in der Mitte geht weiter)
+  const [anleitung, setAnleitung] = useState(false);
 
   useEffect(() => {
     if (schriftenGeladen || fehler) {
@@ -74,7 +77,15 @@ export default function RootLayout() {
         <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />
       </Stack>
-      <Begruessung sichtbar={begruessung} schliessen={() => setBegruessung(false)} />
+      <Begruessung
+        sichtbar={begruessung}
+        schliessen={() => {
+          setBegruessung(false);
+          // kurz warten, bis das Begrüßungsfenster zu ist (iOS öffnet sonst kein zweites Fenster)
+          setTimeout(() => setAnleitung(true), 450);
+        }}
+      />
+      <Anleitung sichtbar={anleitung} fertig={() => setAnleitung(false)} />
     </AppZustandProvider>
   );
 }
