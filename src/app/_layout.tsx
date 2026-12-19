@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { AppZustandProvider } from '../appZustand';
+import { Begruessung } from '../components/Begruessung';
 import { farben, schrift } from '../theme';
 
 // Den Startbildschirm mit dem Logo zeigen, bis die Schriften geladen sind.
@@ -24,6 +25,9 @@ export default function RootLayout() {
 
   // Das Logo wird nur beim Öffnen der App gezeigt, gut 1,5 Sekunden lang.
   const [logoSichtbar, setLogoSichtbar] = useState(true);
+  // Begrüßung mit Sektgläsern. Im Prototyp bei jedem Start nach dem Logo,
+  // später nur einmal direkt nach der Registrierung.
+  const [begruessung, setBegruessung] = useState(true);
 
   useEffect(() => {
     if (schriftenGeladen || fehler) {
@@ -70,6 +74,7 @@ export default function RootLayout() {
         <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />
       </Stack>
+      <Begruessung sichtbar={begruessung} schliessen={() => setBegruessung(false)} />
     </AppZustandProvider>
   );
 }
