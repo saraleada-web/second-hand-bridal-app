@@ -39,8 +39,12 @@ export default function MappeSeite() {
 
   const teilen = async () => {
     if (!mappe) return;
+    // Der Link führt auf die Abstimm-Seite (web/abstimmen.html). WhatsApp zeigt dort automatisch
+    // eine Vorschau mit Logo und Titel, sobald die Seite im Internet veröffentlicht ist.
+    const link = `${LINK_BASIS}${mappe.id}`;
     await Share.share({
-      message: `Hilf mir, mein Brautkleid auszusuchen! 💍 Stimm hier ab, welches dir am besten gefällt (ganz ohne App): ${LINK_BASIS}${mappe.id}`,
+      title: 'Hilf mir, mein Brautkleid auszuwählen!',
+      message: `Hilf mir, mein Brautkleid auszuwählen! 💍 Stimm ab, welches dir am besten gefällt, ganz ohne App:\n${link}`,
     });
     mappeGeteilt(mappe.id);
   };

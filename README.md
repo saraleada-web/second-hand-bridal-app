@@ -48,6 +48,7 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
   - `partner.tsx`: Partnerbereich (Vorschau) für Dienstleister
   - `mappe/[id].tsx`: Mappe mit Abstimmung, Teilen und Freundinnen einladen
   - `anprobe.tsx`: Virtuelle Anprobe (Vorschau, KI kommt mit dem Server)
+- `web/`: Abstimm-Seite für geteilte Links (mit WhatsApp-Vorschau: Logo + Titel), wird später auf der eigenen Website veröffentlicht
   - `(tabs)/verkaufen.tsx`: Artikel einstellen
   - `(tabs)/chat.tsx`: Nachrichten
   - `(tabs)/profil.tsx`: Profil
