@@ -38,4 +38,5 @@ export type Dienstleister = {
 // Die echten Einträge (aus öffentlichen Quellen) stehen in dienstleisterSalzburg.ts und dienstleisterOesterreich.ts.
 import { DIENSTLEISTER_OESTERREICH } from './dienstleisterOesterreich';
 import { DIENSTLEISTER_SALZBURG } from './dienstleisterSalzburg';
-export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH];
+import { DIENSTLEISTER_SCHNEIDEREI } from './dienstleisterSchneiderei';
+export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH, ...DIENSTLEISTER_SCHNEIDEREI];
