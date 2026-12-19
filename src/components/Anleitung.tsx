@@ -19,7 +19,7 @@ const reiter = (i: number) => (w: number, h: number): Ziel => {
 const SCHRITTE: Schritt[] = [
   {
     titel: 'Entdecken',
-    text: 'Hier stöberst du in allen Brautkleidern, Schuhen und Accessoires. Oben stellst du ein, wie weit du fahren möchtest.',
+    text: 'Hier stöberst du in allen Brautkleidern, Schuhen und Accessoires. Oben stellst du ein, wie weit du für eine mögliche Anprobe fahren möchtest.',
     ziel: (w, _h, oben) => ({ x: w / 2, y: oben + 34, breite: 190, hoehe: 58 }),
   },
   {
@@ -104,9 +104,10 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
           <Text style={styles.text}>{schritt.text}</Text>
           <Pressable onPress={weiter} accessibilityRole="button" accessibilityLabel="Weiter">
             <Animated.View style={[styles.tippKreis, { transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }]}>
-              <Text style={styles.tippText}>{nr < SCHRITTE.length - 1 ? 'Tippen' : 'Los geht’s'}</Text>
+              <Text style={styles.tippText}>{nr < SCHRITTE.length - 1 ? 'Weiter' : 'Los geht’s'}</Text>
             </Animated.View>
           </Pressable>
+          {nr < SCHRITTE.length - 1 && <Text style={styles.tippHinweis}>Tippen, um fortzufahren</Text>}
         </View>
 
         <Pressable onPress={fertig} style={[styles.ueberspringen, { top: top + 12 }]} hitSlop={10}>
@@ -129,6 +130,7 @@ const styles = StyleSheet.create({
     width: 92, height: 92, borderRadius: 46, marginTop: 14, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 2, borderColor: farben.weiss,
   },
+  tippHinweis: { fontSize: 12, color: 'rgba(255,255,255,0.8)', fontFamily: schrift.text },
   tippText: { color: farben.weiss, fontSize: 14, fontFamily: schrift.textMittel },
   ueberspringen: { position: 'absolute', right: 20 },
   ueberspringenText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontFamily: schrift.textMittel },

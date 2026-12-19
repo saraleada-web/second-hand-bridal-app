@@ -9,7 +9,7 @@ export type DienstleisterArt = (typeof DIENSTLEISTER_ARTEN)[number];
 
 /** Untergruppen von "Diverses" */
 export const DIVERSES_UNTERARTEN = [
-  'Hochzeitsautos & Kutschen', 'Kinderbetreuung', 'Gastgeschenke & Gästeanstecker', 'Einladungen & Papeterie',
+  'Hochzeitsautos & Kutschen', 'Kinderbetreuung', 'Gastgeschenke & Gästeanstecker', 'Einladungen & Papeterie', 'Fotobox & Unterhaltung', 'Hochzeitskerzen',
 ] as const;
 export type DiversesUnterart = (typeof DIVERSES_UNTERARTEN)[number];
 
@@ -35,6 +35,7 @@ export type Dienstleister = {
   website?: string;
 };
 
-// Die echten Einträge (aus öffentlichen Quellen) stehen in dienstleisterSalzburg.ts.
+// Die echten Einträge (aus öffentlichen Quellen) stehen in dienstleisterSalzburg.ts und dienstleisterOesterreich.ts.
+import { DIENSTLEISTER_OESTERREICH } from './dienstleisterOesterreich';
 import { DIENSTLEISTER_SALZBURG } from './dienstleisterSalzburg';
-export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG];
+export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH];

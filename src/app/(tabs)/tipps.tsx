@@ -68,7 +68,7 @@ export default function Tipps() {
                   <KarteUmkreis
                     mitte={hochzeitsort}
                     km={km}
-                    punkte={liste.map((d) => ({ id: d.id, titel: d.name, breite: d.breite, laenge: d.laenge }))}
+                    punkte={liste.slice(0, 200).map((d) => ({ id: d.id, titel: d.name, breite: d.breite, laenge: d.laenge }))} // höchstens 200 nächste, damit die Karte flüssig bleibt
                   />
                 </>
               )}
