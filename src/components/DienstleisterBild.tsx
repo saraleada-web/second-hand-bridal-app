@@ -17,6 +17,7 @@ const HINTERGRUND: Record<DienstleisterArt, string> = {
   Locations: '#EEF0F3',
   Trauung: '#F7F3EC',
   Brautstyling: '#F9E9EF',
+  Schneiderei: '#F5EFE6',
 };
 
 function Zeichnung({ art }: { art: DienstleisterArt }) {
@@ -44,6 +45,9 @@ function Zeichnung({ art }: { art: DienstleisterArt }) {
       return (<><Path d="M24 94V54l12-8v-12h8v6l16-12 16 12v-6h8v12l12 8v40z" {...s} /><Path d="M52 94V74a8 8 0 0 1 16 0v20" {...s} /><Path d="M34 64h8M78 64h8" {...s} /></>);
     case 'Trauung':
       return (<><Path d="M60 14v14M53 21h14" {...s} /><Path d="M36 94V54l24-22 24 22v40z" {...s} /><Path d="M52 94V76a8 8 0 0 1 16 0v18" {...s} /><Circle cx={60} cy={56} r={6} {...s} /></>);
+    case 'Schneiderei':
+      // Schere und Nadel mit Faden
+      return (<><Circle cx={36} cy={78} r={10} {...s} /><Circle cx={60} cy={84} r={10} {...s} /><Path d="M43 71 86 24M53 76 92 34" {...s} /><Path d="M82 92 98 40" {...s} /><Path d="M98 40q-10 10-2 18t-20 18" {...s} /></>);
     case 'Brautstyling':
       return (<><Path d="M60 18c-16 0-26 12-26 28s10 28 26 28 26-12 26-28-10-28-26-28z" {...s} /><Path d="M60 74v14M46 94h28" {...s} /><Path d="M72 34c4 3 6 8 6 12" {...s} /><Path d="M90 60l10-10M94 66l10-10M86 54l10-10" {...s} /></>);
   }

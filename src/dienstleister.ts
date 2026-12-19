@@ -2,7 +2,7 @@
 // Partnerinnen und Partner können ihren Eintrag später im Partnerbereich selbst pflegen.
 
 export const DIENSTLEISTER_ARTEN = [
-  'Locations', 'Trauung', 'Brautstyling', 'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band',
+  'Locations', 'Trauung', 'Brautstyling', 'Schneiderei', 'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band',
   'Diverses',
 ] as const;
 export type DienstleisterArt = (typeof DIENSTLEISTER_ARTEN)[number];
