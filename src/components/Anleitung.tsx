@@ -31,7 +31,7 @@ const SCHRITTE: Schritt[] = [
   { titel: 'Tipps', text: 'Finde Locations, Fotografen, Floristik und mehr rund um deinen Hochzeitsort.', ziel: (w, h) => reiter(1)(w, h) },
   {
     titel: 'Dein Profil',
-    text: 'Hier findest du deine Mappen, die engere Auswahl zum Abstimmen mit deinen Bridesmaids und die virtuelle Anprobe.',
+    text: 'Hier findest du deine Ordner, die engere Auswahl zum Abstimmen mit deinen Bridesmaids und die virtuelle Anprobe.',
     ziel: (w, h) => reiter(4)(w, h),
   },
 ];
