@@ -24,7 +24,7 @@ const SCHRITTE: Schritt[] = [
   },
   {
     titel: 'Merken und sammeln',
-    text: 'Tippe auf das ♡, um Lieblingsstücke zu merken. Halte eine Kachel lange gedrückt, um sie in eine Mappe zu legen.',
+    text: 'Tippe auf das Herz, um Lieblingsstücke zu speichern. Halte einen Artikel lange gedrückt, um ihn in einen Ordner zu verschieben und ihn mit deinen Bridesmaids zu teilen.',
     ziel: () => null,
   },
   { titel: 'Verkaufen', text: 'Hier stellst du dein eigenes Kleid oder Accessoire ein, in wenigen Schritten.', ziel: (w, h) => reiter(2)(w, h) },
