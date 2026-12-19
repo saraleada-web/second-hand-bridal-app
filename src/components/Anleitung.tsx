@@ -27,7 +27,7 @@ const SCHRITTE: Schritt[] = [
     text: 'Tippe auf das Herz, um Lieblingsstücke zu speichern. Halte einen Artikel lange gedrückt, um ihn in einen Ordner zu verschieben und ihn mit deinen Bridesmaids zu teilen.',
     ziel: () => null,
   },
-  { titel: 'Verkaufen', text: 'Hier stellst du dein eigenes Kleid oder Accessoire ein, in wenigen Schritten.', ziel: (w, h) => reiter(2)(w, h) },
+  { titel: 'Verkaufen', text: 'Hier stellst du dein eigenes Brautkleid oder Accessoire ein, in nur wenigen Schritten.', ziel: (w, h) => reiter(2)(w, h) },
   { titel: 'Tipps', text: 'Finde Locations, Fotografen, Floristik und mehr rund um deinen Hochzeitsort.', ziel: (w, h) => reiter(1)(w, h) },
   {
     titel: 'Dein Profil',
