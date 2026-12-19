@@ -171,7 +171,7 @@ export const ICH = 'Ich';
 
 const START_MAPPEN: Mappe[] = [
   { id: 'engere', name: 'Engere Auswahl', art: 'engere', eintraege: [], mitglieder: [ICH], stimmen: {} },
-  { id: 'brainstorming', name: 'Brainstorming mit meinen Mädels', art: 'gemeinsam', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'inspirationen', name: 'Unsere Inspirationen', art: 'gemeinsam', eintraege: [], mitglieder: [ICH], stimmen: {} },
 ];
 
 type AppZustand = {
@@ -211,6 +211,8 @@ type AppZustand = {
   mappeLoeschen: (mappeId: string) => void;
   /** Artikel in die Mappe legen oder wieder herausnehmen */
   mappenEintragUmschalten: (mappeId: string, artikelId: string) => void;
+  /** Artikel in die engere Auswahl verschieben (aus der Mappe "von" heraus; bei den Favoriten bleibt das Herz) */
+  inEngereVerschieben: (vonMappeId: string, artikelId: string) => void;
   /** meine Stimme für einen Artikel in der Mappe geben oder zurücknehmen */
   stimmeUmschalten: (mappeId: string, artikelId: string) => void;
   /** DEMO: nach dem Teilen stimmen Freundinnen ab */
@@ -453,6 +455,16 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
           m.eintraege.some((e) => e.artikelId === artikelId)
             ? { ...m, eintraege: m.eintraege.filter((e) => e.artikelId !== artikelId) }
             : { ...m, eintraege: [...m.eintraege, { artikelId, von: ICH }] },
+        ),
+      inEngereVerschieben: (vonMappeId, artikelId) =>
+        setMappen((alt) =>
+          alt.map((m) => {
+            if (m.art === 'engere') {
+              return m.eintraege.some((e) => e.artikelId === artikelId) ? m : { ...m, eintraege: [...m.eintraege, { artikelId, von: ICH }] };
+            }
+            if (m.id === vonMappeId) return { ...m, eintraege: m.eintraege.filter((e) => e.artikelId !== artikelId) };
+            return m;
+          }),
         ),
       stimmeUmschalten: (mappeId, artikelId) => mappeAendern(mappeId, (m) => stimmeSetzen(m, artikelId, ICH)),
       mappeGeteilt: (mappeId) => {

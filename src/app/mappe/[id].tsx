@@ -13,7 +13,7 @@ const APP_LINK = 'https://happilyreloved.app';
 
 export default function MappeSeite() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, favoriten, mappen, mappenEintragUmschalten, stimmeUmschalten, mappeGeteilt, freundinEingeladen, mappeLoeschen } = useAppZustand();
+  const { alleArtikel, favoriten, favoritUmschalten, mappen, inEngereVerschieben, mappenEintragUmschalten, stimmeUmschalten, mappeGeteilt, freundinEingeladen, mappeLoeschen } = useAppZustand();
 
   const istFavoriten = id === 'favoriten';
   const mappe = mappen.find((m) => m.id === id);
@@ -23,6 +23,8 @@ export default function MappeSeite() {
 
   const name = istFavoriten ? 'Alle Favoriten' : mappe!.name;
   const eintraege = istFavoriten ? favoriten.map((artikelId) => ({ artikelId, von: ICH })) : mappe!.eintraege;
+  // Abstimmen gibt es nur in der engeren Auswahl
+  const abstimmung = mappe?.art === 'engere';
   const stimmen = (artikelId: string) => mappe?.stimmen[artikelId] ?? [];
   // Meiste Stimmen zuerst
   const liste = [...eintraege].sort((a, b) => stimmen(b.artikelId).length - stimmen(a.artikelId).length);
@@ -42,6 +44,22 @@ export default function MappeSeite() {
       message: `Ich suche mein Brautkleid auf Happily Reloved und möchte, dass du mitsuchst! Lade dir die App herunter und leg deine Lieblingskleider in unsere gemeinsame Mappe „${mappe.name}“: ${APP_LINK}`,
     });
     freundinEingeladen(mappe.id);
+  };
+
+  // Menü hinter den drei Pünktchen
+  const menue = (artikelId: string, titel: string) => {
+    const knoepfe: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [];
+    if (mappe?.art !== 'engere') {
+      knoepfe.push({ text: 'In engere Auswahl verschieben', onPress: () => inEngereVerschieben(id, artikelId) });
+    }
+    knoepfe.push({ text: 'Artikel ansehen', onPress: () => router.push(`/artikel/${artikelId}`) });
+    knoepfe.push({
+      text: istFavoriten ? 'Herz entfernen' : 'Aus dieser Mappe entfernen',
+      style: 'destructive',
+      onPress: () => (istFavoriten ? favoritUmschalten(artikelId) : mappenEintragUmschalten(id, artikelId)),
+    });
+    knoepfe.push({ text: 'Abbrechen', style: 'cancel' });
+    Alert.alert(titel, undefined, knoepfe);
   };
 
   const loeschen = () =>
@@ -71,11 +89,11 @@ export default function MappeSeite() {
           </View>
         )}
 
-        {mappe && (
+        {mappe && abstimmung && (
           <View style={styles.box}>
             <Text style={styles.boxTitel}>Lass sie abstimmen! 💍</Text>
             <Text style={styles.text}>
-              Teile die Kleider {mappe.art === 'engere' ? 'aus deiner engeren Auswahl' : 'aus dieser Mappe'} mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können über den Link abstimmen, auch ohne die App.
+              Teile die Kleider aus deiner engeren Auswahl mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können über den Link abstimmen, auch ohne die App.
             </Text>
             <Pressable style={[styles.knopf, eintraege.length === 0 && { opacity: 0.4 }]} onPress={teilen} disabled={eintraege.length === 0}>
               <Text style={styles.knopfText}>Teilen und abstimmen lassen</Text>
@@ -95,7 +113,7 @@ export default function MappeSeite() {
             if (!a) return null;
             const s = stimmen(artikelId);
             const meine = s.includes(ICH);
-            const favorit = mappe && hoechste > 0 && s.length === hoechste;
+            const favorit = abstimmung && hoechste > 0 && s.length === hoechste;
             return (
               <View key={artikelId} style={styles.zeile}>
                 <Pressable onPress={() => router.push(`/artikel/${a.id}`)}>
@@ -106,22 +124,22 @@ export default function MappeSeite() {
                   <Text style={styles.titel} numberOfLines={1}>{a.titel}</Text>
                   <Text style={styles.grau} numberOfLines={1}>{a.marke} · {preisText(a.preis)}</Text>
                   {von !== ICH && <Text style={styles.grau}>hinzugefügt von {von}</Text>}
-                  {mappe && (
+                  {abstimmung && (
                     <Text style={styles.grau} numberOfLines={2}>
                       {s.length === 0 ? 'Noch keine Stimmen' : `♥ ${s.length} ${s.length === 1 ? 'Stimme' : 'Stimmen'}: ${s.map((w) => (w === ICH ? 'du' : w)).join(', ')}`}
                     </Text>
                   )}
                 </View>
-                {mappe && (
-                  <View style={{ gap: 8, alignItems: 'flex-end' }}>
+                <View style={{ gap: 8, alignItems: 'center' }}>
+                  <Pressable onPress={() => menue(artikelId, a.titel)} hitSlop={10} style={styles.punkte} accessibilityLabel="Mehr">
+                    <Text style={styles.punkteText}>•••</Text>
+                  </Pressable>
+                  {abstimmung && mappe && (
                     <Pressable onPress={() => stimmeUmschalten(mappe.id, artikelId)} style={[styles.stimme, meine && styles.stimmeAktiv]}>
                       <Text style={[styles.stimmeText, meine && { color: farben.weiss }]}>{meine ? '♥' : '♡'}</Text>
                     </Pressable>
-                    <Pressable onPress={() => mappenEintragUmschalten(mappe.id, artikelId)} hitSlop={8}>
-                      <Text style={styles.entfernen}>Entfernen</Text>
-                    </Pressable>
-                  </View>
-                )}
+                  )}
+                </View>
               </View>
             );
           })
@@ -159,5 +177,7 @@ const styles = StyleSheet.create({
   stimme: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   stimmeAktiv: { backgroundColor: farben.bordeaux },
   stimmeText: { fontSize: 18, color: farben.bordeaux },
+  punkte: { paddingHorizontal: 6, paddingVertical: 4 },
+  punkteText: { fontSize: 14, color: farben.grau, letterSpacing: 1 },
   entfernen: { fontSize: 12, color: farben.grau, textDecorationLine: 'underline' },
 });
