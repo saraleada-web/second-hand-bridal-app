@@ -3,6 +3,7 @@
 // nur, wie es ablaufen wird: dein Foto mit einer Zeichnung des Artikels darüber.
 // Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
 import * as ImagePicker from 'expo-image-picker';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
@@ -18,16 +19,25 @@ function anprobierbar(a: Artikel) {
 
 export default function Anprobe() {
   const { alleArtikel, favoriten, mappen } = useAppZustand();
+  // Kommt man über ••• aus einem Ordner, ist der Artikel schon ausgewählt
+  const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
-  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(vorauswahl ?? null);
   const [ergebnis, setErgebnis] = useState(false);
 
-  // Zuerst Favoriten und Mappen, dann alles andere
-  const gemerkt = new Set([...favoriten, ...mappen.flatMap((m) => m.eintraege.map((e) => e.artikelId))]);
-  const auswahl = alleArtikel
-    .filter((a) => a.verkaeuferin !== 'Ich' && anprobierbar(a))
-    .sort((a, b) => Number(gemerkt.has(b.id)) - Number(gemerkt.has(a.id)));
-  const artikel = auswahl.find((a) => a.id === gewaehlt);
+  // Zum Anprobieren: nur die engere Auswahl und die Favoriten (ohne Unterwäsche)
+  const zuArtikeln = (ids: string[]) =>
+    ids.map((id) => alleArtikel.find((a) => a.id === id)).filter((a): a is Artikel => !!a && anprobierbar(a));
+  const engere = zuArtikeln(mappen.find((m) => m.art === 'engere')?.eintraege.map((e) => e.artikelId) ?? []);
+  const favs = zuArtikeln(favoriten).filter((a) => !engere.some((e) => e.id === a.id));
+  const gruppen = [
+    { titel: 'Engere Auswahl', liste: engere },
+    { titel: 'Favoriten', liste: favs },
+  ].filter((g) => g.liste.length > 0);
+  // Auch ein vorausgewählter Artikel aus einem anderen Ordner soll erscheinen
+  const extra = vorauswahl && ![...engere, ...favs].some((a) => a.id === vorauswahl) ? zuArtikeln([vorauswahl]) : [];
+  if (extra.length) gruppen.unshift({ titel: 'Aus deinem Ordner', liste: extra });
+  const artikel = [...engere, ...favs, ...extra].find((a) => a.id === gewaehlt);
 
   const fotoWaehlen = () =>
     Alert.alert('Foto von dir', 'Am besten ein Ganzkörperfoto von vorne, bei gutem Licht.', [
@@ -78,15 +88,28 @@ export default function Anprobe() {
       </Pressable>
 
       <Text style={styles.schritt}>2. Was möchtest du anprobieren?</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-        {auswahl.map((a) => (
-          <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnis(false); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
-            <ArtikelMini artikel={a} groesse={88} rund={10} />
-            <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
-            {gemerkt.has(a.id) && <Text style={styles.herz}>♥</Text>}
+      {gruppen.length === 0 ? (
+        <View style={styles.leer}>
+          <Text style={styles.text}>Speichere zuerst Lieblingsstücke mit dem Herz oder lege sie in deine engere Auswahl. Dann kannst du sie hier anprobieren.</Text>
+          <Pressable onPress={() => router.navigate('/')}>
+            <Text style={styles.link}>Zum Entdecken ›</Text>
           </Pressable>
-        ))}
-      </ScrollView>
+        </View>
+      ) : (
+        gruppen.map((g) => (
+          <View key={g.titel} style={{ gap: 6 }}>
+            <Text style={styles.gruppe}>{g.titel}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+              {g.liste.map((a) => (
+                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnis(false); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
+                  <ArtikelMini artikel={a} groesse={88} rund={10} />
+                  <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ))
+      )}
 
       <Pressable
         style={[styles.knopf, (!foto || !artikel) && { opacity: 0.4 }]}
@@ -126,6 +149,9 @@ const styles = StyleSheet.create({
   wahl: { width: 100, padding: 6, gap: 4, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent' },
   wahlAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.weiss },
   wahlText: { fontSize: 12, color: farben.text },
+  leer: { backgroundColor: farben.bordeauxHell, borderRadius: 14, padding: 14, gap: 8 },
+  link: { fontSize: 14, color: farben.bordeaux, fontWeight: '600' },
+  gruppe: { fontSize: 13, fontWeight: '600', color: farben.grau },
   herz: { position: 'absolute', top: 10, left: 12, fontSize: 13, color: farben.bordeaux },
   knopf: { height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   knopfText: { color: farben.weiss, fontSize: 16, fontWeight: '600' },

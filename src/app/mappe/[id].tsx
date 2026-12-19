@@ -63,7 +63,11 @@ export default function MappeSeite() {
     if (inhalt === 'artikel' && mappe?.art !== 'engere') {
       knoepfe.push({ text: 'In engere Auswahl verschieben', onPress: () => inEngereVerschieben(id, artikelId) });
     }
-    knoepfe.push({ text: 'In eine Mappe legen …', onPress: () => setAblegen(artikelId) });
+    knoepfe.push({ text: 'In einen Ordner legen …', onPress: () => setAblegen(artikelId) });
+    const art = alleArtikel.find((x) => x.id === artikelId);
+    if (inhalt === 'artikel' && art && art.schmuck?.art !== 'Brautunterwäsche & Lingerie') {
+      knoepfe.push({ text: '✨ Virtuell anprobieren', onPress: () => router.push({ pathname: '/anprobe', params: { artikel: artikelId } }) });
+    }
     if (inhalt === 'artikel') knoepfe.push({ text: 'Artikel ansehen', onPress: () => router.push(`/artikel/${artikelId}`) });
     knoepfe.push({
       text: istFavoriten ? 'Herz entfernen' : 'Aus dieser Mappe entfernen',
