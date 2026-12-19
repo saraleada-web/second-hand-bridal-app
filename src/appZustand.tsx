@@ -175,8 +175,7 @@ export const ICH = 'Ich';
 
 const START_MAPPEN: Mappe[] = [
   { id: 'engere', name: 'Engere Auswahl', art: 'engere', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
-  { id: 'dl-auswahl', name: 'Meine Dienstleister-Auswahl', art: 'eigene', inhalt: 'dienstleister', eintraege: [], mitglieder: [ICH], stimmen: {} },
-  { id: 'inspirationen', name: 'Unsere Inspirationen', art: 'gemeinsam', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'inspirationen', name: 'Gemeinsame Inspirationen', art: 'gemeinsam', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
 ];
 
 type AppZustand = {

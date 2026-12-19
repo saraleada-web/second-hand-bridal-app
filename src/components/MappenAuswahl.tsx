@@ -8,7 +8,7 @@ import { farben, schrift } from '../theme';
 type Props = { artikelId: string; sichtbar: boolean; schliessen: () => void; inhalt?: MappenInhalt; titel?: string };
 
 export function MappenAuswahl({ artikelId, sichtbar, schliessen, inhalt = 'artikel', titel }: Props) {
-  const { mappen: alleMappen, mappenEintragUmschalten, mappeAnlegen } = useAppZustand();
+  const { favoriten, favoritUmschalten, favoritenDienstleister, dienstleisterFavoritUmschalten, mappen: alleMappen, mappenEintragUmschalten, mappeAnlegen } = useAppZustand();
   const mappen = alleMappen.filter((m) => m.inhalt === inhalt);
   const [neuerName, setNeuerName] = useState('');
   const [gemeinsam, setGemeinsam] = useState(false);
@@ -30,6 +30,22 @@ export function MappenAuswahl({ artikelId, sichtbar, schliessen, inhalt = 'artik
           <Text style={styles.titel}>Zu Mappe hinzufügen</Text>
           {titel && <Text style={styles.klein} numberOfLines={1}>{titel}</Text>}
           <ScrollView style={{ maxHeight: 280 }} contentContainerStyle={{ gap: 8 }}>
+            {/* Favoriten (Herz) als erste Zeile */}
+            {(() => {
+              const herz = inhalt === 'artikel' ? favoriten.includes(artikelId) : favoritenDienstleister.includes(artikelId);
+              return (
+                <Pressable
+                  style={[styles.zeile, herz && styles.zeileAktiv]}
+                  onPress={() => (inhalt === 'artikel' ? favoritUmschalten(artikelId) : dienstleisterFavoritUmschalten(artikelId))}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name}>{inhalt === 'artikel' ? 'Alle Favoriten' : 'Favorisierte Dienstleister'}</Text>
+                    <Text style={styles.klein}>mit Herz gespeichert</Text>
+                  </View>
+                  <Text style={[styles.haken, herz && { color: farben.bordeaux }]}>{herz ? '♥' : '♡'}</Text>
+                </Pressable>
+              );
+            })()}
             {mappen.map((m) => {
               const drin = m.eintraege.some((e) => e.artikelId === artikelId);
               return (
