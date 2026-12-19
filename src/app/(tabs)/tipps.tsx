@@ -44,10 +44,12 @@ export default function Tipps() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: PLATZ_FUER_LEISTE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 4 }}>
-            <Text style={styles.untertitel}>Dienstleister für deinen großen Tag.</Text>
-
             <View style={styles.box}>
-              <Text style={styles.frage}>Wo möchtest du heiraten?</Text>
+              <View style={{ gap: 4 }}>
+                <Text style={styles.oberzeile}>Dienstleister für deinen großen Tag</Text>
+                <Text style={styles.frage}>Wo möchtest du heiraten?</Text>
+                <Text style={styles.untertitel}>Wähle deinen Hochzeitsort und finde Locations, Fotografen, Floristik und mehr in der Nähe.</Text>
+              </View>
               <View style={styles.chips}>
                 {LAENDER.map((l) => (
                   <Chip key={l} text={l} aktiv={land === l} onPress={() => { setLand(l); setHochzeitsort(null); }} />
@@ -141,6 +143,7 @@ export default function Tipps() {
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   box: { backgroundColor: farben.weiss, borderRadius: 18, padding: 16, gap: 12, borderWidth: 1, borderColor: farben.linie },
+  oberzeile: { fontSize: 11, color: farben.gold, fontFamily: schrift.textMittel, textTransform: 'uppercase', letterSpacing: 0.8 },
   frage: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
   frageKlein: { fontSize: 14, color: farben.text, fontFamily: schrift.textMittel },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
