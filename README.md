@@ -46,6 +46,8 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
   - `(tabs)/index.tsx`: Startseite „Entdecken“ (bunt gemischt, Suche, Filter, km-Bubble)
   - `(tabs)/tipps.tsx`: Anzeigen von Hochzeits-Dienstleistern (Arten in `src/dienstleister.ts`, Einträge in `src/dienstleisterSalzburg.ts`, Texte dort änderbar)
   - `partner.tsx`: Partnerbereich (Vorschau) für Dienstleister
+  - `mappe/[id].tsx`: Mappe mit Abstimmung, Teilen und Freundinnen einladen
+  - `anprobe.tsx`: Virtuelle Anprobe (Vorschau, KI kommt mit dem Server)
   - `(tabs)/verkaufen.tsx`: Artikel einstellen
   - `(tabs)/chat.tsx`: Nachrichten
   - `(tabs)/profil.tsx`: Profil

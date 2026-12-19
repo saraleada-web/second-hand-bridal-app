@@ -150,6 +150,30 @@ export type Standort =
 /** Mitgliedschaft: Gratis-Zeitraum ab dem ersten eingestellten Artikel, Verlängerung per Aktionscode */
 export type Mitgliedschaft = { start: number | null; gratisBis: number | null; code?: string };
 
+/**
+ * Mappen (wie Pinnwände): "Engere Auswahl", eigene Mappen und gemeinsame Mappen mit Freundinnen.
+ * Andere können per Link abstimmen. Im Prototyp liegt alles nur auf dem Handy;
+ * echtes Teilen, Abstimmen ohne App und gemeinsame Mappen brauchen den Server (Supabase).
+ */
+export type MappenArt = 'engere' | 'eigene' | 'gemeinsam';
+export type MappenEintrag = { artikelId: string; von: string };
+export type Mappe = {
+  id: string;
+  name: string;
+  art: MappenArt;
+  eintraege: MappenEintrag[];
+  /** wer ist dabei (nur bei gemeinsamen Mappen wichtig) */
+  mitglieder: string[];
+  /** Stimmen je Artikel: Namen derer, denen das Kleid gefällt */
+  stimmen: Record<string, string[]>;
+};
+export const ICH = 'Ich';
+
+const START_MAPPEN: Mappe[] = [
+  { id: 'engere', name: 'Engere Auswahl', art: 'engere', eintraege: [], mitglieder: [ICH], stimmen: {} },
+  { id: 'brainstorming', name: 'Brainstorming mit meinen Mädels', art: 'gemeinsam', eintraege: [], mitglieder: [ICH], stimmen: {} },
+];
+
 type AppZustand = {
   filter: Filter;
   setFilter: (aenderung: Partial<Filter>) => void;
@@ -181,6 +205,18 @@ type AppZustand = {
   mitgliedschaft: Mitgliedschaft;
   /** Aktionscode einlösen. Gibt eine Meldung zurück (Erfolg oder Fehler). */
   codeEinloesen: (code: string) => { ok: boolean; text: string };
+  mappen: Mappe[];
+  /** Neue Mappe anlegen. Gibt die Nummer der Mappe zurück. */
+  mappeAnlegen: (name: string, gemeinsam: boolean) => string;
+  mappeLoeschen: (mappeId: string) => void;
+  /** Artikel in die Mappe legen oder wieder herausnehmen */
+  mappenEintragUmschalten: (mappeId: string, artikelId: string) => void;
+  /** meine Stimme für einen Artikel in der Mappe geben oder zurücknehmen */
+  stimmeUmschalten: (mappeId: string, artikelId: string) => void;
+  /** DEMO: nach dem Teilen stimmen Freundinnen ab */
+  mappeGeteilt: (mappeId: string) => void;
+  /** DEMO: eine Freundin nimmt die Einladung an und legt ein Kleid in die gemeinsame Mappe */
+  freundinEingeladen: (mappeId: string) => void;
 };
 
 // Welche Filterfelder gehören nur zu einer Kategorie? Wechselt man die Kategorie,
@@ -293,6 +329,19 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
   const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
   const [mitgliedschaft, setMitgliedschaft] = useState<Mitgliedschaft>({ start: null, gratisBis: null });
+  const [mappen, setMappen] = useState<Mappe[]>(START_MAPPEN);
+
+  const mappeAendern = (mappeId: string, f: (m: Mappe) => Mappe) =>
+    setMappen((alt) => alt.map((m) => (m.id === mappeId ? f(m) : m)));
+
+  /** Stimme von "wer" setzen (an = true) oder umschalten (an = undefined) */
+  const stimmeSetzen = (m: Mappe, artikelId: string, wer: string, an?: boolean): Mappe => {
+    const liste = m.stimmen[artikelId] ?? [];
+    const hat = liste.includes(wer);
+    const soll = an ?? !hat;
+    if (soll === hat) return m;
+    return { ...m, stimmen: { ...m.stimmen, [artikelId]: soll ? [...liste, wer] : liste.filter((w) => w !== wer) } };
+  };
 
   const neueId = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
 
@@ -392,9 +441,58 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setMitgliedschaft((m) => ({ start: m.start ?? Date.now(), gratisBis: bis.getTime(), code: code.trim().toUpperCase() }));
         return { ok: true, text: `Start-Aktion ${stadt}: ${START_AKTION.monate} Monate mehr gratis!` };
       },
+      mappen,
+      mappeAnlegen: (name, gemeinsam) => {
+        const id = neueId();
+        setMappen((alt) => [...alt, { id, name, art: gemeinsam ? 'gemeinsam' : 'eigene', eintraege: [], mitglieder: [ICH], stimmen: {} }]);
+        return id;
+      },
+      mappeLoeschen: (mappeId) => setMappen((alt) => alt.filter((m) => m.id !== mappeId || m.art === 'engere')),
+      mappenEintragUmschalten: (mappeId, artikelId) =>
+        mappeAendern(mappeId, (m) =>
+          m.eintraege.some((e) => e.artikelId === artikelId)
+            ? { ...m, eintraege: m.eintraege.filter((e) => e.artikelId !== artikelId) }
+            : { ...m, eintraege: [...m.eintraege, { artikelId, von: ICH }] },
+        ),
+      stimmeUmschalten: (mappeId, artikelId) => mappeAendern(mappeId, (m) => stimmeSetzen(m, artikelId, ICH)),
+      mappeGeteilt: (mappeId) => {
+        // DEMO: Ein paar Sekunden nach dem Teilen stimmen zwei Personen über den Link ab.
+        const demo: [string, number][] = [['Anna (Brautjungfer)', 5000], ['Mama', 9000]];
+        demo.forEach(([wer, ms], i) =>
+          setTimeout(
+            () =>
+              setMappen((alt) =>
+                alt.map((m) => {
+                  if (m.id !== mappeId || m.eintraege.length === 0) return m;
+                  const ziel = m.eintraege[i % m.eintraege.length].artikelId;
+                  return stimmeSetzen(m, ziel, wer, true);
+                }),
+              ),
+            ms,
+          ),
+        );
+      },
+      freundinEingeladen: (mappeId) => {
+        // DEMO: Julia nimmt die Einladung an und legt ein Kleid in die Mappe.
+        setTimeout(
+          () =>
+            setMappen((alt) =>
+              alt.map((m) => {
+                if (m.id !== mappeId) return m;
+                const mitglieder = m.mitglieder.includes('Julia') ? m.mitglieder : [...m.mitglieder, 'Julia'];
+                const kleid = alleArtikel.find(
+                  (a) => a.kategorie === 'Brautkleid' && a.verkaeuferin !== ICH && !m.eintraege.some((e) => e.artikelId === a.id),
+                );
+                const eintraege = kleid ? [...m.eintraege, { artikelId: kleid.id, von: 'Julia' }] : m.eintraege;
+                return { ...m, mitglieder, eintraege };
+              }),
+            ),
+          6000,
+        );
+      },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, mitgliedschaft],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, mitgliedschaft, mappen],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

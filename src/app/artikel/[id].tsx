@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { useAppZustand } from '../../appZustand';
 import { ArtikelZeichnung } from '../../components/Icons';
 import { LikePille } from '../../components/LikePille';
+import { MappenAuswahl } from '../../components/MappenAuswahl';
 import { PreisVorschlag } from '../../components/PreisVorschlag';
 import { preisText, schuhGroesseText } from '../../daten';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
@@ -15,6 +16,7 @@ export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen } = useAppZustand();
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
+  const [mappenOffen, setMappenOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
 
@@ -51,6 +53,11 @@ export default function ArtikelDetail() {
             <Text style={styles.grau}>
               ♡ {likeAnzahl(a) === 1 ? '1 Person hat' : `${likeAnzahl(a)} Personen haben`} diesen Artikel favorisiert
             </Text>
+            {a.verkaeuferin !== 'Ich' && (
+              <Pressable style={styles.mappeKnopf} onPress={() => setMappenOffen(true)}>
+                <Text style={styles.mappeKnopfText}>＋ Zu Mappe hinzufügen</Text>
+              </Pressable>
+            )}
             <View style={styles.tags}>
               <Text style={[styles.tag, styles.tagGruen]}>{a.zustand}</Text>
               {a.gereinigt !== null && (
@@ -202,6 +209,7 @@ export default function ArtikelDetail() {
           </Pressable>
         </View>
       )}
+      <MappenAuswahl artikelId={a.id} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
       <PreisVorschlag
         artikel={a}
         sichtbar={vorschlagOffen}
@@ -279,5 +287,10 @@ const styles = StyleSheet.create({
   },
   knopf: { flex: 1, height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.bordeaux },
+  mappeKnopf: {
+    alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
+    borderWidth: 1, borderColor: farben.bordeaux, marginTop: 2,
+  },
+  mappeKnopfText: { color: farben.bordeaux, fontSize: 13, fontWeight: '600' },
   knopfText: { color: farben.weiss, fontSize: 15, fontWeight: '600' },
 });

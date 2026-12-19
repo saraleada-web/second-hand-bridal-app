@@ -1,0 +1,133 @@
+// Virtuelle Anprobe (Vorschau): eigenes Foto wählen, Artikel wählen, "anprobieren".
+// Die echte KI-Anprobe braucht einen Server mit KI-Dienst (kommt mit Supabase). Bis dahin zeigt die App
+// nur, wie es ablaufen wird: dein Foto mit einer Zeichnung des Artikels darüber.
+// Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useAppZustand } from '../appZustand';
+import { ArtikelMini } from '../components/ArtikelMini';
+import { ArtikelZeichnung } from '../components/Icons';
+import { Artikel } from '../daten';
+import { farben, schrift } from '../theme';
+
+/** Alles, was es zu kaufen gibt, außer Unterwäsche */
+function anprobierbar(a: Artikel) {
+  return a.schmuck?.art !== 'Brautunterwäsche & Lingerie';
+}
+
+export default function Anprobe() {
+  const { alleArtikel, favoriten, mappen } = useAppZustand();
+  const [foto, setFoto] = useState<string | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [ergebnis, setErgebnis] = useState(false);
+
+  // Zuerst Favoriten und Mappen, dann alles andere
+  const gemerkt = new Set([...favoriten, ...mappen.flatMap((m) => m.eintraege.map((e) => e.artikelId))]);
+  const auswahl = alleArtikel
+    .filter((a) => a.verkaeuferin !== 'Ich' && anprobierbar(a))
+    .sort((a, b) => Number(gemerkt.has(b.id)) - Number(gemerkt.has(a.id)));
+  const artikel = auswahl.find((a) => a.id === gewaehlt);
+
+  const fotoWaehlen = () =>
+    Alert.alert('Foto von dir', 'Am besten ein Ganzkörperfoto von vorne, bei gutem Licht.', [
+      { text: 'Kamera', onPress: () => holen('kamera') },
+      { text: 'Galerie', onPress: () => holen('galerie') },
+      { text: 'Abbrechen', style: 'cancel' },
+    ]);
+
+  async function holen(quelle: 'kamera' | 'galerie') {
+    const erlaubnis = quelle === 'kamera'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!erlaubnis.granted) {
+      Alert.alert('Kein Zugriff', 'Du kannst den Zugriff jederzeit in den Einstellungen deines iPhones erlauben.');
+      return;
+    }
+    const r = quelle === 'kamera'
+      ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    if (!r.canceled && r.assets[0]) {
+      setFoto(r.assets[0].uri);
+      setErgebnis(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.inhalt}>
+      <Text style={styles.text}>
+        Probiere Kleider, Schuhe, Schleier, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
+      </Text>
+      <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe verwendet und nirgends gezeigt.</Text>
+
+      <Text style={styles.schritt}>1. Dein Foto</Text>
+      <Pressable style={styles.fotoFeld} onPress={fotoWaehlen}>
+        {foto ? (
+          <>
+            <Image source={{ uri: foto }} style={styles.voll} resizeMode="cover" />
+            {ergebnis && artikel && (
+              <View style={styles.ueberlagerung}>
+                <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.weiss} groesse={180} />
+                <Text style={styles.vorschauEtikett}>Vorschau, noch ohne KI</Text>
+              </View>
+            )}
+          </>
+        ) : (
+          <Text style={styles.fotoText}>＋ Foto von dir hinzufügen</Text>
+        )}
+      </Pressable>
+
+      <Text style={styles.schritt}>2. Was möchtest du anprobieren?</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        {auswahl.map((a) => (
+          <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnis(false); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
+            <ArtikelMini artikel={a} groesse={88} rund={10} />
+            <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
+            {gemerkt.has(a.id) && <Text style={styles.herz}>♥</Text>}
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <Pressable
+        style={[styles.knopf, (!foto || !artikel) && { opacity: 0.4 }]}
+        disabled={!foto || !artikel}
+        onPress={() => setErgebnis(true)}
+      >
+        <Text style={styles.knopfText}>✨ Anprobieren</Text>
+      </Pressable>
+
+      {ergebnis && (
+        <View style={styles.hinweis}>
+          <Text style={styles.text}>
+            Das ist erst eine Vorschau. Die echte Anprobe, bei der die KI {artikel ? `„${artikel.titel}“` : 'den Artikel'} realistisch auf dein Foto setzt, bauen wir zusammen mit dem Server ein.
+          </Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  inhalt: { padding: 20, gap: 14, paddingBottom: 48 },
+  text: { fontSize: 14, lineHeight: 20, color: farben.text },
+  klein: { fontSize: 12, lineHeight: 17, color: farben.grau },
+  schritt: { fontFamily: schrift.titel, fontSize: 20, color: farben.text, marginTop: 6 },
+  fotoFeld: {
+    height: 380, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: farben.bordeaux,
+    backgroundColor: farben.bordeauxHell, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+  },
+  voll: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  ueberlagerung: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(185,76,114,0.25)' },
+  vorschauEtikett: {
+    position: 'absolute', bottom: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.9)', fontSize: 11, color: farben.grau, fontWeight: '600',
+  },
+  fotoText: { fontSize: 15, color: farben.bordeaux, fontWeight: '600' },
+  wahl: { width: 100, padding: 6, gap: 4, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent' },
+  wahlAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.weiss },
+  wahlText: { fontSize: 12, color: farben.text },
+  herz: { position: 'absolute', top: 10, left: 12, fontSize: 13, color: farben.bordeaux },
+  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  knopfText: { color: farben.weiss, fontSize: 16, fontWeight: '600' },
+  hinweis: { backgroundColor: farben.goldHell, borderRadius: 14, padding: 14 },
+});
