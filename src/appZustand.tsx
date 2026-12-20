@@ -1,7 +1,7 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
-import { Artikel, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
+import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { aktionscodePruefen, GRATIS_TAGE, START_AKTION } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
@@ -137,6 +137,8 @@ export type Nachricht = {
   text?: string;
   /** Preisvorschlag in Euro */
   angebot?: { betrag: number; status: AngebotStatus };
+  /** Reservierungsanfrage der Käuferin */
+  reservierung?: { status: AngebotStatus };
 };
 /** Ein Chat zwischen mir (Käuferin) und der Verkäuferin, immer zu einem Artikel */
 export type Gespraech = { id: string; artikelId: string; mit: string; nachrichten: Nachricht[] };
@@ -203,6 +205,12 @@ type AppZustand = {
   /** Preisvorschlag schicken: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
   angebotSenden: (artikelId: string, betrag: number) => string;
   angebotBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
+  /** Käuferin fragt eine Reservierung an: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
+  reservierungAnfragen: (artikelId: string) => string;
+  /** Verkäuferin nimmt die Reservierung an (Artikel wird reserviert) oder lehnt ab */
+  reservierungBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
+  /** Verkäuferin setzt ihren Artikel auf verfügbar, reserviert oder verkauft */
+  artikelStatusSetzen: (artikelId: string, status: ArtikelStatus) => void;
   nachrichtSenden: (gespraechId: string, text: string) => void;
   standort: Standort;
   setStandort: (s: Standort) => void;
@@ -376,7 +384,8 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       setFilter: (aenderung) => setFilterState((alt) => kategorieWechseln(alt, { ...alt, ...aenderung })),
       resetFilter: () => setFilterState(STANDARD_FILTER),
       alleArtikel,
-      gefilterteArtikel: alleArtikel.filter((a) => passtZumFilter(a, filter)).sort(nachRanking),
+      // Verkaufte Artikel sieht nur die Verkäuferin selbst (in ihrem Profil, ausgegraut)
+      gefilterteArtikel: alleArtikel.filter((a) => a.status !== 'verkauft' && passtZumFilter(a, filter)).sort(nachRanking),
       artikelHinzufuegen: (a) => {
         const id = String(Date.now());
         // Erster Artikel: der kostenlose Zeitraum beginnt
@@ -413,6 +422,27 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setGespraeche(liste.map((g) => (g.id === id ? { ...g, nachrichten: [...g.nachrichten, nachricht] } : g)));
         return id;
       },
+      reservierungAnfragen: (artikelId) => {
+        const [liste, id] = gespraechFinden(gespraeche, artikelId);
+        const nachricht: Nachricht = { id: neueId(), von: 'ich', zeit: Date.now(), reservierung: { status: 'offen' } };
+        setGespraeche(liste.map((g) => (g.id === id ? { ...g, nachrichten: [...g.nachrichten, nachricht] } : g)));
+        return id;
+      },
+      reservierungBeantworten: (gespraechId, nachrichtId, status) => {
+        const g = gespraeche.find((x) => x.id === gespraechId);
+        setGespraeche((alt) =>
+          alt.map((x) =>
+            x.id !== gespraechId
+              ? x
+              : { ...x, nachrichten: x.nachrichten.map((n) => (n.id === nachrichtId && n.reservierung ? { ...n, reservierung: { status } } : n)) },
+          ),
+        );
+        if (g && status === 'angenommen') {
+          setAlleArtikel((alt) => alt.map((a) => (a.id === g.artikelId ? { ...a, status: 'reserviert' } : a)));
+        }
+      },
+      artikelStatusSetzen: (artikelId, status) =>
+        setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a))),
       angebotBeantworten: (gespraechId, nachrichtId, status) =>
         setGespraeche((alt) =>
           alt.map((g) =>

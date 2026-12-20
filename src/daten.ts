@@ -217,7 +217,12 @@ MARKEN_LISTEN.Alle = [...new Set(Object.values(MARKEN_LISTEN).flat())];
 
 export type Material = { name: string; anteil: number };
 
+/** Verfügbar, von einer Käuferin reserviert oder verkauft */
+export type ArtikelStatus = 'verfuegbar' | 'reserviert' | 'verkauft';
+
 export type Artikel = {
+  /** fehlt = verfügbar */
+  status?: ArtikelStatus;
   id: string;
   kategorie: Kategorie;
   titel: string;

@@ -14,7 +14,7 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen } = useAppZustand();
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const [mappenOffen, setMappenOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
@@ -196,17 +196,50 @@ export default function ArtikelDetail() {
       </ScrollView>
 
       {a.verkaeuferin === 'Ich' ? (
+        // Eigene Anzeige: Status ändern (verkauft bleibt im Profil ausgegraut sichtbar)
+        <View style={[styles.fuss, { flexDirection: 'column' }]}>
+          <Text style={[styles.grau, { textAlign: 'center' }]}>
+            {a.status === 'verkauft' ? 'Verkauft. Nur du siehst diese Anzeige noch.' : a.status === 'reserviert' ? 'Diese Anzeige ist reserviert.' : 'Das ist deine eigene Anzeige.'}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {a.status === 'reserviert' && (
+              <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => artikelStatusSetzen(a.id, 'verfuegbar')}>
+                <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Reservierung aufheben</Text>
+              </Pressable>
+            )}
+            {a.status === 'verkauft' ? (
+              <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => artikelStatusSetzen(a.id, 'verfuegbar')}>
+                <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Wieder verfügbar</Text>
+              </Pressable>
+            ) : (
+              <Pressable style={styles.knopf} onPress={() => artikelStatusSetzen(a.id, 'verkauft')}>
+                <Text style={styles.knopfText}>Als verkauft markieren</Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      ) : a.status === 'verkauft' || a.status === 'reserviert' ? (
         <View style={styles.fuss}>
-          <Text style={[styles.grau, { flex: 1, textAlign: 'center' }]}>Das ist deine eigene Anzeige.</Text>
+          <Text style={[styles.grau, { flex: 1, textAlign: 'center' }]}>
+            {a.status === 'verkauft' ? 'Dieser Artikel ist leider schon verkauft.' : 'Dieser Artikel ist gerade reserviert.'}
+          </Text>
+          <Pressable style={styles.knopf} onPress={() => router.push(`/chat/${gespraechOeffnen(a.id)}`)}>
+            <Text style={styles.knopfText}>Nachricht</Text>
+          </Pressable>
         </View>
       ) : (
-        <View style={styles.fuss}>
+        <View style={[styles.fuss, { flexDirection: 'column' }]}>
+          <Pressable style={styles.reservieren} onPress={() => router.push(`/chat/${reservierungAnfragen(a.id)}`)}>
+            <Text style={styles.reservierenText}>📌 Reservierung anfragen</Text>
+          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => setVorschlagOffen(true)}>
             <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Preis vorschlagen</Text>
           </Pressable>
           <Pressable style={styles.knopf} onPress={() => router.push(`/chat/${gespraechOeffnen(a.id)}`)}>
             <Text style={styles.knopfText}>Nachricht</Text>
           </Pressable>
+          </View>
         </View>
       )}
       <MappenAuswahl artikelId={a.id} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
@@ -286,6 +319,8 @@ const styles = StyleSheet.create({
     backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie,
   },
   knopf: { flex: 1, height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  reservieren: { height: 40, borderRadius: 12, backgroundColor: farben.bordeauxHell, alignItems: 'center', justifyContent: 'center' },
+  reservierenText: { color: farben.bordeaux, fontSize: 14, fontWeight: '600' },
   knopfHell: { backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.bordeaux },
   mappeKnopf: {
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,

@@ -11,7 +11,7 @@ const STATUS_TEXT = { offen: 'Wartet auf Antwort', angenommen: 'Angenommen ✓',
 
 export default function ChatVerlauf() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten } = useAppZustand();
+  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten, reservierungBeantworten } = useAppZustand();
   const [text, setText] = useState('');
   const g = gespraeche.find((x) => x.id === id);
   const artikel = alleArtikel.find((a) => a.id === g?.artikelId);
@@ -56,6 +56,33 @@ export default function ChatVerlauf() {
     );
   }
 
+  function reservierungBlase(n: Nachricht) {
+    const r = n.reservierung!;
+    return (
+      <View key={n.id} style={[styles.angebot, n.von === 'ich' ? styles.rechts : styles.links]}>
+        <Text style={styles.angebotTitel}>Reservierungsanfrage</Text>
+        <Text style={styles.text}>Könntest du mir den Artikel reservieren, bis wir uns zur Anprobe treffen?</Text>
+        <Text style={[styles.status, r.status === 'angenommen' && { color: farben.salbeiText }]}>
+          {r.status === 'offen' ? 'Wartet auf Antwort' : r.status === 'angenommen' ? 'Reserviert ✓' : 'Abgelehnt'}
+        </Text>
+        {r.status === 'offen' && (
+          <>
+            <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable style={[styles.knopfKlein, styles.knopfHell]} onPress={() => reservierungBeantworten(g!.id, n.id, 'abgelehnt')}>
+                <Text style={[styles.knopfKleinText, { color: farben.bordeaux }]}>Ablehnen</Text>
+              </Pressable>
+              <Pressable style={styles.knopfKlein} onPress={() => reservierungBeantworten(g!.id, n.id, 'angenommen')}>
+                <Text style={styles.knopfKleinText}>Reservieren</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+        {r.status === 'angenommen' && <Text style={styles.grau}>Der Artikel ist jetzt für dich reserviert. Vereinbart am besten gleich einen Termin.</Text>}
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.seite} edges={['bottom']}>
       <Stack.Screen options={{ title: g.mit }} />
@@ -69,6 +96,8 @@ export default function ChatVerlauf() {
           {g.nachrichten.map((n) =>
             n.angebot ? (
               angebotBlase(n)
+            ) : n.reservierung ? (
+              reservierungBlase(n)
             ) : (
               <View key={n.id} style={[styles.blase, n.von === 'ich' ? styles.rechts : styles.links, n.von === 'ich' && styles.blaseIch]}>
                 <Text style={[styles.text, n.von === 'ich' && { color: farben.weiss }]}>{n.text}</Text>

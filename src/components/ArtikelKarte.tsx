@@ -24,7 +24,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
   return (
     <>
     <Link href={`/artikel/${artikel.id}`} asChild>
-      <Pressable style={styles.karte} onLongPress={() => setMappenOffen(true)} delayLongPress={350}>
+      <Pressable style={[styles.karte, artikel.status === 'verkauft' && styles.verkauft]} onLongPress={() => setMappenOffen(true)} delayLongPress={350}>
         <View style={[styles.bild, { backgroundColor: artikel.bildFarbe }]}>
           {artikel.fotos?.length ? (
             <Image source={{ uri: artikel.fotos[0] }} style={StyleSheet.absoluteFill} />
@@ -33,7 +33,9 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
           )}
           <LikePille artikel={artikel} />
           <Text style={styles.km}>{artikel.km} km</Text>
-          {istGeboostet(artikel) && <Text style={styles.boost}>🚀 Boost</Text>}
+          {istGeboostet(artikel) && artikel.status !== 'verkauft' && <Text style={styles.boost}>🚀 Boost</Text>}
+          {artikel.status === 'reserviert' && <Text style={styles.status}>Reserviert</Text>}
+          {artikel.status === 'verkauft' && <Text style={[styles.status, styles.statusVerkauft]}>Verkauft</Text>}
         </View>
         <Text style={styles.preis}>{preisText(artikel.preis)}</Text>
         <Text style={styles.marke} numberOfLines={1}>
@@ -60,6 +62,13 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
     overflow: 'hidden', backgroundColor: farben.gold, fontSize: 11, fontWeight: '600', color: farben.weiss,
   },
+  // Verkauft: ausgegraut, aber weiter sichtbar (nur im eigenen Profil)
+  verkauft: { opacity: 0.45 },
+  status: {
+    position: 'absolute', right: 10, top: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999,
+    overflow: 'hidden', backgroundColor: farben.text, fontSize: 11, fontWeight: '600', color: farben.weiss,
+  },
+  statusVerkauft: { backgroundColor: farben.grau },
   preis: { fontSize: 16, fontWeight: '600', color: farben.text },
   marke: { fontSize: 13, color: farben.text },
   meta: { fontSize: 12, color: farben.grau },
