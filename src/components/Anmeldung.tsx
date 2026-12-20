@@ -1,0 +1,137 @@
+// Anmelden oder Registrieren (mit E-Mail und Passwort), direkt nach dem Logo.
+import { useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKonto } from '../konto';
+import { farben, schrift } from '../theme';
+import { LogoZeichen } from './Logo';
+
+export function Anmeldung() {
+  const { anmelden, registrieren, setGast } = useKonto();
+  const [modus, setModus] = useState<'registrieren' | 'anmelden'>('registrieren');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [passwort, setPasswort] = useState('');
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [hinweis, setHinweis] = useState<string | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+
+  const neu = modus === 'registrieren';
+
+  const absenden = async () => {
+    setFehler(null);
+    setHinweis(null);
+    if (neu && !name.trim()) return setFehler('Bitte gib deinen Vornamen ein.');
+    if (!email.includes('@')) return setFehler('Bitte gib deine E-Mail-Adresse ein.');
+    if (passwort.length < 8) return setFehler('Das Passwort braucht mindestens 8 Zeichen.');
+    setLaeuft(true);
+    if (neu) {
+      const { fehler: f, bestaetigen } = await registrieren(name, email, passwort);
+      setLaeuft(false);
+      if (f) return setFehler(f);
+      if (bestaetigen) {
+        setModus('anmelden');
+        setHinweis('Fast geschafft! Wir haben dir eine E-Mail geschickt. Tippe auf den Link darin und melde dich danach hier an.');
+      }
+    } else {
+      const f = await anmelden(email, passwort);
+      setLaeuft(false);
+      if (f) setFehler(f);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.seite}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
+          <LogoZeichen groesse={58} />
+          <Text style={styles.titel}>{neu ? 'Willkommen bei Happily Reloved' : 'Schön, dich wiederzusehen'}</Text>
+          <Text style={styles.untertitel}>
+            {neu ? 'Lege dein kostenloses Konto an, um zu favorisieren, zu chatten und zu verkaufen.' : 'Melde dich mit deiner E-Mail-Adresse an.'}
+          </Text>
+
+          {neu && (
+            <TextInput
+              style={styles.feld}
+              placeholder="Vorname"
+              placeholderTextColor={farben.grau}
+              value={name}
+              onChangeText={setName}
+              autoComplete="given-name"
+              textContentType="givenName"
+            />
+          )}
+          <TextInput
+            style={styles.feld}
+            placeholder="E-Mail-Adresse"
+            placeholderTextColor={farben.grau}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            autoComplete="email"
+            textContentType="emailAddress"
+          />
+          <TextInput
+            style={styles.feld}
+            placeholder={neu ? 'Passwort (mindestens 8 Zeichen)' : 'Passwort'}
+            placeholderTextColor={farben.grau}
+            value={passwort}
+            onChangeText={setPasswort}
+            secureTextEntry
+            autoComplete={neu ? 'new-password' : 'current-password'}
+            textContentType={neu ? 'newPassword' : 'password'}
+            onSubmitEditing={absenden}
+          />
+
+          {fehler && <Text style={styles.fehler}>{fehler}</Text>}
+          {hinweis && <Text style={styles.hinweis}>{hinweis}</Text>}
+
+          <Pressable style={[styles.knopf, laeuft && { opacity: 0.7 }]} onPress={absenden} disabled={laeuft}>
+            {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{neu ? 'Konto erstellen' : 'Anmelden'}</Text>}
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              setModus(neu ? 'anmelden' : 'registrieren');
+              setFehler(null);
+              setHinweis(null);
+            }}
+            style={styles.wechsel}
+          >
+            <Text style={styles.wechselText}>
+              {neu ? 'Du hast schon ein Konto? ' : 'Noch kein Konto? '}
+              <Text style={styles.link}>{neu ? 'Anmelden' : 'Registrieren'}</Text>
+            </Text>
+          </Pressable>
+
+          <View style={styles.trenner} />
+          <Pressable onPress={() => setGast(true)} style={styles.wechsel}>
+            <Text style={styles.gast}>Erst einmal ohne Konto umsehen</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  seite: { flex: 1, backgroundColor: farben.weiss },
+  inhalt: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12, alignItems: 'stretch' },
+  titel: { fontFamily: schrift.titel, fontSize: 28, lineHeight: 34, color: farben.bordeaux, textAlign: 'center', marginTop: 6 },
+  untertitel: { fontFamily: schrift.text, fontSize: 15, lineHeight: 21, color: farben.grau, textAlign: 'center', marginBottom: 8 },
+  feld: {
+    height: 52, borderRadius: 14, borderWidth: 1, borderColor: farben.linie, paddingHorizontal: 16,
+    fontSize: 16, fontFamily: schrift.text, color: farben.text, backgroundColor: farben.hintergrund,
+  },
+  fehler: { color: farben.warnung, fontSize: 14, fontFamily: schrift.text, textAlign: 'center' },
+  hinweis: { color: farben.salbeiText, backgroundColor: farben.salbeiHell, borderRadius: 12, padding: 12, fontSize: 14, lineHeight: 20, fontFamily: schrift.text },
+  knopf: { height: 52, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  knopfText: { color: farben.weiss, fontSize: 16, fontFamily: schrift.textMittel },
+  wechsel: { alignItems: 'center', padding: 6 },
+  wechselText: { fontSize: 14, color: farben.grau, fontFamily: schrift.text },
+  link: { color: farben.bordeaux, fontFamily: schrift.textMittel },
+  trenner: { height: 1, backgroundColor: farben.linie, marginVertical: 6 },
+  gast: { fontSize: 14, color: farben.grau, fontFamily: schrift.text, textDecorationLine: 'underline' },
+});

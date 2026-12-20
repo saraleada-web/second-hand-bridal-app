@@ -62,3 +62,10 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
 - `src/appZustand.tsx`: gemeinsame Daten und die Filter-Regeln
 - `src/groessen.ts`: Umrechnung der Größen DE / FR / IT / UK / US
 - `src/components/`: wiederverwendbare Bausteine (Knöpfe, Icons, Artikel-Kachel)
+
+## Supabase (Server)
+
+- `src/supabase.ts`: Verbindung (Projekt-Adresse + publishable key, beide öffentlich gedacht)
+- `src/konto.tsx`: Anmelden, Registrieren, Abmelden, Konto löschen, Profil
+- `src/components/Anmeldung.tsx`: Anmelde-/Registrier-Bildschirm nach dem Logo
+- `supabase/01_grundlage.sql`: Tabellen, Regeln und Foto-Speicher, im Supabase SQL Editor ausführen

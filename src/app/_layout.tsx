@@ -8,14 +8,29 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
+import { Anmeldung } from '../components/Anmeldung';
 import { AppZustandProvider } from '../appZustand';
 import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
 import { Rolle, Rollenwahl } from '../components/Rollenwahl';
+import { KontoProvider, useKonto } from '../konto';
 import { farben, schrift } from '../theme';
 
 // Den Startbildschirm mit dem Logo zeigen, bis die Schriften geladen sind.
 SplashScreen.preventAutoHideAsync();
+
+function LogoBild() {
+  return (
+    <View style={{ flex: 1, backgroundColor: farben.weiss, alignItems: 'center', justifyContent: 'center' }}>
+      <Image
+        source={require('../../assets/splash-icon.png')}
+        style={{ width: 260, height: 225 }}
+        resizeMode="contain"
+        accessibilityLabel="Happily Reloved, Preloved Bridal"
+      />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const [schriftenGeladen, fehler] = useFonts({
@@ -27,14 +42,6 @@ export default function RootLayout() {
 
   // Das Logo wird nur beim Öffnen der App gezeigt, gut 1,5 Sekunden lang.
   const [logoSichtbar, setLogoSichtbar] = useState(true);
-  // Begrüßung mit Sektgläsern. Im Prototyp bei jedem Start nach dem Logo,
-  // später nur einmal direkt nach der Registrierung.
-  const [begruessung, setBegruessung] = useState(false);
-  // Vorher die Frage: kaufen oder verkaufen? Davon hängt der Begrüßungstext ab.
-  const [rollenwahl, setRollenwahl] = useState(true);
-  const [rolle, setRolle] = useState<Rolle>('kaufen');
-  // Danach eine kurze Anleitung (Tippen in der Mitte geht weiter)
-  const [anleitung, setAnleitung] = useState(false);
 
   useEffect(() => {
     if (schriftenGeladen || fehler) {
@@ -46,18 +53,40 @@ export default function RootLayout() {
 
   if (!schriftenGeladen && !fehler) return null;
 
-  if (logoSichtbar) {
-    return (
-      <View style={{ flex: 1, backgroundColor: farben.weiss, alignItems: 'center', justifyContent: 'center' }}>
-        <Image
-          source={require('../../assets/splash-icon.png')}
-          style={{ width: 260, height: 225 }}
-          resizeMode="contain"
-          accessibilityLabel="Happily Reloved, Preloved Bridal"
-        />
-      </View>
-    );
-  }
+  return (
+    <KontoProvider>
+      {logoSichtbar ? <LogoBild /> : <Inhalt />}
+    </KontoProvider>
+  );
+}
+
+// Ablauf nach dem Logo:
+// nicht angemeldet → Anmelden/Registrieren (oder "ohne Konto umsehen")
+// neues Konto (noch keine Wahl gespeichert) → Kaufen oder Verkaufen? → Sektgläser → kurze Anleitung
+// schon bekanntes Konto → direkt in die App
+function Inhalt() {
+  const { laedt, session, profil, gast, rolleSpeichern } = useKonto();
+  const [rollenwahl, setRollenwahl] = useState(false);
+  const [rolle, setRolle] = useState<Rolle>('kaufen');
+  const [begruessung, setBegruessung] = useState(false);
+  const [anleitung, setAnleitung] = useState(false);
+  const [ablaufGezeigt, setAblaufGezeigt] = useState(false);
+
+  // Begrüßungs-Ablauf einmal starten: bei neuem Konto oder beim Umsehen ohne Konto
+  const brauchtAblauf = (!!session && !!profil && profil.rolle === null) || (!session && gast);
+  useEffect(() => {
+    if (brauchtAblauf && !ablaufGezeigt) {
+      setAblaufGezeigt(true);
+      setRollenwahl(true);
+    }
+  }, [brauchtAblauf, ablaufGezeigt]);
+  // Nach dem Abmelden soll ein neues Konto den Ablauf wieder sehen
+  useEffect(() => {
+    if (!session && !gast) setAblaufGezeigt(false);
+  }, [session, gast]);
+
+  if (laedt) return <LogoBild />;
+  if (!session && !gast) return <Anmeldung />;
 
   return (
     <AppZustandProvider>
@@ -88,6 +117,7 @@ export default function RootLayout() {
         sichtbar={rollenwahl}
         waehlen={(r) => {
           setRolle(r);
+          rolleSpeichern(r);
           setRollenwahl(false);
           // kurz warten, bis das erste Fenster zu ist (iOS öffnet sonst kein zweites Fenster)
           setTimeout(() => setBegruessung(true), 450);

@@ -9,10 +9,12 @@ import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { NeueMappe } from '../../components/NeueMappe';
 import { ALLE_DIENSTLEISTER } from '../../dienstleister';
+import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, favoritenDienstleister, mappen } = useAppZustand();
+  const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
 
@@ -37,14 +39,18 @@ export default function Profil() {
   for (let i = 0; i < kacheln.length; i += 2) kachelReihen.push(kacheln.slice(i, i + 2));
 
   // Konto löschen: Apple verlangt, dass man das direkt in der App kann.
-  // Im Prototyp gibt es noch kein echtes Konto; mit der Anmeldung (Supabase) werden dann alle Daten gelöscht.
+  // Löscht das Konto in Supabase; Profil, Anzeigen, Herzen und Chats verschwinden mit.
   const kontoLoeschen = () =>
     Alert.alert(
       'Konto wirklich löschen?',
       'Deine Anzeigen, Mappen, Favoriten und Nachrichten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.',
       [
         { text: 'Abbrechen', style: 'cancel' },
-        { text: 'Konto löschen', style: 'destructive', onPress: () => Alert.alert('Prototyp', 'Hier wird später dein Konto gelöscht. Im Prototyp gibt es noch kein Konto.') },
+        { text: 'Konto löschen', style: 'destructive', onPress: async () => {
+            if (!session) return Alert.alert('Kein Konto', 'Du siehst dich gerade ohne Konto um.');
+            const f = await kontoWirklichLoeschen();
+            if (f) Alert.alert('Das hat nicht geklappt', f);
+          } },
       ],
     );
 
@@ -60,12 +66,21 @@ export default function Profil() {
       <ScrollView contentContainerStyle={styles.inhalt}>
         <View style={styles.kopf}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>Ich</Text>
+            <Text style={styles.avatarText}>{profil?.name ? profil.name.charAt(0).toUpperCase() : 'Ich'}</Text>
           </View>
-          <View style={{ gap: 4 }}>
-            <Text style={styles.name}>Mein Profil</Text>
-            <Text style={styles.grau}>München</Text>
+          <View style={{ gap: 4, flex: 1 }}>
+            <Text style={styles.name}>{profil?.name || 'Mein Profil'}</Text>
+            <Text style={styles.grau} numberOfLines={1}>{session ? email : 'Ohne Konto (Vorschau)'}</Text>
           </View>
+          {session ? (
+            <Pressable onPress={() => abmelden()} style={styles.kontoKnopf}>
+              <Text style={styles.kontoKnopfText}>Abmelden</Text>
+            </Pressable>
+          ) : (
+            <Pressable onPress={() => setGast(false)} style={styles.kontoKnopf}>
+              <Text style={styles.kontoKnopfText}>Anmelden</Text>
+            </Pressable>
+          )}
         </View>
 
         <Pressable style={styles.anprobe} onPress={() => router.push('/anprobe')}>
@@ -177,6 +192,8 @@ export default function Profil() {
 
 
 const styles = StyleSheet.create({
+  kontoKnopf: { borderWidth: 1, borderColor: farben.linie, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  kontoKnopfText: { color: farben.bordeaux, fontSize: 13, fontFamily: schrift.textMittel },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   inhalt: { padding: 20, gap: 20, paddingBottom: PLATZ_FUER_LEISTE },
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 16 },
