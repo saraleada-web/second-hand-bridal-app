@@ -1,10 +1,31 @@
-// Begrüßung nach der Registrierung: zwei gefüllte Sektgläser stoßen an, dann ein Glückwunsch-Fenster.
+// Begrüßung nach der Registrierung (Text je nach Kaufen/Verkaufen): zwei gefüllte Sektgläser stoßen an, dann ein Glückwunsch-Fenster.
 // Im Prototyp gibt es noch keine Registrierung, darum erscheint die Begrüßung einmal nach dem Logo beim App-Start.
 // Mit der echten Anmeldung (Supabase) zeigen wir sie genau einmal, direkt nach der Registrierung.
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { farben, schrift } from '../theme';
+import type { Rolle } from './Rollenwahl';
+
+// Texte je nach Wahl am Anfang: Käuferin (heiratet bald) oder Verkäuferin (hat schon geheiratet)
+const TEXTE: Record<Rolle, { titel: string; absaetze: string[]; knopf: string }> = {
+  kaufen: {
+    titel: 'Herzlichen Glückwunsch, du heiratest!',
+    absaetze: [
+      'Schön, dass du da bist. Entdecke liebevoll getragene Brautkleider, Schuhe und Accessoires und finde dein Traumstück zu einem Bruchteil des Neupreises.',
+      'Sammle deine Favoriten, teile deine engere Auswahl mit deinen Bridesmaids und lass sie mit abstimmen.',
+    ],
+    knopf: 'Jetzt stöbern',
+  },
+  verkaufen: {
+    titel: 'Herzlichen Glückwunsch, du hast geheiratet!',
+    absaetze: [
+      'Dein Brautkleid, deine Brautschuhe oder Accessoires haben dich an deinem großen Tag begleitet. Jetzt dürfen sie eine andere Braut glücklich machen, und ganz nebenbei freut sich dein Sparschwein.',
+      'Stelle deine Lieblingsstücke in wenigen Schritten ein und schau zu, wie die ersten Herzen eintrudeln.',
+    ],
+    knopf: 'Jetzt einstellen',
+  },
+};
 
 function Sektglas() {
   return (
@@ -52,7 +73,8 @@ function Funkeln() {
   );
 }
 
-export function Begruessung({ sichtbar, schliessen }: { sichtbar: boolean; schliessen: () => void }) {
+export function Begruessung({ sichtbar, schliessen, rolle = 'kaufen' }: { sichtbar: boolean; schliessen: () => void; rolle?: Rolle }) {
+  const t = TEXTE[rolle];
   const hinein = useRef(new Animated.Value(0)).current; // Gläser kommen von der Seite
   const anstossen = useRef(new Animated.Value(0)).current; // kurzes Kippen beim Anstoßen
   const funkeln = useRef(new Animated.Value(0)).current;
@@ -115,15 +137,12 @@ export function Begruessung({ sichtbar, schliessen }: { sichtbar: boolean; schli
           ]}
           pointerEvents="box-none"
         >
-          <Text style={styles.titel}>Herzlichen Glückwunsch, du heiratest!</Text>
-          <Text style={styles.text}>
-            Schön, dass du da bist. Entdecke liebevoll getragene Brautkleider, Schuhe und Accessoires und finde dein Traumstück zu einem Bruchteil des Neupreises.
-          </Text>
-          <Text style={styles.text}>
-            Sammle deine Favoriten, teile deine engere Auswahl mit deinen Bridesmaids und lass sie mit abstimmen.
-          </Text>
+          <Text style={styles.titel}>{t.titel}</Text>
+          {t.absaetze.map((x) => (
+            <Text key={x} style={styles.text}>{x}</Text>
+          ))}
           <Pressable style={styles.knopf} onPress={schliessen}>
-            <Text style={styles.knopfText}>Jetzt stöbern</Text>
+            <Text style={styles.knopfText}>{t.knopf}</Text>
           </Pressable>
         </Animated.View>
       </View>
