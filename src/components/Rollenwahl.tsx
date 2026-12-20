@@ -40,7 +40,6 @@ export function Rollenwahl({ sichtbar, waehlen }: { sichtbar: boolean; waehlen: 
           <Text style={styles.frage}>Was führt dich zu uns?</Text>
           {karte('kaufen', 'Ich suche mein Traumkleid', 'Brautkleider, Schuhe und Accessoires in deiner Nähe entdecken')}
           {karte('verkaufen', 'Ich möchte verkaufen', 'Mein Brautkleid, meine Schuhe oder Accessoires weitergeben')}
-          <Text style={styles.hinweis}>Du kannst natürlich beides tun, jederzeit.</Text>
         </Animated.View>
       </View>
     </Modal>
@@ -60,5 +59,4 @@ const styles = StyleSheet.create({
   wahlGedrueckt: { borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
   wahlTitel: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
   wahlText: { fontFamily: schrift.text, fontSize: 14, lineHeight: 20, color: farben.grau },
-  hinweis: { fontFamily: schrift.text, fontSize: 13, color: farben.grau, marginTop: 6, textAlign: 'center' },
 });
