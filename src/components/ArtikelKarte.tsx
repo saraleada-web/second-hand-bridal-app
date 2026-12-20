@@ -24,7 +24,7 @@ export function ArtikelKarte({ artikel }: { artikel: Artikel }) {
   return (
     <>
     <Link href={`/artikel/${artikel.id}`} asChild>
-      <Pressable style={[styles.karte, artikel.status === 'verkauft' && styles.verkauft]} onLongPress={() => setMappenOffen(true)} delayLongPress={350}>
+      <Pressable style={StyleSheet.flatten([styles.karte, artikel.status === 'verkauft' && styles.verkauft])} onLongPress={() => setMappenOffen(true)} delayLongPress={350}>
         <View style={[styles.bild, { backgroundColor: artikel.bildFarbe }]}>
           {artikel.fotos?.length ? (
             <Image source={{ uri: artikel.fotos[0] }} style={StyleSheet.absoluteFill} />
