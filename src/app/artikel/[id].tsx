@@ -7,6 +7,7 @@ import { ArtikelZeichnung } from '../../components/Icons';
 import { LikePille } from '../../components/LikePille';
 import { MappenAuswahl } from '../../components/MappenAuswahl';
 import { PreisVorschlag } from '../../components/PreisVorschlag';
+import { PremiumFenster } from '../../components/PremiumFenster';
 import { preisText, schuhGroesseText } from '../../daten';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
@@ -14,11 +15,14 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben } = useAppZustand();
+  const [premiumOffen, setPremiumOffen] = useState(false);
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const [mappenOffen, setMappenOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
+  // Ohne Premium: pro Woche nur zu einem neuen Artikel schreiben (siehe preise.ts)
+  const mitPremiumPruefung = (weiter: () => void) => (a && darfSchreiben(a.id) ? weiter() : setPremiumOffen(true));
 
   // Sicherheitsnetz: auch per Link nie etwas außerhalb der Höchstgrenze zeigen.
   if (!a || a.km > MAX_UMKREIS_KM) {
@@ -223,26 +227,27 @@ export default function ArtikelDetail() {
           <Text style={[styles.grau, { flex: 1, textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Dieser Artikel ist leider schon verkauft.' : 'Dieser Artikel ist gerade reserviert.'}
           </Text>
-          <Pressable style={styles.knopf} onPress={() => router.push(`/chat/${gespraechOeffnen(a.id)}`)}>
+          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${gespraechOeffnen(a.id)}`))}>
             <Text style={styles.knopfText}>Nachricht</Text>
           </Pressable>
         </View>
       ) : (
         <View style={[styles.fuss, { flexDirection: 'column' }]}>
-          <Pressable style={styles.reservieren} onPress={() => router.push(`/chat/${reservierungAnfragen(a.id)}`)}>
+          <Pressable style={styles.reservieren} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${reservierungAnfragen(a.id)}`))}>
             <Text style={styles.reservierenText}>📌 Reservierung anfragen</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => setVorschlagOffen(true)}>
+          <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => mitPremiumPruefung(() => setVorschlagOffen(true))}>
             <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Preis vorschlagen</Text>
           </Pressable>
-          <Pressable style={styles.knopf} onPress={() => router.push(`/chat/${gespraechOeffnen(a.id)}`)}>
+          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${gespraechOeffnen(a.id)}`))}>
             <Text style={styles.knopfText}>Nachricht</Text>
           </Pressable>
           </View>
         </View>
       )}
       <MappenAuswahl artikelId={a.id} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
+      <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="nachricht" />
       <PreisVorschlag
         artikel={a}
         sichtbar={vorschlagOffen}

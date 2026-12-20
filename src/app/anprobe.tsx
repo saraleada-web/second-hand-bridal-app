@@ -9,6 +9,7 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useAppZustand } from '../appZustand';
 import { ArtikelMini } from '../components/ArtikelMini';
 import { ArtikelZeichnung } from '../components/Icons';
+import { PremiumFenster } from '../components/PremiumFenster';
 import { Artikel } from '../daten';
 import { farben, schrift } from '../theme';
 
@@ -18,7 +19,8 @@ function anprobierbar(a: Artikel) {
 }
 
 export default function Anprobe() {
-  const { alleArtikel, favoriten, mappen } = useAppZustand();
+  const { alleArtikel, favoriten, mappen, premium } = useAppZustand();
+  const [premiumOffen, setPremiumOffen] = useState(false);
   // Kommt man über ••• aus einem Ordner, ist der Artikel schon ausgewählt
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
@@ -61,6 +63,26 @@ export default function Anprobe() {
       setFoto(r.assets[0].uri);
       setErgebnis(false);
     }
+  }
+
+  // Die virtuelle Anprobe gibt es nur mit Premium
+  if (!premium) {
+    return (
+      <ScrollView contentContainerStyle={styles.inhalt}>
+        <View style={styles.premiumBox}>
+          <Text style={{ fontSize: 40 }}>✨</Text>
+          <Text style={styles.premiumTitel}>Sieh dich schon im Traumkleid</Text>
+          <Text style={[styles.text, { textAlign: 'center' }]}>
+            Lade ein Foto von dir hoch und probiere Brautkleider, Schuhe, Schleier und Schmuck aus deiner engeren Auswahl virtuell an.
+          </Text>
+          <Text style={styles.premiumEtikett}>PREMIUM</Text>
+          <Pressable style={styles.premiumKnopf} onPress={() => setPremiumOffen(true)}>
+            <Text style={styles.premiumKnopfText}>Premium ansehen</Text>
+          </Pressable>
+        </View>
+        <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="anprobe" />
+      </ScrollView>
+    );
   }
 
   return (
@@ -131,6 +153,14 @@ export default function Anprobe() {
 }
 
 const styles = StyleSheet.create({
+  premiumBox: {
+    alignItems: 'center', gap: 12, padding: 24, borderRadius: 22, backgroundColor: farben.bordeauxHell,
+    borderWidth: 1.5, borderColor: farben.gold, marginTop: 12,
+  },
+  premiumTitel: { fontFamily: schrift.titel, fontSize: 26, color: farben.bordeaux, textAlign: 'center' },
+  premiumEtikett: { fontFamily: schrift.textMittel, fontSize: 11, letterSpacing: 2.5, color: farben.gold },
+  premiumKnopf: { height: 52, alignSelf: 'stretch', borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  premiumKnopfText: { color: farben.weiss, fontSize: 16, fontFamily: schrift.textMittel },
   inhalt: { padding: 20, gap: 14, paddingBottom: 48 },
   text: { fontSize: 14, lineHeight: 20, color: farben.text },
   klein: { fontSize: 12, lineHeight: 17, color: farben.grau },

@@ -3,7 +3,7 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { aktionscodePruefen, GRATIS_TAGE, START_AKTION } from './preise';
+import { GRATIS_ARTIKEL_PRO_WOCHE } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -149,8 +149,6 @@ export type Standort =
   | { status: 'abgelehnt' }
   | { status: 'erlaubt'; breite: number; laenge: number; ort?: string };
 
-/** Mitgliedschaft: Gratis-Zeitraum ab dem ersten eingestellten Artikel, Verlängerung per Aktionscode */
-export type Mitgliedschaft = { start: number | null; gratisBis: number | null; code?: string };
 
 /**
  * Mappen (wie Pinnwände): "Engere Auswahl", eigene Mappen und gemeinsame Mappen mit Freundinnen.
@@ -214,9 +212,14 @@ type AppZustand = {
   nachrichtSenden: (gespraechId: string, text: string) => void;
   standort: Standort;
   setStandort: (s: Standort) => void;
-  mitgliedschaft: Mitgliedschaft;
-  /** Aktionscode einlösen. Gibt eine Meldung zurück (Erfolg oder Fehler). */
-  codeEinloesen: (code: string) => { ok: boolean; text: string };
+  /** Premium (einmalig, siehe preise.ts): unbegrenzt Nachrichten + virtuelle Anprobe */
+  premium: boolean;
+  /** Im Prototyp sofort freigeschaltet; echte Bezahlung kommt später (In-App-Kauf) */
+  premiumFreischalten: () => void;
+  /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Artikel nur GRATIS_ARTIKEL_PRO_WOCHE pro Woche */
+  darfSchreiben: (artikelId: string) => boolean;
+  /** Wann kann ich ohne Premium wieder einen neuen Artikel anfragen? (null = jetzt) */
+  naechsteGratisAnfrage: number | null;
   mappen: Mappe[];
   /** Neue Mappe anlegen. Gibt die Nummer der Mappe zurück. */
   mappeAnlegen: (name: string, gemeinsam: boolean, inhalt: MappenInhalt) => string;
@@ -342,7 +345,9 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
   const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
-  const [mitgliedschaft, setMitgliedschaft] = useState<Mitgliedschaft>({ start: null, gratisBis: null });
+  const [premium, setPremium] = useState(false);
+  // Zeitpunkte, an denen ich zu einem NEUEN Artikel die Verkäuferin angeschrieben habe
+  const [anfragen, setAnfragen] = useState<{ artikelId: string; zeit: number }[]>([]);
   const [mappen, setMappen] = useState<Mappe[]>(START_MAPPEN);
 
   const mappeAendern = (mappeId: string, f: (m: Mappe) => Mappe) =>
@@ -375,6 +380,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     if (da) return [alt, da.id];
     const artikel = alleArtikel.find((a) => a.id === artikelId);
     const neu: Gespraech = { id: neueId(), artikelId, mit: artikel?.verkaeuferin ?? 'Verkäuferin', nachrichten: [] };
+    setAnfragen((a) => [...a, { artikelId, zeit: Date.now() }]);
     return [[neu, ...alt], neu.id];
   }
 
@@ -388,8 +394,6 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       gefilterteArtikel: alleArtikel.filter((a) => a.status !== 'verkauft' && passtZumFilter(a, filter)).sort(nachRanking),
       artikelHinzufuegen: (a) => {
         const id = String(Date.now());
-        // Erster Artikel: der kostenlose Zeitraum beginnt
-        setMitgliedschaft((m) => (m.start ? m : { start: Date.now(), gratisBis: Date.now() + GRATIS_TAGE * TAG }));
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
         // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
@@ -466,17 +470,17 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         ),
       standort,
       setStandort,
-      mitgliedschaft,
-      codeEinloesen: (code) => {
-        if (mitgliedschaft.code) return { ok: false, text: 'Du hast schon einen Aktionscode eingelöst.' };
-        const stadt = aktionscodePruefen(code);
-        if (!stadt) return { ok: false, text: 'Dieser Code ist leider nicht gültig.' };
-        const basis = Math.max(mitgliedschaft.gratisBis ?? Date.now(), Date.now());
-        const bis = new Date(basis);
-        bis.setMonth(bis.getMonth() + START_AKTION.monate);
-        setMitgliedschaft((m) => ({ start: m.start ?? Date.now(), gratisBis: bis.getTime(), code: code.trim().toUpperCase() }));
-        return { ok: true, text: `Start-Aktion ${stadt}: ${START_AKTION.monate} Monate mehr gratis!` };
-      },
+      premium,
+      premiumFreischalten: () => setPremium(true),
+      darfSchreiben: (artikelId) =>
+        premium ||
+        gespraeche.some((g) => g.artikelId === artikelId) ||
+        anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG).length < GRATIS_ARTIKEL_PRO_WOCHE,
+      naechsteGratisAnfrage: (() => {
+        const letzte = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
+        if (letzte.length < GRATIS_ARTIKEL_PRO_WOCHE) return null;
+        return Math.min(...letzte.map((x) => x.zeit)) + 7 * TAG;
+      })(),
       mappen,
       mappeAnlegen: (name, gemeinsam, inhalt) => {
         const id = neueId();
@@ -538,7 +542,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, mitgliedschaft, mappen],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

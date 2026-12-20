@@ -3,7 +3,7 @@
 /** Hierhin gehen Support-Anfragen. PLATZHALTER (Sara 19.12.): durch die echte E-Mail ersetzen, sobald es sie gibt. */
 export const SUPPORT_EMAIL = 'support@happilyreloved.app';
 
-export const SUPPORT_THEMEN = ['Frage zu einem Artikel', 'Problem beim Verkaufen', 'Zahlung & Mitgliedschaft', 'Konto & Anmeldung', 'Etwas melden', 'Sonstiges'] as const;
+export const SUPPORT_THEMEN = ['Frage zu einem Artikel', 'Problem beim Verkaufen', 'Zahlung & Premium', 'Konto & Anmeldung', 'Etwas melden', 'Sonstiges'] as const;
 
 export const FAQ: { frage: string; antwort: string }[] = [
   {
@@ -12,7 +12,15 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Was kostet das Verkaufen?',
-    antwort: 'Die ersten 7 Tage sind kostenlos. Danach kostet die Mitgliedschaft 2,99 € pro Jahr und Konto. Einen Boost für mehr Sichtbarkeit kannst du zusätzlich buchen.',
+    antwort: 'Nichts. Das Einstellen deiner Artikel ist kostenlos. Wenn du möchtest, kannst du einen Artikel boosten: Er steht dann 7 Tage lang weiter oben und bekommt das Etikett „🚀 Boost“. Ein Boost kostet 2,99 € pro Artikel, egal ob Brautkleid, Schuhe oder Accessoire.',
+  },
+  {
+    frage: 'Was kostet das Stöbern und Kaufen?',
+    antwort: 'Stöbern ist kostenlos. Pro Woche kannst du zu einem Artikel kostenlos die Verkäuferin anschreiben, einen Preis vorschlagen oder eine Reservierung anfragen. Wenn du mehr Verkäuferinnen schreiben möchtest, schaltest du Premium frei.',
+  },
+  {
+    frage: 'Was ist Premium?',
+    antwort: 'Premium kostet einmalig 2,99 €, ohne Abo. Damit schreibst du unbegrenzt Verkäuferinnen an und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an.',
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',

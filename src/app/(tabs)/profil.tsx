@@ -8,12 +8,15 @@ import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { NeueMappe } from '../../components/NeueMappe';
+import { PremiumFenster } from '../../components/PremiumFenster';
+import { euro, PREMIUM_EURO } from '../../preise';
 import { ALLE_DIENSTLEISTER } from '../../dienstleister';
 import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
-  const { alleArtikel, favoriten, favoritenDienstleister, mappen } = useAppZustand();
+  const { alleArtikel, favoriten, favoritenDienstleister, mappen, premium } = useAppZustand();
+  const [premiumOffen, setPremiumOffen] = useState(false);
   const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
@@ -86,10 +89,20 @@ export default function Profil() {
         <Pressable style={styles.anprobe} onPress={() => router.push('/anprobe')}>
           <Text style={{ fontSize: 26 }}>✨</Text>
           <View style={{ flex: 1 }}>
-            <Text style={styles.anprobeTitel}>Virtuelle Anprobe</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={styles.anprobeTitel}>Virtuelle Anprobe</Text>
+              <Text style={styles.premiumEtikett}>PREMIUM</Text>
+            </View>
             <Text style={styles.grau}>Probiere Kleider und Accessoires auf einem Foto von dir an.</Text>
           </View>
           <Text style={styles.pfeil}>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.premiumZeile} onPress={() => setPremiumOffen(true)}>
+          <Text style={styles.premiumZeileText}>
+            {premium ? 'Premium ist aktiv ✓' : `Premium: virtuelle Anprobe und unbegrenzt Nachrichten, einmalig ${euro(PREMIUM_EURO)}`}
+          </Text>
+          <Text style={styles.pfeilGold}>›</Text>
         </Pressable>
 
         <View style={styles.tabs}>
@@ -179,6 +192,7 @@ export default function Profil() {
           <Text style={styles.loeschen}>Konto löschen</Text>
         </Pressable>
       </ScrollView>
+      <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} />
       <NeueMappe
         sichtbar={neueMappeOffen}
         schliessen={(id) => {
@@ -206,6 +220,16 @@ const styles = StyleSheet.create({
   tabAktiv: { backgroundColor: farben.weiss },
   tabText: { fontSize: 14, fontWeight: '600', color: farben.grau },
   leer: { color: farben.grau, fontSize: 14, textAlign: 'center', marginVertical: 16 },
+  premiumEtikett: {
+    fontSize: 10, letterSpacing: 1.5, color: farben.weiss, backgroundColor: farben.gold,
+    paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', fontFamily: schrift.textMittel,
+  },
+  premiumZeile: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14,
+    borderRadius: 14, borderWidth: 1, borderColor: farben.gold, backgroundColor: farben.goldHell,
+  },
+  premiumZeileText: { flex: 1, fontSize: 13, lineHeight: 18, color: farben.text, fontFamily: schrift.text },
+  pfeilGold: { fontSize: 20, color: farben.gold },
   anprobe: {
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16,
     backgroundColor: farben.bordeauxHell,
