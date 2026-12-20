@@ -45,9 +45,16 @@ export function Anmeldung() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
           <LogoZeichen groesse={58} />
-          <Text style={styles.titel}>{neu ? 'Willkommen bei Happily Reloved' : 'Schön, dich wiederzusehen'}</Text>
+          {neu ? (
+            <Text style={styles.titel}>
+              Willkommen bei{'\n'}
+              <Text style={styles.markenname}>Happily{'\u00A0'}Reloved</Text>
+            </Text>
+          ) : (
+            <Text style={styles.titel}>Schön, dich wiederzusehen</Text>
+          )}
           <Text style={styles.untertitel}>
-            {neu ? 'Lege dein kostenloses Konto an, um zu favorisieren, zu chatten und zu verkaufen.' : 'Melde dich mit deiner E-Mail-Adresse an.'}
+            {neu ? 'Lege ein kostenloses Konto an, um Second-Hand-Brautmode zu finden oder zu verkaufen.' : 'Melde dich mit deiner E-Mail-Adresse an.'}
           </Text>
 
           {neu && (
@@ -120,6 +127,7 @@ const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.weiss },
   inhalt: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12, alignItems: 'stretch' },
   titel: { fontFamily: schrift.titel, fontSize: 28, lineHeight: 34, color: farben.bordeaux, textAlign: 'center', marginTop: 6 },
+  markenname: { fontFamily: schrift.titel },
   untertitel: { fontFamily: schrift.text, fontSize: 15, lineHeight: 21, color: farben.grau, textAlign: 'center', marginBottom: 8 },
   feld: {
     height: 52, borderRadius: 14, borderWidth: 1, borderColor: farben.linie, paddingHorizontal: 16,
