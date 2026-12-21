@@ -8,6 +8,7 @@ import { istGeboostet, STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
+import { Glas } from '../../components/Glas';
 import { FilterIcon, SucheIcon } from '../../components/Icons';
 import { KATEGORIEN } from '../../daten';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
@@ -58,15 +59,17 @@ export default function Entdecken() {
           />
         </View>
         <Link href="/filter" asChild>
-          <Pressable style={styles.filterKnopf} accessibilityLabel="Filter öffnen">
-            <FilterIcon farbe={farben.weiss} />
+          <Pressable accessibilityLabel="Filter öffnen">
+            <Glas style={styles.filterKnopf} farbe="rgba(42,35,38,0.82)" interaktiv>
+              <FilterIcon farbe={farben.weiss} />
+            </Glas>
           </Pressable>
         </Link>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {(['Alle', ...KATEGORIEN] as const).map((k) => (
-          <Chip key={k} text={k} aktiv={filter.kategorie === k} onPress={() => setFilter({ kategorie: k })} />
+          <Chip key={k} text={k} glas aktiv={filter.kategorie === k} onPress={() => setFilter({ kategorie: k })} />
         ))}
       </ScrollView>
 
@@ -110,7 +113,7 @@ const styles = StyleSheet.create({
     borderRadius: 14, borderWidth: 1, borderColor: farben.linie, backgroundColor: farben.weiss,
   },
   sucheText: { flex: 1, fontSize: 15, color: farben.text },
-  filterKnopf: { width: 48, height: 48, borderRadius: 14, backgroundColor: farben.text, alignItems: 'center', justifyContent: 'center' },
+  filterKnopf: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   chips: { gap: 8 },
   titel: { fontSize: 22, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   anzahl: { fontSize: 13, color: farben.grau },

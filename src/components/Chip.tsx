@@ -3,12 +3,28 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { farben } from '../theme';
 import { AuswahlSymbol, hatSymbol } from './AuswahlSymbol';
+import { Glas } from './Glas';
 
 /** symbol: kleines Symbol (Farbtupfer, Stoff, Schuhspitze ...), wenn es zum Text eines passt. Mit false ausschalten. */
-type Props = { text: string; aktiv: boolean; onPress: () => void; rund?: boolean; symbol?: boolean };
+/** glas: Knopf in „Liquid Glass“-Optik (z. B. Kategorien in Entdecken) */
+type Props = { text: string; aktiv: boolean; onPress: () => void; rund?: boolean; symbol?: boolean; glas?: boolean };
 
-export function Chip({ text, aktiv, onPress, rund = true, symbol = true }: Props) {
+export function Chip({ text, aktiv, onPress, rund = true, symbol = true, glas = false }: Props) {
   const mitSymbol = symbol && hatSymbol(text);
+  if (glas) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: aktiv }}>
+        <Glas
+          style={[styles.glasChip, rund ? styles.rund : styles.eckig, mitSymbol && styles.mitSymbol]}
+          farbe={aktiv ? 'rgba(185,76,114,0.85)' : undefined}
+          interaktiv
+        >
+          {mitSymbol && <AuswahlSymbol text={text} aktiv={aktiv} />}
+          <Text style={[styles.text, aktiv && styles.textAktiv]}>{text}</Text>
+        </Glas>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       onPress={onPress}
@@ -32,6 +48,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  glasChip: { minHeight: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   rund: { borderRadius: 999 },
   mitSymbol: { flexDirection: 'row', gap: 8, paddingLeft: 10 },
   eckig: { borderRadius: 12, minWidth: 60 },
