@@ -8,15 +8,12 @@ import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { NeueMappe } from '../../components/NeueMappe';
-import { PremiumFenster } from '../../components/PremiumFenster';
-import { euro, PREMIUM_EURO } from '../../preise';
 import { ALLE_DIENSTLEISTER } from '../../dienstleister';
 import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, favoritenDienstleister, mappen, premium } = useAppZustand();
-  const [premiumOffen, setPremiumOffen] = useState(false);
   const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
@@ -72,7 +69,11 @@ export default function Profil() {
             <Text style={styles.avatarText}>{profil?.name ? profil.name.charAt(0).toUpperCase() : 'Ich'}</Text>
           </View>
           <View style={{ gap: 4, flex: 1 }}>
-            <Text style={styles.name}>{profil?.name || 'Mein Profil'}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={styles.name}>{profil?.name || 'Mein Profil'}</Text>
+              {/* Abzeichen nach dem Kauf von Premium */}
+              {premium && <Text style={styles.premiumEtikett}>✨ PREMIUM</Text>}
+            </View>
             <Text style={styles.grau} numberOfLines={1}>{session ? email : 'Ohne Konto (Vorschau)'}</Text>
           </View>
           {session ? (
@@ -98,12 +99,6 @@ export default function Profil() {
           <Text style={styles.pfeil}>›</Text>
         </Pressable>
 
-        <Pressable style={styles.premiumZeile} onPress={() => setPremiumOffen(true)}>
-          <Text style={styles.premiumZeileText}>
-            {premium ? 'Premium ist aktiv ✓' : `Premium: virtuelle Anprobe und unbegrenzt Nachrichten, einmalig ${euro(PREMIUM_EURO)}`}
-          </Text>
-          <Text style={styles.pfeilGold}>›</Text>
-        </Pressable>
 
         <View style={styles.tabs}>
           {(['anzeigen', 'mappen'] as const).map((t) => (
@@ -192,7 +187,6 @@ export default function Profil() {
           <Text style={styles.loeschen}>Konto löschen</Text>
         </Pressable>
       </ScrollView>
-      <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} />
       <NeueMappe
         sichtbar={neueMappeOffen}
         schliessen={(id) => {
