@@ -20,6 +20,8 @@ export function boosterPreis(_kategorie?: string): number {
 export const GRATIS_VERKAEUFERINNEN_PRO_WOCHE = 1;
 /** Premium: einmalige Gebühr (kein Abo). Schaltet unbegrenzt Nachrichten und die virtuelle Anprobe frei. */
 export const PREMIUM_EURO = 1.99;
+/** Virtuelle Anprobe: höchstens so viele Anproben pro Nutzerin und Tag (Sara, 21.12., wegen Kosten pro Bild). */
+export const ANPROBEN_PRO_TAG = 10;
 
 /** 2.99 → "2,99 €" */
 export function euro(betrag: number): string {

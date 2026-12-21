@@ -20,7 +20,7 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Was ist Premium?',
-    antwort: 'Premium kostet einmalig 1,99 €, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an.',
+    antwort: 'Premium kostet einmalig 1,99 €, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an, bis zu 10 Anproben pro Tag.',
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',

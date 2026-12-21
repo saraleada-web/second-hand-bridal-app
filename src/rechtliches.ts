@@ -2,7 +2,7 @@
 // ENTWURF: Vor dem Start bitte von einer Juristin / einem Juristen prüfen lassen
 // (z. B. über die WKO oder einen Online-Rechtstext-Dienst). Alles in [eckigen Klammern] ausfüllen.
 import { SUPPORT_EMAIL } from './hilfe';
-import { BOOSTER_TAGE, euro, BOOSTER_EURO, PREMIUM_EURO } from './preise';
+import { ANPROBEN_PRO_TAG, BOOSTER_TAGE, euro, BOOSTER_EURO, PREMIUM_EURO } from './preise';
 
 /** Angaben zur Betreiberin (Sara, 21.12.2026). Einzelunternehmen mit Sitz in Deutschland. */
 export const BETREIBERIN = {
@@ -43,7 +43,7 @@ export const AGB: Abschnitt[] = [
   { titel: '3. Dein Konto', text: 'Für Herzen, Nachrichten, Reservierungen und das Verkaufen brauchst du ein kostenloses Konto. Du musst mindestens 18 Jahre alt sein, richtige Angaben machen und dein Passwort geheim halten. Du kannst dein Konto jederzeit im Profil löschen.' },
   { titel: '4. Regeln für Anzeigen', text: 'Erlaubt ist nur gebrauchte Brautmode oder ungetragene Ware aus privatem Besitz, keine gewerbliche Neuware. Verboten sind Fälschungen, falsche Angaben, fremde Fotos ohne Erlaubnis sowie beleidigende, diskriminierende oder anstößige Inhalte. Du bist für deine Anzeigen verantwortlich und versicherst, dass du den Artikel verkaufen darfst.' },
   { titel: '5. Miteinander', text: 'Bitte bleib freundlich und ehrlich. Belästigung, Spam und Betrugsversuche sind verboten. Über „Melden“ und „Blockieren“ kannst du Anzeigen und Personen melden bzw. blockieren. Wir können Inhalte entfernen und Konten sperren, wenn gegen diese Regeln verstoßen wird.' },
-  { titel: '6. Preise', text: `Stöbern und Einstellen sind kostenlos. Ohne Premium kannst du pro Woche eine Verkäuferin anschreiben. Premium kostet einmalig ${euro(PREMIUM_EURO)} (kein Abo) und enthält unbegrenzt Nachrichten sowie die virtuelle Anprobe. Ein Boost kostet ${euro(BOOSTER_EURO)} pro Artikel für ${BOOSTER_TAGE} Tage. Bezahlt wird über den App Store bzw. Google Play.` },
+  { titel: '6. Preise', text: `Stöbern und Einstellen sind kostenlos. Ohne Premium kannst du pro Woche eine Verkäuferin anschreiben. Premium kostet einmalig ${euro(PREMIUM_EURO)} (kein Abo) und enthält unbegrenzt Nachrichten sowie die virtuelle Anprobe (bis zu ${ANPROBEN_PRO_TAG} Anproben pro Tag). Ein Boost kostet ${euro(BOOSTER_EURO)} pro Artikel für ${BOOSTER_TAGE} Tage. Bezahlt wird über den App Store bzw. Google Play.` },
   { titel: '7. Rücktrittsrecht bei digitalen Leistungen', text: 'Premium und Boost werden sofort nach dem Kauf freigeschaltet. Mit dem Kauf stimmst du ausdrücklich zu, dass wir vor Ablauf der Rücktrittsfrist beginnen, und nimmst zur Kenntnis, dass dein Rücktrittsrecht damit erlischt. Erstattungen richten sich nach den Regeln von Apple bzw. Google.' },
   { titel: '8. Haftung', text: 'Wir bemühen uns um einen zuverlässigen Betrieb, können aber keine ständige Verfügbarkeit garantieren. Für Inhalte und Geschäfte zwischen Nutzerinnen haften wir nicht, soweit gesetzlich zulässig. Die Haftung für Vorsatz, grobe Fahrlässigkeit und Personenschäden bleibt unberührt.' },
   { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt deutsches Recht.' },

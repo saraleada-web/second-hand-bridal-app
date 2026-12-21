@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { euro, PREMIUM_EURO } from '../preise';
+import { ANPROBEN_PRO_TAG, euro, PREMIUM_EURO } from '../preise';
 import { farben, schrift } from '../theme';
 
 export type PremiumGrund = 'nachricht' | 'anprobe' | 'info';
@@ -18,7 +18,7 @@ const LEISTUNGEN: { text: string; free: boolean; premium: boolean; hervorheben?:
   { text: 'Ordner und engere Auswahl mit deinen Bridesmaids teilen', free: true, premium: true },
   { text: '1 Verkäuferin pro Woche anschreiben', free: true, premium: true },
   { text: 'Unendlich viele Nachrichten an Verkäuferinnen', free: false, premium: true },
-  { text: 'Virtuelle Anprobe', free: false, premium: true, hervorheben: true },
+  { text: `Virtuelle Anprobe (bis zu ${ANPROBEN_PRO_TAG} pro Tag)`, free: false, premium: true, hervorheben: true },
 ];
 
 const UEBERSCHRIFT: Record<PremiumGrund, string> = {
