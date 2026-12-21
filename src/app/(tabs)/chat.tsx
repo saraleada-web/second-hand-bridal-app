@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
+import { Glas } from '../../components/Glas';
 import { ChatIcon } from '../../components/Icons';
 import { preisText } from '../../daten';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
@@ -54,25 +55,22 @@ export default function Chat() {
   const sparteKnopf = (wert: typeof sparte, text: string, anzahl: number) => {
     const aktiv = sparte === wert;
     return (
-      <Pressable style={[styles.sparte, aktiv && styles.sparteAktiv]} onPress={() => wechseln(wert)} accessibilityRole="tab" accessibilityState={{ selected: aktiv }}>
-        <Text style={[styles.sparteText, aktiv && styles.sparteTextAktiv]}>{text}</Text>
-        {anzahl > 0 && (
-          <View style={[styles.zahl, aktiv && styles.zahlAktiv]}>
-            <Text style={[styles.zahlText, aktiv && { color: farben.bordeaux }]}>{anzahl}</Text>
-          </View>
-        )}
+      <Pressable style={{ flex: 1 }} onPress={() => wechseln(wert)} accessibilityRole="tab" accessibilityState={{ selected: aktiv }}>
+        <Glas style={styles.sparte} farbe={aktiv ? 'rgba(185,76,114,0.85)' : undefined} interaktiv>
+          <Text style={[styles.sparteText, aktiv && styles.sparteTextAktiv]}>{text}</Text>
+          {anzahl > 0 && (
+            <View style={[styles.zahl, aktiv && styles.zahlAktiv]}>
+              <Text style={[styles.zahlText, aktiv && { color: farben.bordeaux }]}>{anzahl}</Text>
+            </View>
+          )}
+        </Glas>
       </Pressable>
     );
   };
 
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
-      {/* Zwei Sparten zum Wechseln */}
-      <View style={styles.sparten}>
-        {sparteKnopf('nachrichten', 'Nachrichten', ungelesenNachrichten)}
-        {sparteKnopf('benachrichtigungen', 'Benachrichtigungen', ungelesenBenachrichtigungen)}
-      </View>
-
+      <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.inhalt}>
         {sparte === 'nachrichten' ? (
           gespraeche.length > 0 ? (
@@ -126,6 +124,13 @@ export default function Chat() {
           <Leer titel="Noch keine Benachrichtigungen" text="Hier siehst du, wenn jemand deine Artikel favorisiert." />
         )}
       </ScrollView>
+
+      {/* Zwei Sparten zum Wechseln, schweben als Glas über der Liste */}
+      <View style={styles.sparten} pointerEvents="box-none">
+        {sparteKnopf('nachrichten', 'Nachrichten', ungelesenNachrichten)}
+        {sparteKnopf('benachrichtigungen', 'Benachrichtigungen', ungelesenBenachrichtigungen)}
+      </View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -144,14 +149,10 @@ function Leer({ titel, text }: { titel: string; text: string }) {
 
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
-  inhalt: { paddingHorizontal: 20, paddingTop: 6, gap: 10, paddingBottom: PLATZ_FUER_LEISTE, flexGrow: 1 },
+  inhalt: { paddingHorizontal: 20, paddingTop: 66, gap: 10, paddingBottom: PLATZ_FUER_LEISTE, flexGrow: 1 },
   // Sparten: zwei weiche Kapseln mit goldenem Rand statt Unterstrich
-  sparten: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10 },
-  sparte: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 42,
-    borderRadius: 21, borderWidth: 1, borderColor: farben.linie, backgroundColor: farben.weiss,
-  },
-  sparteAktiv: { backgroundColor: farben.bordeaux, borderColor: farben.bordeaux },
+  sparten: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 10 },
+  sparte: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 22 },
   sparteText: { fontFamily: schrift.textMittel, fontSize: 14, color: farben.grau },
   sparteTextAktiv: { color: farben.weiss },
   zahl: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
