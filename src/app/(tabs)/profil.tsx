@@ -55,7 +55,7 @@ export default function Profil() {
     );
 
   const appTeilen = () =>
-    Share.share({ message: 'Ich suche mein Brautkleid auf Happily Reloved. Lade dir die App herunter und such mit mir: https://happilyreloved.app' });
+    Share.share({ message: 'Ich suche mein Brautkleid auf Happily Reloved. Lade dir die App herunter und such mit mir: https://happily-reloved.com' });
 
   // Immer zwei Kacheln nebeneinander
   const reihen: (typeof liste)[] = [];
@@ -176,7 +176,7 @@ export default function Profil() {
             ['Häufige Fragen (FAQ)', '/faq'],
             ['Support kontaktieren', '/support'],
             ['Datenschutz (DSGVO)', '/datenschutz'],
-            ['Nutzungsbedingungen', '/agb'],
+            ['Nutzungsbedingungen (AGB)', '/agb'],
             ['Impressum', '/impressum'],
           ] as const).map(([text, ziel]) => (
             <Pressable key={ziel} style={styles.listenZeile} onPress={() => router.push(ziel)}>

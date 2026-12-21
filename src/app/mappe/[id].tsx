@@ -12,8 +12,8 @@ import { preisText } from '../../daten';
 import { farben, schrift } from '../../theme';
 
 // Platzhalter-Adresse: Die Abstimm-Seite im Internet (ohne App) kommt mit dem Server.
-const LINK_BASIS = 'https://happilyreloved.app/abstimmen/';
-const APP_LINK = 'https://happilyreloved.app';
+const LINK_BASIS = 'https://happily-reloved.com/abstimmen/';
+const APP_LINK = 'https://happily-reloved.com';
 
 export default function MappeSeite() {
   const { id } = useLocalSearchParams<{ id: string }>();

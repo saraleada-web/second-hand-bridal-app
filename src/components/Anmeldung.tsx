@@ -172,7 +172,7 @@ export function Anmeldung() {
           {neu && (
             <Text style={styles.rechtlich}>
               Mit „Konto erstellen“ akzeptierst du unsere{' '}
-              <Text style={styles.link} onPress={() => setRechtstext('agb')}>Nutzungsbedingungen</Text> und hast die{' '}
+              <Text style={styles.link} onPress={() => setRechtstext('agb')}>Nutzungsbedingungen (AGB)</Text> und hast die{' '}
               <Text style={styles.link} onPress={() => setRechtstext('datenschutz')}>Datenschutzerklärung</Text> gelesen.
             </Text>
           )}
@@ -200,7 +200,7 @@ export function Anmeldung() {
       <Modal visible={!!rechtstext} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setRechtstext(null)}>
         <View style={{ flex: 1, backgroundColor: farben.hintergrund }}>
           <View style={styles.modalKopf}>
-            <Text style={styles.modalTitel}>{rechtstext === 'agb' ? 'Nutzungsbedingungen' : 'Datenschutz'}</Text>
+            <Text style={styles.modalTitel}>{rechtstext === 'agb' ? 'Nutzungsbedingungen (AGB)' : 'Datenschutz'}</Text>
             <Text style={styles.link} onPress={() => setRechtstext(null)}>Fertig</Text>
           </View>
           <Rechtstext abschnitte={rechtstext === 'agb' ? AGB : DATENSCHUTZ} />

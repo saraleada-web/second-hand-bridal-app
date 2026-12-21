@@ -117,7 +117,7 @@ function Inhalt() {
         <Stack.Screen name="support" options={{ title: 'Support' }} />
         <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
         <Stack.Screen name="impressum" options={{ title: 'Impressum' }} />
-        <Stack.Screen name="agb" options={{ title: 'Nutzungsbedingungen' }} />
+        <Stack.Screen name="agb" options={{ title: 'Nutzungsbedingungen (AGB)' }} />
         <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
         <Stack.Screen name="passwort-neu" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />

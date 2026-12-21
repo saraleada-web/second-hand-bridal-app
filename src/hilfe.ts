@@ -1,7 +1,7 @@
 // Hilfe & Konto: Support-Adresse und FAQ. Hier einfach Fragen und Antworten ergänzen oder ändern.
 
 /** Hierhin gehen Support-Anfragen. PLATZHALTER (Sara 19.12.): durch die echte E-Mail ersetzen, sobald es sie gibt. */
-export const SUPPORT_EMAIL = 'support@happilyreloved.app';
+export const SUPPORT_EMAIL = 'info@happily-reloved.com';
 
 export const SUPPORT_THEMEN = ['Frage zu einem Artikel', 'Problem beim Verkaufen', 'Zahlung & Premium', 'Konto & Anmeldung', 'Etwas melden', 'Sonstiges'] as const;
 

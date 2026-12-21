@@ -6,11 +6,10 @@ import { BOOSTER_TAGE, euro, BOOSTER_EURO, PREMIUM_EURO } from './preise';
 
 /** Angaben zur Betreiberin (Sara, 21.12.2026). Einzelunternehmen mit Sitz in Deutschland. */
 export const BETREIBERIN = {
-  name: 'Sara Dalea (Einzelunternehmen)',
+  name: 'Sara Dalea',
   adresse: 'Münchener Straße 25B, 83395 Freilassing, Deutschland',
   email: SUPPORT_EMAIL,
-  /** Zweiter schneller Kontaktweg neben der E-Mail (Telefon oder Kontaktformular) */
-  telefon: '[Telefonnummer]',
+  website: 'www.happily-reloved.com',
   ustId: 'DE452061428',
 };
 
@@ -21,20 +20,20 @@ export const IMPRESSUM: Abschnitt[] = [
     titel: 'Angaben gemäß § 5 DDG',
     text: `${BETREIBERIN.name}\nMünchener Straße 25B\n83395 Freilassing\nDeutschland`,
   },
-  { titel: 'Kontakt', text: `E-Mail: ${BETREIBERIN.email}\nTelefon: ${BETREIBERIN.telefon}` },
+  { titel: 'Kontakt', text: `E-Mail: ${BETREIBERIN.email}` },
   { titel: 'Umsatzsteuer-Identifikationsnummer', text: `gemäß § 27a Umsatzsteuergesetz: ${BETREIBERIN.ustId}` },
   { titel: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', text: `Sara Dalea, ${BETREIBERIN.adresse}` },
   {
     titel: 'Verbraucherstreitbeilegung',
     text: 'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
   },
-    {
+  {
     titel: 'Inhalte von Nutzerinnen',
-    text: 'Anzeigen, Fotos und Nachrichten stammen von den Nutzerinnen selbst. Für deren Richtigkeit sind die jeweiligen Nutzerinnen verantwortlich. Wenn dir ein rechtswidriger Inhalt auffällt, melde ihn bitte direkt in der App („Anzeige melden“) oder per E-Mail.',
+    text: `Anzeigen, Fotos und Nachrichten stammen von den Nutzerinnen selbst. Für deren Richtigkeit sind die jeweiligen Nutzerinnen verantwortlich. Wenn dir ein rechtswidriger Inhalt auffällt, melde ihn bitte direkt in der App („Anzeige melden“) oder per E-Mail an ${BETREIBERIN.email}.`,
   },
   {
     titel: 'Dienstleister unter „Tipps“',
-    text: 'Die Einträge stammen aus öffentlich zugänglichen Quellen. Wenn du als Betrieb nicht aufgeführt werden möchtest oder etwas ändern willst, schreib uns, wir entfernen oder korrigieren den Eintrag umgehend.',
+    text: `Die Einträge stammen aus öffentlich zugänglichen Quellen. Wenn du als Betrieb nicht aufgeführt werden möchtest oder etwas ändern willst, schreib uns, wir entfernen oder korrigieren den Eintrag umgehend. Zusätzlich besteht die Möglichkeit, den Eintrag über unsere Webseite selbst zu pflegen oder zu löschen. Besuche hierfür unsere Webseite: ${BETREIBERIN.website} oder schreibe uns eine Nachricht an: ${BETREIBERIN.email}`,
   },
 ];
 
