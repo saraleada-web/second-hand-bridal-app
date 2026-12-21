@@ -483,10 +483,9 @@ export default function Verkaufen() {
           accessibilityState={{ checked: booster }}
         >
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.boosterTitel}>✨ Booster</Text>
+            <Text style={styles.boosterTitel}>✨ Booster (optional)</Text>
             <Text style={styles.boosterText}>
-              Dein Artikel steht {BOOSTER_TAGE} Tage lang bei der Suche von Käuferinnen weiter oben und bekommt das Etikett „🚀 Boost“.
-              Preis: {euro(boosterPreis(kategorie))} für {BOOSTER_TAGE} Tage (Bezahlung kommt später, im Prototyp kostenlos).
+              Das Einstellen deines Artikels ist kostenlos. Wenn du möchtest, kannst du ihn zusätzlich boosten: Für {euro(boosterPreis(kategorie))} erscheint er {BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“.
             </Text>
           </View>
           <View style={[styles.schalter, booster && styles.schalterAn]}>
