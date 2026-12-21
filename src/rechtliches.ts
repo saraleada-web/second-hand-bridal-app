@@ -1,0 +1,66 @@
+// Rechtliche Texte: Impressum, Nutzungsbedingungen (AGB) und Datenschutz.
+// ENTWURF: Vor dem Start bitte von einer Juristin / einem Juristen prüfen lassen
+// (z. B. über die WKO oder einen Online-Rechtstext-Dienst). Alles in [eckigen Klammern] ausfüllen.
+import { SUPPORT_EMAIL } from './hilfe';
+import { BOOSTER_TAGE, euro, BOOSTER_EURO, PREMIUM_EURO } from './preise';
+
+/** Angaben zur Betreiberin: HIER AUSFÜLLEN */
+export const BETREIBERIN = {
+  name: '[Vor- und Nachname bzw. Firmenname]',
+  adresse: '[Straße Hausnummer, PLZ Ort, Österreich]',
+  email: SUPPORT_EMAIL,
+  telefon: '[Telefonnummer, optional]',
+  uid: '[UID-Nummer, falls vorhanden]',
+  firmenbuch: '[Firmenbuchnummer und -gericht, falls eingetragen]',
+  behoerde: '[zuständige Gewerbebehörde, z. B. Magistrat Linz]',
+  kammer: '[Mitglied der WKO, Fachgruppe …, falls zutreffend]',
+};
+
+export type Abschnitt = { titel: string; text: string };
+
+export const IMPRESSUM: Abschnitt[] = [
+  {
+    titel: 'Medieninhaberin und Diensteanbieterin',
+    text: `${BETREIBERIN.name}\n${BETREIBERIN.adresse}\nE-Mail: ${BETREIBERIN.email}\nTelefon: ${BETREIBERIN.telefon}`,
+  },
+  { titel: 'Unternehmensgegenstand', text: 'Betrieb eines Online-Marktplatzes für gebrauchte Brautmode (Happily Reloved).' },
+  {
+    titel: 'Weitere Angaben',
+    text: `UID: ${BETREIBERIN.uid}\nFirmenbuch: ${BETREIBERIN.firmenbuch}\nGewerbebehörde: ${BETREIBERIN.behoerde}\nKammer: ${BETREIBERIN.kammer}`,
+  },
+  { titel: 'Grundlegende Richtung', text: 'Informationen und Anzeigen rund um gebrauchte Brautkleider, Brautschuhe und Accessoires sowie Dienstleister für Hochzeiten.' },
+  {
+    titel: 'Inhalte von Nutzerinnen',
+    text: 'Anzeigen, Fotos und Nachrichten stammen von den Nutzerinnen selbst. Für deren Richtigkeit sind die jeweiligen Nutzerinnen verantwortlich. Wenn dir ein rechtswidriger Inhalt auffällt, melde ihn bitte direkt in der App („Anzeige melden“) oder per E-Mail.',
+  },
+  {
+    titel: 'Dienstleister unter „Tipps“',
+    text: 'Die Einträge stammen aus öffentlich zugänglichen Quellen. Wenn du als Betrieb nicht aufgeführt werden möchtest oder etwas ändern willst, schreib uns, wir entfernen oder korrigieren den Eintrag umgehend.',
+  },
+];
+
+export const AGB: Abschnitt[] = [
+  { titel: '1. Worum es geht', text: `Happily Reloved ist ein Marktplatz, auf dem Privatpersonen gebrauchte Brautmode (Brautkleider, Brautschuhe, Schleier, Schmuck und Accessoires) anbieten und finden. Betreiberin ist ${BETREIBERIN.name}. Diese Bedingungen gelten für die Nutzung der App.` },
+  { titel: '2. Wir vermitteln nur', text: 'Kaufverträge kommen ausschließlich zwischen Verkäuferin und Käuferin zustande. Wir sind nicht Vertragspartei, prüfen Artikel nicht auf Echtheit, Zustand oder Größe und wickeln derzeit keine Zahlungen zwischen Nutzerinnen ab. Bitte schaut euch Artikel möglichst vor dem Kauf gemeinsam an.' },
+  { titel: '3. Dein Konto', text: 'Für Herzen, Nachrichten, Reservierungen und das Verkaufen brauchst du ein kostenloses Konto. Du musst mindestens 18 Jahre alt sein, richtige Angaben machen und dein Passwort geheim halten. Du kannst dein Konto jederzeit im Profil löschen.' },
+  { titel: '4. Regeln für Anzeigen', text: 'Erlaubt ist nur gebrauchte Brautmode oder ungetragene Ware aus privatem Besitz, keine gewerbliche Neuware. Verboten sind Fälschungen, falsche Angaben, fremde Fotos ohne Erlaubnis sowie beleidigende, diskriminierende oder anstößige Inhalte. Du bist für deine Anzeigen verantwortlich und versicherst, dass du den Artikel verkaufen darfst.' },
+  { titel: '5. Miteinander', text: 'Bitte bleib freundlich und ehrlich. Belästigung, Spam und Betrugsversuche sind verboten. Über „Melden“ und „Blockieren“ kannst du Anzeigen und Personen melden bzw. blockieren. Wir können Inhalte entfernen und Konten sperren, wenn gegen diese Regeln verstoßen wird.' },
+  { titel: '6. Preise', text: `Stöbern und Einstellen sind kostenlos. Ohne Premium kannst du pro Woche eine Verkäuferin anschreiben. Premium kostet einmalig ${euro(PREMIUM_EURO)} (kein Abo) und enthält unbegrenzt Nachrichten sowie die virtuelle Anprobe. Ein Boost kostet ${euro(BOOSTER_EURO)} pro Artikel für ${BOOSTER_TAGE} Tage. Bezahlt wird über den App Store bzw. Google Play.` },
+  { titel: '7. Rücktrittsrecht bei digitalen Leistungen', text: 'Premium und Boost werden sofort nach dem Kauf freigeschaltet. Mit dem Kauf stimmst du ausdrücklich zu, dass wir vor Ablauf der Rücktrittsfrist beginnen, und nimmst zur Kenntnis, dass dein Rücktrittsrecht damit erlischt. Erstattungen richten sich nach den Regeln von Apple bzw. Google.' },
+  { titel: '8. Haftung', text: 'Wir bemühen uns um einen zuverlässigen Betrieb, können aber keine ständige Verfügbarkeit garantieren. Für Inhalte und Geschäfte zwischen Nutzerinnen haften wir nicht, soweit gesetzlich zulässig. Die Haftung für Vorsatz, grobe Fahrlässigkeit und Personenschäden bleibt unberührt.' },
+  { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt österreichisches Recht. Zwingende Schutzvorschriften für Verbraucherinnen bleiben unberührt.' },
+  { titel: '10. Kontakt', text: `Fragen und Beschwerden: ${BETREIBERIN.email}` },
+];
+
+export const DATENSCHUTZ: Abschnitt[] = [
+  { titel: 'Wer ist verantwortlich?', text: `${BETREIBERIN.name}, ${BETREIBERIN.adresse}, E-Mail: ${BETREIBERIN.email}` },
+  { titel: 'Konto', text: 'Name und E-Mail-Adresse brauchen wir, um dein Konto zu führen (Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO). Dein Passwort wird nur verschlüsselt gespeichert.' },
+  { titel: 'Anzeigen und Fotos', text: 'Anzeigen mit Fotos, Beschreibung, Preis und Stadt sind für alle Nutzerinnen sichtbar, auch ohne Konto. Bitte zeig auf Fotos keine Gesichter oder persönlichen Daten, die du nicht teilen möchtest.' },
+  { titel: 'Herzen und Nachrichten', text: 'Wenn du einen Artikel favorisierst, sieht die Verkäuferin deinen Vornamen. Nachrichten, Preisvorschläge und Reservierungen sehen nur die beiden Beteiligten.' },
+  { titel: 'Standort', text: 'Deinen Standort fragen wir nur mit deiner Zustimmung ab (Art. 6 Abs. 1 lit. a DSGVO). Er bleibt auf deinem Handy und wird nur benutzt, um Entfernungen zu berechnen. Wir speichern ihn nicht. Alternativ kannst du deine Stadt selbst wählen.' },
+  { titel: 'Melden und Blockieren', text: 'Meldungen speichern wir, um Missbrauch zu prüfen und die Plattform sicher zu halten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Die gemeldete Person erfährt nicht, wer gemeldet hat.' },
+  { titel: 'Virtuelle Anprobe', text: 'Dein Foto für die Anprobe wird nur dafür verwendet, nicht veröffentlicht und auf Wunsch sofort gelöscht.' },
+  { titel: 'Dienstleister, die uns helfen', text: 'Unsere Datenbank, Anmeldung und Foto-Speicher laufen bei Supabase auf Servern in Frankfurt (EU). Käufe wickeln Apple bzw. Google ab. Die Karte nutzt den Kartendienst deines Handys. Mit allen bestehen die nötigen Verträge zur Auftragsverarbeitung.' },
+  { titel: 'Wie lange wir Daten speichern', text: 'Solange dein Konto besteht. Löschst du dein Konto, entfernen wir Profil, Anzeigen, Herzen und Nachrichten, außer wir müssen etwas gesetzlich aufbewahren (z. B. Rechnungen).' },
+  { titel: 'Deine Rechte', text: `Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Schreib uns an ${BETREIBERIN.email}. Du kannst dich auch bei der österreichischen Datenschutzbehörde beschweren (dsb.gv.at).` },
+];

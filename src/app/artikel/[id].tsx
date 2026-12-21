@@ -9,6 +9,7 @@ import { LikePille } from '../../components/LikePille';
 import { MappenAuswahl } from '../../components/MappenAuswahl';
 import { PreisVorschlag } from '../../components/PreisVorschlag';
 import { PremiumFenster } from '../../components/PremiumFenster';
+import { MeldenFenster } from '../../components/MeldenFenster';
 import { preisText, schuhGroesseText } from '../../daten';
 import { farben, MAX_UMKREIS_KM, schrift } from '../../theme';
 
@@ -16,7 +17,8 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben, personBlockieren } = useAppZustand();
+  const [meldenOffen, setMeldenOffen] = useState(false);
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const [mappenOffen, setMappenOffen] = useState(false);
@@ -29,13 +31,15 @@ export default function ArtikelDetail() {
     id
       .then((chatId) => router.push(`/chat/${chatId}`))
       .catch((e) => Alert.alert('Das hat leider nicht geklappt', e instanceof Error ? e.message : ''));
+  const anmeldenHinweis = (wofuer = 'Verkäuferinnen zu schreiben, Preise vorzuschlagen oder zu reservieren') =>
+    Alert.alert('Kostenloses Konto', `Um ${wofuer}, brauchst du ein kostenloses Konto.`, [
+      { text: 'Später', style: 'cancel' },
+      { text: 'Anmelden', onPress: () => setGast(false) },
+    ]);
   const mitPremiumPruefung = (weiter: () => void) => {
     // Ohne Konto: freundlich zur Anmeldung einladen (wie bei Vinted)
     if (!session) {
-      Alert.alert('Kostenloses Konto', 'Um Verkäuferinnen zu schreiben, Preise vorzuschlagen oder zu reservieren, brauchst du ein kostenloses Konto.', [
-        { text: 'Später', style: 'cancel' },
-        { text: 'Anmelden', onPress: () => setGast(false) },
-      ]);
+      anmeldenHinweis();
       return;
     }
     if (a && darfSchreiben(a.id)) weiter();
@@ -214,6 +218,36 @@ export default function ArtikelDetail() {
               <Text style={styles.grau}>Verkäuferin aus {a.ort}</Text>
             </View>
           </View>
+
+          {/* Melden und Blockieren (verlangen Apple und Google) */}
+          {a.verkaeuferin !== 'Ich' && (
+            <View style={styles.meldenZeile}>
+              <Text style={styles.meldenLink} onPress={() => (session ? setMeldenOffen(true) : anmeldenHinweis())}>Anzeige melden</Text>
+              {a.echt && a.verkaeuferinId && (
+                <Text
+                  style={styles.meldenLink}
+                  onPress={() =>
+                    session
+                      ? Alert.alert(`${a.verkaeuferin} blockieren?`, 'Du siehst ihre Anzeigen nicht mehr, und sie kann dir nicht mehr schreiben.', [
+                          { text: 'Abbrechen', style: 'cancel' },
+                          {
+                            text: 'Blockieren',
+                            style: 'destructive',
+                            onPress: async () => {
+                              const f = await personBlockieren(a.verkaeuferinId!);
+                              if (f) Alert.alert('Das hat leider nicht geklappt', f);
+                              else router.back();
+                            },
+                          },
+                        ])
+                      : anmeldenHinweis()
+                  }
+                >
+                  Verkäuferin blockieren
+                </Text>
+              )}
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -265,6 +299,7 @@ export default function ArtikelDetail() {
         </View>
       )}
       <MappenAuswahl artikelId={a.id} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
+      <MeldenFenster sichtbar={meldenOffen} schliessen={() => setMeldenOffen(false)} titel="Anzeige melden" artikelId={a.echt ? a.id : undefined} personId={a.verkaeuferinId} />
       <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="nachricht" />
       <PreisVorschlag
         artikel={a}
@@ -298,6 +333,8 @@ function Abschnitt({ titel, children }: { titel: string; children: React.ReactNo
 }
 
 const styles = StyleSheet.create({
+  meldenZeile: { flexDirection: 'row', justifyContent: 'center', gap: 20, paddingVertical: 8 },
+  meldenLink: { fontSize: 13, color: farben.grau, textDecorationLine: 'underline' },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   leer: { flex: 1, padding: 24, justifyContent: 'center' },
   bild: { height: 320, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },

@@ -1,10 +1,12 @@
 // Anmelden oder Registrieren (mit E-Mail und Passwort), direkt nach dem Logo.
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKonto } from '../konto';
 import { farben, schrift } from '../theme';
 import { LogoZeichen } from './Logo';
+import { AGB, DATENSCHUTZ } from '../rechtliches';
+import { Rechtstext } from './Rechtstext';
 
 export function Anmeldung() {
   const { anmelden, registrieren, setGast, passwortVergessen } = useKonto();
@@ -17,6 +19,7 @@ export function Anmeldung() {
   const [laeuft, setLaeuft] = useState(false);
 
   const neu = modus === 'registrieren';
+  const [rechtstext, setRechtstext] = useState<'agb' | 'datenschutz' | null>(null);
 
   // Passwort vergessen: E-Mail mit Link anfordern. Der Link öffnet die App, dort wählt man ein neues Passwort.
   const linkAnfordern = async () => {
@@ -166,6 +169,14 @@ export function Anmeldung() {
             {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{neu ? 'Konto erstellen' : 'Anmelden'}</Text>}
           </Pressable>
 
+          {neu && (
+            <Text style={styles.rechtlich}>
+              Mit „Konto erstellen“ akzeptierst du unsere{' '}
+              <Text style={styles.link} onPress={() => setRechtstext('agb')}>Nutzungsbedingungen</Text> und hast die{' '}
+              <Text style={styles.link} onPress={() => setRechtstext('datenschutz')}>Datenschutzerklärung</Text> gelesen.
+            </Text>
+          )}
+
           <Pressable
             onPress={() => {
               setModus(neu ? 'anmelden' : 'registrieren');
@@ -186,6 +197,15 @@ export function Anmeldung() {
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Modal visible={!!rechtstext} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setRechtstext(null)}>
+        <View style={{ flex: 1, backgroundColor: farben.hintergrund }}>
+          <View style={styles.modalKopf}>
+            <Text style={styles.modalTitel}>{rechtstext === 'agb' ? 'Nutzungsbedingungen' : 'Datenschutz'}</Text>
+            <Text style={styles.link} onPress={() => setRechtstext(null)}>Fertig</Text>
+          </View>
+          <Rechtstext abschnitte={rechtstext === 'agb' ? AGB : DATENSCHUTZ} />
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -207,6 +227,9 @@ const styles = StyleSheet.create({
   wechsel: { alignItems: 'center', padding: 6 },
   wechselText: { fontSize: 14, color: farben.grau, fontFamily: schrift.text },
   link: { color: farben.bordeaux, fontFamily: schrift.textMittel },
+  rechtlich: { fontSize: 12, lineHeight: 17, color: farben.grau, textAlign: 'center', fontFamily: schrift.text },
+  modalKopf: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: farben.linie },
+  modalTitel: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
   trenner: { height: 1, backgroundColor: farben.linie, marginVertical: 6 },
   gast: { fontSize: 14, color: farben.grau, fontFamily: schrift.text, textDecorationLine: 'underline' },
 });

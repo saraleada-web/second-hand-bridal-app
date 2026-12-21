@@ -7,6 +7,7 @@ import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, stat
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
 import { standortHolen } from './standort';
+import { blockieren as blockierenSpeichern, blockierteLaden } from './sicherheit';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE } from './preise';
@@ -157,6 +158,8 @@ export type Gespraech = {
   /** true = ich bin die Verkäuferin in diesem Chat */
   ichVerkaufe?: boolean;
   verkaeuferinId?: string;
+  /** Konto-Nummer der anderen Person im Chat */
+  andereId?: string;
   /** wann der Chat begonnen wurde (ms) */
   erstellt?: number;
 };
@@ -231,6 +234,8 @@ type AppZustand = {
   gespraeche: Gespraech[];
   /** Chat zum Artikel öffnen (oder anlegen). Gibt die Chat-Nummer zurück. */
   gespraechOeffnen: (artikelId: string) => Promise<string>;
+  /** Person blockieren: ihre Anzeigen und Chats verschwinden, sie kann nicht mehr schreiben */
+  personBlockieren: (personId: string) => Promise<string | null>;
   /** Echte Chats neu aus Supabase laden */
   gespraecheNeuLaden: () => Promise<void>;
   /** Preisvorschlag schicken: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
@@ -424,7 +429,12 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   // Echte Anzeigen laden; die Beispiele (ohne "echt") bleiben dahinter stehen
   const anzeigenNeuLaden = useCallback(async () => {
     setLaedtAnzeigen(true);
-    const { artikel: echte, meineHerzen, herzenFuerMich: herzen } = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    const [{ artikel: alleEchten, meineHerzen, herzenFuerMich: herzen }, blockiert] = await Promise.all([
+      anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge }),
+      meineId ? blockierteLaden() : Promise.resolve([] as string[]),
+    ]);
+    // Anzeigen von blockierten Personen nicht zeigen
+    const echte = alleEchten.filter((a) => !a.verkaeuferinId || !blockiert.includes(a.verkaeuferinId));
     setHerzenFuerMich(herzen);
     const echteIds = new Set(echte.map((a) => a.id));
     setAlleArtikel((alt) => [...echte, ...alt.filter((a) => !a.echt)]);
@@ -444,7 +454,8 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
 
   // Echte Chats laden und bei neuen Nachrichten sofort aktualisieren
   const gespraecheNeuLaden = useCallback(async () => {
-    const echte = meineId ? await gespraecheLaden(meineId) : [];
+    const [geladen, blockiert] = meineId ? await Promise.all([gespraecheLaden(meineId), blockierteLaden()]) : [[], []];
+    const echte = geladen.filter((g) => !g.andereId || !blockiert.includes(g.andereId));
     setGespraeche((alt) => [...echte, ...alt.filter((g) => !g.echt)]);
   }, [meineId]);
 
@@ -574,6 +585,11 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       ungelesenBenachrichtigungen: mitteilungen.filter((m) => !m.gelesen).length,
       gespraeche,
       gespraecheNeuLaden,
+      personBlockieren: async (personId) => {
+        const fehler = await blockierenSpeichern(personId);
+        if (!fehler) await Promise.all([anzeigenNeuLaden(), gespraecheNeuLaden()]);
+        return fehler;
+      },
       gespraechOeffnen: async (artikelId) => {
         const echtId = await echterChat(artikelId);
         if (echtId) {

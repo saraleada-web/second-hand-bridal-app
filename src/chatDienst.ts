@@ -67,6 +67,7 @@ export async function gespraecheLaden(meineId: string): Promise<Gespraech[]> {
       echt: true,
       ichVerkaufe,
       verkaeuferinId: g.verkaeuferin_id,
+      andereId: ichVerkaufe ? g.kaeuferin_id : g.verkaeuferin_id,
       erstellt: new Date(g.erstellt_am).getTime(),
     };
   });

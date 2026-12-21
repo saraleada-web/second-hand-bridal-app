@@ -1,17 +1,19 @@
 // Ein Chat zu einem Artikel: Nachrichten und Preisvorschläge, die angenommen oder abgelehnt werden können.
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Nachricht, useAppZustand } from '../../appZustand';
 import { preisText } from '../../daten';
+import { MeldenFenster } from '../../components/MeldenFenster';
 import { farben, schrift } from '../../theme';
 
 const STATUS_TEXT = { offen: 'Wartet auf Antwort', angenommen: 'Angenommen ✓', abgelehnt: 'Abgelehnt' } as const;
 
 export default function ChatVerlauf() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten, reservierungBeantworten, chatGelesen } = useAppZustand();
+  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten, reservierungBeantworten, chatGelesen, personBlockieren } = useAppZustand();
+  const [meldenOffen, setMeldenOffen] = useState(false);
   const [text, setText] = useState('');
   const g = gespraeche.find((x) => x.id === id);
   const artikel = alleArtikel.find((a) => a.id === g?.artikelId);
@@ -100,7 +102,48 @@ export default function ChatVerlauf() {
 
   return (
     <SafeAreaView style={styles.seite} edges={['bottom']}>
-      <Stack.Screen options={{ title: g.mit }} />
+      <Stack.Screen
+        options={{
+          title: g.mit,
+          // ••• oben rechts: Person melden oder blockieren
+          headerRight: () => (
+            <Pressable
+              hitSlop={10}
+              accessibilityLabel="Mehr"
+              onPress={() =>
+                Alert.alert(g.mit, undefined, [
+                  { text: 'Melden', onPress: () => setMeldenOffen(true) },
+                  ...(g.echt && g.andereId
+                    ? [
+                        {
+                          text: 'Blockieren',
+                          style: 'destructive' as const,
+                          onPress: () =>
+                            Alert.alert(`${g.mit} blockieren?`, 'Ihr könnt euch dann nicht mehr schreiben, und du siehst ihre Anzeigen nicht mehr.', [
+                              { text: 'Abbrechen', style: 'cancel' },
+                              {
+                                text: 'Blockieren',
+                                style: 'destructive',
+                                onPress: async () => {
+                                  const f = await personBlockieren(g.andereId!);
+                                  if (f) Alert.alert('Das hat leider nicht geklappt', f);
+                                  else router.back();
+                                },
+                              },
+                            ]),
+                        },
+                      ]
+                    : []),
+                  { text: 'Abbrechen', style: 'cancel' },
+                ])
+              }
+            >
+              <Text style={{ fontSize: 22, color: farben.bordeaux, paddingHorizontal: 4 }}>•••</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <MeldenFenster sichtbar={meldenOffen} schliessen={() => setMeldenOffen(false)} titel={`${g.mit} melden`} personId={g.andereId} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <View style={styles.artikel}>
           <Text style={styles.fett} numberOfLines={1}>{artikel.titel}</Text>

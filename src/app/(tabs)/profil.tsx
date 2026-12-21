@@ -176,6 +176,8 @@ export default function Profil() {
             ['Häufige Fragen (FAQ)', '/faq'],
             ['Support kontaktieren', '/support'],
             ['Datenschutz (DSGVO)', '/datenschutz'],
+            ['Nutzungsbedingungen', '/agb'],
+            ['Impressum', '/impressum'],
           ] as const).map(([text, ziel]) => (
             <Pressable key={ziel} style={styles.listenZeile} onPress={() => router.push(ziel)}>
               <Text style={styles.listenText}>{text}</Text>
