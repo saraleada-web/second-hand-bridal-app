@@ -95,7 +95,7 @@ async function fotoHochladen(meineId: string, artikelId: string, uri: string, na
   const typ = antwort.headers.get('content-type') || 'image/jpeg';
   const endung = typ.includes('png') ? 'png' : typ.includes('heic') ? 'heic' : 'jpg';
   const pfad = `${meineId}/${artikelId}/${name}.${endung}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(pfad, daten, { contentType: typ, upsert: true });
+  const { error } = await supabase.storage.from(BUCKET).upload(pfad, daten, { contentType: typ, upsert: false });
   if (error) throw new Error(error.message);
   return supabase.storage.from(BUCKET).getPublicUrl(pfad).data.publicUrl;
 }

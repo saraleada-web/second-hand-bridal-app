@@ -132,9 +132,6 @@ export function FotoAuswahl({ fotos, aendern, hintergruende = {}, hintergruendeA
           <Pressable key={uri + i} onPress={() => fotoAntippen(i)}>
             <Image source={{ uri }} style={styles.foto} />
             {i === 0 && <Text style={styles.titelbild}>Titelbild</Text>}
-            {hintergruende[uri] && hintergruende[uri] !== 'Original' && (
-              <Text style={styles.hgMarke}>{hintergruende[uri]}</Text>
-            )}
             <Pressable onPress={() => entfernen(i)} hitSlop={8} style={styles.weg} accessibilityLabel="Foto entfernen">
               <Text style={styles.wegText}>×</Text>
             </Pressable>
