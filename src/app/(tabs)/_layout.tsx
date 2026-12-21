@@ -5,8 +5,9 @@ import { useAppZustand } from '../../appZustand';
 import { farben, schrift } from '../../theme';
 
 export default function TabsLayout() {
-  const { mitteilungen } = useAppZustand();
-  const ungelesen = mitteilungen.filter((m) => !m.gelesen).length;
+  // Kleine Zahl am Chat-Knopf: ungelesene Nachrichten + Benachrichtigungen
+  const { ungelesenNachrichten, ungelesenBenachrichtigungen } = useAppZustand();
+  const ungelesen = ungelesenNachrichten + ungelesenBenachrichtigungen;
   return (
     <Tabs
       screenOptions={{

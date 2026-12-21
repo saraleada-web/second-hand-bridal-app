@@ -11,6 +11,9 @@ export const BEISPIELE_ZEIGEN = true;
 
 const BUCKET = 'artikel-fotos';
 
+/** Benachrichtigung „X hat deinen Artikel favorisiert“ */
+export type HerzMitteilung = { id: string; artikelId: string; text: string; zeit: number };
+
 type Zeile = {
   id: string;
   verkaeuferin_id: string;
@@ -30,7 +33,7 @@ type Zeile = {
   boost_bis: string | null;
   erstellt_am: string;
   profile: { name: string } | null;
-  likes: { nutzerin_id: string }[] | null;
+  likes: { nutzerin_id: string; erstellt_am: string; profile: { name: string } | null }[] | null;
 };
 
 // Diese Felder stehen in eigenen Spalten, alles andere kommt in "details"
@@ -79,22 +82,37 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
 export async function anzeigenLaden(
   meineId: string | null,
   mitte: { breite: number; laenge: number },
-): Promise<{ artikel: Artikel[]; meineHerzen: string[] }> {
+): Promise<{ artikel: Artikel[]; meineHerzen: string[]; herzenFuerMich: HerzMitteilung[] }> {
   const { data, error } = await supabase
     .from('artikel')
     // "!verkaeuferin_id" sagt Supabase, welche Verbindung gemeint ist: Profil und Artikel hängen
     // auch über Herzen und Chats zusammen, ohne Hinweis wäre die Abfrage nicht eindeutig.
-    .select('*, profile!verkaeuferin_id(name), likes(nutzerin_id)')
+    .select('*, profile!verkaeuferin_id(name), likes(nutzerin_id, erstellt_am, profile!nutzerin_id(name))')
     .order('erstellt_am', { ascending: false })
     .limit(500);
   if (error || !data) {
     console.log('Anzeigen laden fehlgeschlagen:', error?.message);
-    return { artikel: [], meineHerzen: [] };
+    return { artikel: [], meineHerzen: [], herzenFuerMich: [] };
   }
   const zeilen = data as unknown as Zeile[];
   return {
     artikel: zeilen.map((z) => zuArtikel(z, meineId, mitte)),
     meineHerzen: meineId ? zeilen.filter((z) => (z.likes ?? []).some((l) => l.nutzerin_id === meineId)).map((z) => z.id) : [],
+    // Benachrichtigungen: wer hat meine Artikel favorisiert?
+    herzenFuerMich: meineId
+      ? zeilen
+          .filter((z) => z.verkaeuferin_id === meineId)
+          .flatMap((z) =>
+            (z.likes ?? [])
+              .filter((l) => l.nutzerin_id !== meineId)
+              .map((l) => ({
+                id: `herz-${z.id}-${l.nutzerin_id}`,
+                artikelId: z.id,
+                text: `${l.profile?.name || 'Jemand'} hat „${z.titel}“ favorisiert ♡`,
+                zeit: new Date(l.erstellt_am).getTime(),
+              })),
+          )
+      : [],
   };
 }
 

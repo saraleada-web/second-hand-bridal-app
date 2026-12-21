@@ -1,8 +1,9 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
-import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, statusSpeichern } from './anzeigen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, AppState } from 'react-native';
+import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern } from './anzeigen';
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
@@ -216,8 +217,15 @@ type AppZustand = {
   dienstleisterFavoritUmschalten: (id: string) => void;
   /** Anzahl Herzen: die der anderen plus meins */
   likeAnzahl: (a: Artikel) => number;
+  /** Benachrichtigungen (z. B. wer meine Artikel favorisiert hat), neueste zuerst */
   mitteilungen: Mitteilung[];
   mitteilungenGelesen: () => void;
+  /** Hat der Chat eine neue Nachricht, die ich noch nicht gelesen habe? */
+  chatUngelesen: (g: Gespraech) => boolean;
+  /** Chat geöffnet: alles darin gilt als gelesen */
+  chatGelesen: (gespraechId: string) => void;
+  ungelesenNachrichten: number;
+  ungelesenBenachrichtigungen: number;
   gespraeche: Gespraech[];
   /** Chat zum Artikel öffnen (oder anlegen). Gibt die Chat-Nummer zurück. */
   gespraechOeffnen: (artikelId: string) => Promise<string>;
@@ -366,7 +374,31 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [favoriten, setFavoriten] = useState<string[]>([]);
   const [favoritenDienstleister, setFavoritenDienstleister] = useState<string[]>([]);
   const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
-  const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
+  const [demoMitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
+  const [herzenFuerMich, setHerzenFuerMich] = useState<HerzMitteilung[]>([]);
+  // Gelesen-Stand: wird auf dem Handy gespeichert, damit er nach dem Neustart noch stimmt
+  const [chatGelesenBis, setChatGelesenBis] = useState<Record<string, number>>({});
+  const [benachrichtigungenGelesenBis, setBenachrichtigungenGelesenBis] = useState(0);
+  useEffect(() => {
+    AsyncStorage.multiGet(['chat-gelesen', 'benachrichtigungen-gelesen']).then(([[, chats], [, ben]]) => {
+      if (chats) setChatGelesenBis(JSON.parse(chats));
+      // Beim allerersten Start gelten alte Benachrichtigungen als gelesen
+      if (ben) setBenachrichtigungenGelesenBis(Number(ben));
+      else {
+        const jetzt = Date.now();
+        setBenachrichtigungenGelesenBis(jetzt);
+        AsyncStorage.setItem('benachrichtigungen-gelesen', String(jetzt));
+      }
+    });
+  }, []);
+  const mitteilungen = useMemo<Mitteilung[]>(
+    () =>
+      [
+        ...herzenFuerMich.map((h) => ({ ...h, gelesen: h.zeit <= benachrichtigungenGelesenBis })),
+        ...demoMitteilungen,
+      ].sort((a, b) => b.zeit - a.zeit),
+    [herzenFuerMich, demoMitteilungen, benachrichtigungenGelesenBis],
+  );
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
   const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
   // Von hier aus werden die km gerechnet: eigener Standort, sonst vorerst Linz
@@ -376,7 +408,8 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   // Echte Anzeigen laden; die Beispiele (ohne "echt") bleiben dahinter stehen
   const anzeigenNeuLaden = useCallback(async () => {
     setLaedtAnzeigen(true);
-    const { artikel: echte, meineHerzen } = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    const { artikel: echte, meineHerzen, herzenFuerMich: herzen } = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    setHerzenFuerMich(herzen);
     const echteIds = new Set(echte.map((a) => a.id));
     setAlleArtikel((alt) => [...echte, ...alt.filter((a) => !a.echt)]);
     // Meine Herzen bei echten Anzeigen kommen aus Supabase, die bei Beispielen bleiben
@@ -386,6 +419,11 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     anzeigenNeuLaden();
+    // Kommt die App wieder in den Vordergrund: neu laden (neue Herzen, neue Anzeigen)
+    const abo = AppState.addEventListener('change', (z) => {
+      if (z === 'active') anzeigenNeuLaden();
+    });
+    return () => abo.remove();
   }, [anzeigenNeuLaden]);
 
   // Echte Chats laden und bei neuen Nachrichten sofort aktualisieren
@@ -399,6 +437,12 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     if (!meineId) return;
     return aufNachrichtenHoeren(() => gespraecheNeuLaden());
   }, [meineId, gespraecheNeuLaden]);
+
+  /** Neue Nachricht von der anderen Person, seit ich den Chat zuletzt geöffnet habe? */
+  function chatUngelesen(g: Gespraech): boolean {
+    const letzte = g.nachrichten[g.nachrichten.length - 1];
+    return !!letzte && letzte.von === 'sie' && letzte.zeit > (chatGelesenBis[g.id] ?? 0);
+  }
 
   /** Ohne Konto: freundlich zur Anmeldung einladen */
   const anmeldenFragen = (wofuer: string) =>
@@ -496,7 +540,22 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setFavoritenDienstleister((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
       likeAnzahl: (a) => (a.likes ?? 0) + (favoriten.includes(a.id) ? 1 : 0),
       mitteilungen,
-      mitteilungenGelesen: () => setMitteilungen((alt) => alt.map((m) => ({ ...m, gelesen: true }))),
+      mitteilungenGelesen: () => {
+        setMitteilungen((alt) => alt.map((m) => ({ ...m, gelesen: true })));
+        const jetzt = Date.now();
+        setBenachrichtigungenGelesenBis(jetzt);
+        AsyncStorage.setItem('benachrichtigungen-gelesen', String(jetzt));
+      },
+      chatUngelesen,
+      chatGelesen: (gespraechId) => {
+        setChatGelesenBis((alt) => {
+          const neu = { ...alt, [gespraechId]: Date.now() };
+          AsyncStorage.setItem('chat-gelesen', JSON.stringify(neu));
+          return neu;
+        });
+      },
+      ungelesenNachrichten: gespraeche.filter(chatUngelesen).length,
+      ungelesenBenachrichtigungen: mitteilungen.filter((m) => !m.gelesen).length,
       gespraeche,
       gespraecheNeuLaden,
       gespraechOeffnen: async (artikelId) => {
@@ -665,7 +724,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden, chatGelesenBis],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

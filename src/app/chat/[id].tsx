@@ -1,6 +1,6 @@
 // Ein Chat zu einem Artikel: Nachrichten und Preisvorschläge, die angenommen oder abgelehnt werden können.
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Nachricht, useAppZustand } from '../../appZustand';
@@ -11,10 +11,16 @@ const STATUS_TEXT = { offen: 'Wartet auf Antwort', angenommen: 'Angenommen ✓',
 
 export default function ChatVerlauf() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten, reservierungBeantworten } = useAppZustand();
+  const { gespraeche, alleArtikel, nachrichtSenden, angebotBeantworten, reservierungBeantworten, chatGelesen } = useAppZustand();
   const [text, setText] = useState('');
   const g = gespraeche.find((x) => x.id === id);
   const artikel = alleArtikel.find((a) => a.id === g?.artikelId);
+  // Offener Chat: alles gilt als gelesen, auch Nachrichten, die gerade hereinkommen
+  const anzahl = g?.nachrichten.length ?? 0;
+  useEffect(() => {
+    if (id) chatGelesen(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, anzahl]);
 
   if (!g || !artikel) {
     return (
