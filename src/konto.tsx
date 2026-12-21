@@ -17,6 +17,10 @@ type KontoWert = {
   /** bestaetigen = true heißt: Supabase hat eine Bestätigungs-Mail geschickt */
   registrieren: (name: string, email: string, passwort: string) => Promise<{ fehler: string | null; bestaetigen: boolean }>;
   abmelden: () => Promise<void>;
+  /** Passwort vergessen: schickt einen Code per E-Mail. Gibt eine Fehlermeldung oder null zurück. */
+  passwortVergessen: (email: string) => Promise<string | null>;
+  /** Mit dem Code aus der E-Mail ein neues Passwort setzen (danach ist man angemeldet) */
+  passwortNeuSetzen: (email: string, code: string, passwort: string) => Promise<string | null>;
   rolleSpeichern: (rolle: Rolle) => Promise<void>;
   kontoLoeschen: () => Promise<string | null>;
   /** "Ohne Konto umsehen": die App mit Beispieldaten ansehen, ohne Anmeldung */
@@ -36,6 +40,8 @@ function aufDeutsch(meldung: string): string {
   if (m.includes('invalid') && m.includes('email')) return 'Bitte prüfe deine E-Mail-Adresse.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Zu viele Versuche. Bitte warte kurz und probiere es dann noch einmal.';
   if (m.includes('network') || m.includes('fetch')) return 'Keine Verbindung. Bitte prüfe dein Internet.';
+  if (m.includes('token') && (m.includes('expired') || m.includes('invalid'))) return 'Der Code stimmt nicht oder ist abgelaufen. Fordere bitte einen neuen an.';
+  if (m.includes('should be different')) return 'Bitte wähle ein anderes Passwort als bisher.';
   return meldung;
 }
 
@@ -80,6 +86,18 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     return { fehler: null, bestaetigen: !data.session };
   };
 
+  const passwortVergessen = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    return error ? aufDeutsch(error.message) : null;
+  };
+
+  const passwortNeuSetzen = async (email: string, code: string, passwort: string) => {
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+    if (error) return aufDeutsch(error.message);
+    const { error: f2 } = await supabase.auth.updateUser({ password: passwort });
+    return f2 ? aufDeutsch(f2.message) : null;
+  };
+
   const abmelden = async () => {
     await supabase.auth.signOut();
   };
@@ -99,7 +117,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
 
   return (
     <KontoKontext.Provider
-      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, rolleSpeichern, kontoLoeschen, gast, setGast }}
+      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, rolleSpeichern, kontoLoeschen, gast, setGast }}
     >
       {children}
     </KontoKontext.Provider>
