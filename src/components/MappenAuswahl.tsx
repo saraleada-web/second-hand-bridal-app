@@ -1,27 +1,15 @@
-// Fenster "Zu Mappe hinzufügen": Artikel oder Dienstleister in eine oder mehrere Mappen legen oder eine neue Mappe anlegen.
+// Fenster "Zu Mappe hinzufügen": Artikel oder Dienstleister in eine oder mehrere bestehende Mappen legen.
+// Neue Mappen legt man nur im Profil an (Sara 21.12.: hier wäre es verwirrend).
 // Es werden nur passende Mappen gezeigt (Artikel-Mappen bzw. Dienstleister-Mappen).
-import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MappenInhalt, useAppZustand } from '../appZustand';
 import { farben, schrift } from '../theme';
 
 type Props = { artikelId: string; sichtbar: boolean; schliessen: () => void; inhalt?: MappenInhalt; titel?: string };
 
 export function MappenAuswahl({ artikelId, sichtbar, schliessen, inhalt = 'artikel', titel }: Props) {
-  const { favoriten, favoritUmschalten, favoritenDienstleister, dienstleisterFavoritUmschalten, mappen: alleMappen, mappenEintragUmschalten, mappeAnlegen } = useAppZustand();
+  const { favoriten, favoritUmschalten, favoritenDienstleister, dienstleisterFavoritUmschalten, mappen: alleMappen, mappenEintragUmschalten } = useAppZustand();
   const mappen = alleMappen.filter((m) => m.inhalt === inhalt);
-  const [neuerName, setNeuerName] = useState('');
-  const [gemeinsam, setGemeinsam] = useState(false);
-
-  const anlegen = () => {
-    const name = neuerName.trim();
-    if (!name) return;
-    const id = mappeAnlegen(name, gemeinsam, inhalt);
-    mappenEintragUmschalten(id, artikelId);
-    setNeuerName('');
-    setGemeinsam(false);
-  };
-
   return (
     <Modal visible={sichtbar} transparent animationType="slide" onRequestClose={schliessen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.hintergrund}>
@@ -63,26 +51,6 @@ export function MappenAuswahl({ artikelId, sichtbar, schliessen, inhalt = 'artik
             })}
           </ScrollView>
 
-          <View style={styles.neu}>
-            <Text style={styles.klein}>Neue Mappe</Text>
-            <TextInput
-              value={neuerName}
-              onChangeText={setNeuerName}
-              placeholder={inhalt === 'artikel' ? 'z. B. Schuhe für die Feier' : 'z. B. Fotografen, die mir gefallen'}
-              placeholderTextColor={farben.grau}
-              style={styles.eingabe}
-              returnKeyType="done"
-              onSubmitEditing={anlegen}
-            />
-            <View style={styles.schalterZeile}>
-              <Text style={[styles.text, { flex: 1 }]}>Gemeinsam mit Freundinnen befüllen</Text>
-              <Switch value={gemeinsam} onValueChange={setGemeinsam} trackColor={{ true: farben.bordeaux }} />
-            </View>
-            <Pressable style={[styles.knopf, !neuerName.trim() && { opacity: 0.4 }]} onPress={anlegen} disabled={!neuerName.trim()}>
-              <Text style={styles.knopfText}>Mappe anlegen</Text>
-            </Pressable>
-          </View>
-
           <Pressable onPress={schliessen} style={styles.fertig}>
             <Text style={styles.fertigText}>Fertig</Text>
           </Pressable>
@@ -100,13 +68,7 @@ const styles = StyleSheet.create({
   zeileAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
   name: { fontSize: 15, fontWeight: '600', color: farben.text },
   klein: { fontSize: 12, color: farben.grau },
-  text: { fontSize: 14, color: farben.text },
   haken: { fontSize: 22, color: farben.grau, width: 28, textAlign: 'center' },
-  neu: { gap: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: farben.flaeche },
-  eingabe: { height: 46, borderRadius: 12, borderWidth: 1, borderColor: farben.linie, paddingHorizontal: 12, fontSize: 15, color: farben.text },
-  schalterZeile: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  knopf: { height: 46, borderRadius: 12, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
-  knopfText: { color: farben.weiss, fontSize: 15, fontWeight: '600' },
   fertig: { alignItems: 'center', paddingVertical: 6 },
   fertigText: { color: farben.bordeaux, fontSize: 15, fontWeight: '600' },
 });
