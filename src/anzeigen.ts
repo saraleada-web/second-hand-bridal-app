@@ -77,7 +77,9 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
 export async function anzeigenLaden(meineId: string | null, mitte: { breite: number; laenge: number }): Promise<Artikel[]> {
   const { data, error } = await supabase
     .from('artikel')
-    .select('*, profile(name)')
+    // "!verkaeuferin_id" sagt Supabase, welche Verbindung gemeint ist: Profil und Artikel hängen
+    // auch über Herzen und Chats zusammen, ohne Hinweis wäre die Abfrage nicht eindeutig.
+    .select('*, profile!verkaeuferin_id(name)')
     .order('erstellt_am', { ascending: false })
     .limit(500);
   if (error || !data) {
