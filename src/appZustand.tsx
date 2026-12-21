@@ -10,7 +10,7 @@ import { standortHolen } from './standort';
 import { blockieren as blockierenSpeichern, blockierteLaden } from './sicherheit';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE } from './preise';
+import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -250,10 +250,18 @@ type AppZustand = {
   nachrichtSenden: (gespraechId: string, text: string) => void;
   standort: Standort;
   setStandort: (s: Standort) => void;
-  /** Premium (einmalig, siehe preise.ts): unbegrenzt Nachrichten + virtuelle Anprobe */
+  /** Gekauftes Paket (einmalig, siehe preise.ts): basis = gratis, premium/gold = unbegrenzt Nachrichten + Anproben */
+  plan: Plan;
+  /** true bei Premium oder Gold */
   premium: boolean;
-  /** Im Prototyp sofort freigeschaltet; echte Bezahlung kommt später (In-App-Kauf) */
-  premiumFreischalten: () => void;
+  /** Wie viele virtuelle Anproben sind noch übrig? */
+  anprobenGuthaben: number;
+  /** Paket kaufen. Im Prototyp sofort freigeschaltet; echte Bezahlung kommt später (In-App-Kauf) */
+  planKaufen: (plan: Exclude<Plan, 'basis'>) => void;
+  /** Anprobe-Paket kaufen (Prototyp: sofort gutgeschrieben) */
+  anprobenKaufen: (anzahl: number) => void;
+  /** Eine Anprobe verbrauchen. false, wenn kein Guthaben mehr da ist. */
+  anprobeVerbrauchen: () => boolean;
   /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Verkäuferinnen nur GRATIS_VERKAEUFERINNEN_PRO_WOCHE pro Woche */
   darfSchreiben: (artikelId: string) => boolean;
   mappen: Mappe[];
@@ -484,7 +492,18 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     if (!a?.echt || !a.verkaeuferinId || !meineId) return null;
     return gespraechHolenOderAnlegen(artikelId, a.verkaeuferinId, meineId);
   }
-  const [premium, setPremium] = useState(false);
+  // Käufe (Prototyp: nur auf dem Handy gespeichert; später serverseitig über In-App-Kauf geprüft)
+  const [kauf, setKauf] = useState<{ plan: Plan; guthaben: number }>({ plan: 'basis', guthaben: 0 });
+  useEffect(() => {
+    AsyncStorage.getItem('kaeufe').then((t) => t && setKauf(JSON.parse(t))).catch(() => {});
+  }, []);
+  const kaufSetzen = (f: (k: { plan: Plan; guthaben: number }) => { plan: Plan; guthaben: number }) =>
+    setKauf((alt) => {
+      const neu = f(alt);
+      AsyncStorage.setItem('kaeufe', JSON.stringify(neu)).catch(() => {});
+      return neu;
+    });
+  const premium = kauf.plan !== 'basis';
   // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
   const [anfragen, setAnfragen] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
   const [mappen, setMappen] = useState<Mappe[]>(START_MAPPEN);
@@ -676,8 +695,21 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
       standort,
       setStandort,
+      plan: kauf.plan,
       premium,
-      premiumFreischalten: () => setPremium(true),
+      anprobenGuthaben: kauf.guthaben,
+      planKaufen: (neu) =>
+        kaufSetzen((k) => ({
+          // Gold bleibt Gold; Premium → Gold ist ein Upgrade
+          plan: k.plan === 'gold' ? 'gold' : neu,
+          guthaben: k.guthaben + PAKETE[neu].anproben,
+        })),
+      anprobenKaufen: (anzahl) => kaufSetzen((k) => ({ ...k, guthaben: k.guthaben + anzahl })),
+      anprobeVerbrauchen: () => {
+        if (kauf.guthaben <= 0) return false;
+        kaufSetzen((k) => ({ ...k, guthaben: Math.max(0, k.guthaben - 1) }));
+        return true;
+      },
       // Frei: Premium, ein Chat, der schon läuft, eine Verkäuferin, die ich diese Woche schon angeschrieben habe,
       // oder noch eine freie Verkäuferin in dieser Woche. Wie viele Nachrichten, ist egal.
       darfSchreiben: (artikelId) => {
@@ -756,7 +788,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden, chatGelesenBis],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, kauf, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden, chatGelesenBis],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

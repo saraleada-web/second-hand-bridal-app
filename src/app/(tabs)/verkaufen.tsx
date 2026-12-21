@@ -66,6 +66,8 @@ export default function Verkaufen() {
   const [fehlerListe, setFehlerListe] = useState<string[]>([]);
   const [hintergruende, setHintergruende] = useState<Record<string, Hintergrund>>({});
   const [booster, setBooster] = useState(false);
+  // Der Boost-Preis richtet sich nach dem Verkaufspreis; angezeigt wird nur der Preis, der gerade gilt
+  const preisZahl = Number(preis.replace(',', '.')) || 0;
   // Set: weitere Teile mit eigenen Fotos und kurzer Beschreibung
   const [setTeile, setSetTeile] = useState<SetTeil[]>([]);
   const [beschreibung, setBeschreibung] = useState('');
@@ -493,7 +495,7 @@ export default function Verkaufen() {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.boosterTitel}>✨ Booster (optional)</Text>
             <Text style={styles.boosterText}>
-              Das Einstellen deines Artikels ist kostenlos. Wenn du möchtest, kannst du ihn zusätzlich boosten: Für {euro(boosterPreis(kategorie))} erscheint er {BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“.
+              Das Einstellen deines Artikels ist kostenlos. Wenn du möchtest, kannst du ihn zusätzlich boosten: {preisZahl > 0 ? `Für ${euro(boosterPreis(preisZahl))}` : 'Gegen eine kleine Gebühr'} erscheint er {BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“.
             </Text>
           </View>
           <View style={[styles.schalter, booster && styles.schalterAn]}>

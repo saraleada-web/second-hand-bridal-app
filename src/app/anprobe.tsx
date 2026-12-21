@@ -10,6 +10,7 @@ import { useAppZustand } from '../appZustand';
 import { ArtikelMini } from '../components/ArtikelMini';
 import { ArtikelZeichnung } from '../components/Icons';
 import { PremiumFenster } from '../components/PremiumFenster';
+import { AnprobenPakete } from '../components/AnprobenPakete';
 import { Artikel } from '../daten';
 import { farben, schrift } from '../theme';
 
@@ -19,8 +20,9 @@ function anprobierbar(a: Artikel) {
 }
 
 export default function Anprobe() {
-  const { alleArtikel, favoriten, mappen, premium } = useAppZustand();
+  const { alleArtikel, favoriten, mappen, premium, anprobenGuthaben, anprobeVerbrauchen } = useAppZustand();
   const [premiumOffen, setPremiumOffen] = useState(false);
+  const [paketeOffen, setPaketeOffen] = useState(false);
   // Kommt man über ••• aus einem Ordner, ist der Artikel schon ausgewählt
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export default function Anprobe() {
     }
   }
 
-  // Die virtuelle Anprobe gibt es nur mit Premium
+  // Die virtuelle Anprobe gibt es mit Premium oder Gold
   if (!premium) {
     return (
       <ScrollView contentContainerStyle={styles.inhalt}>
@@ -75,9 +77,9 @@ export default function Anprobe() {
           <Text style={[styles.text, { textAlign: 'center' }]}>
             Lade ein Foto von dir hoch und probiere Brautkleider, Schuhe, Schleier und Schmuck aus deiner engeren Auswahl virtuell an.
           </Text>
-          <Text style={styles.premiumEtikett}>PREMIUM</Text>
+          <Text style={styles.premiumEtikett}>PREMIUM & GOLD</Text>
           <Pressable style={styles.premiumKnopf} onPress={() => setPremiumOffen(true)}>
-            <Text style={styles.premiumKnopfText}>Premium ansehen</Text>
+            <Text style={styles.premiumKnopfText}>Pakete ansehen</Text>
           </Pressable>
         </View>
         <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="anprobe" />
@@ -91,6 +93,23 @@ export default function Anprobe() {
         Probiere Kleider, Schuhe, Schleier, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
       </Text>
       <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe verwendet und nirgends gezeigt.</Text>
+
+      {/* Guthaben: wie viele Anproben sind noch übrig? */}
+      {anprobenGuthaben > 0 ? (
+        <Pressable style={styles.guthaben} onPress={() => setPaketeOffen(true)}>
+          <Text style={styles.guthabenText}>✨ Noch {anprobenGuthaben} {anprobenGuthaben === 1 ? 'Anprobe' : 'Anproben'}</Text>
+          <Text style={styles.link}>Mehr holen ›</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.leerBox}>
+          <Text style={styles.leerTitel}>Deine Anproben sind aufgebraucht 💍</Text>
+          <Text style={[styles.text, { textAlign: 'center' }]}>Hol dir neue und probier weiter, bis es Klick macht.</Text>
+          <Pressable style={styles.premiumKnopf} onPress={() => setPaketeOffen(true)}>
+            <Text style={styles.premiumKnopfText}>Anproben-Paket holen</Text>
+          </Pressable>
+        </View>
+      )}
+      <AnprobenPakete sichtbar={paketeOffen} schliessen={() => setPaketeOffen(false)} />
 
       <Text style={styles.schritt}>1. Dein Foto</Text>
       <Pressable style={styles.fotoFeld} onPress={fotoWaehlen}>
@@ -136,7 +155,11 @@ export default function Anprobe() {
       <Pressable
         style={[styles.knopf, (!foto || !artikel) && { opacity: 0.4 }]}
         disabled={!foto || !artikel}
-        onPress={() => setErgebnis(true)}
+        onPress={() => {
+          // Jede Anprobe verbraucht eine aus dem Guthaben; ist keine mehr da, kommen die Pakete
+          if (anprobeVerbrauchen()) setErgebnis(true);
+          else setPaketeOffen(true);
+        }}
       >
         <Text style={styles.knopfText}>✨ Anprobieren</Text>
       </Pressable>
@@ -153,6 +176,10 @@ export default function Anprobe() {
 }
 
 const styles = StyleSheet.create({
+  guthaben: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 14, backgroundColor: farben.bordeauxHell },
+  guthabenText: { fontFamily: schrift.textMittel, fontSize: 15, color: farben.bordeaux },
+  leerBox: { alignItems: 'center', gap: 10, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: farben.gold, backgroundColor: farben.bordeauxHell },
+  leerTitel: { fontFamily: schrift.titel, fontSize: 22, color: farben.bordeaux, textAlign: 'center' },
   premiumBox: {
     alignItems: 'center', gap: 12, padding: 24, borderRadius: 22, backgroundColor: farben.bordeauxHell,
     borderWidth: 1.5, borderColor: farben.gold, marginTop: 12,

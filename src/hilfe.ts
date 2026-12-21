@@ -12,15 +12,15 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Was kostet das Verkaufen?',
-    antwort: 'Nichts. Das Einstellen deiner Artikel ist kostenlos. Wenn du möchtest, kannst du einen Artikel boosten: Er steht dann 7 Tage lang weiter oben und bekommt das Etikett „🚀 Boost“. Ein Boost kostet 2,99 € pro Artikel, egal ob Brautkleid, Schuhe oder Accessoire.',
+    antwort: 'Nichts. Das Einstellen deiner Artikel ist kostenlos. Wenn du möchtest, kannst du einen Artikel boosten: Er steht dann 7 Tage lang weiter oben und bekommt das Etikett „🚀 Boost“. Der Preis richtet sich nach deinem Verkaufspreis: bis 200 € kostet ein Boost 2,99 €, bis 800 € 4,99 € und darüber 7,99 €. Beim Einstellen siehst du direkt den Preis, der für deinen Artikel gilt.',
   },
   {
     frage: 'Was kostet das Stöbern und Kaufen?',
-    antwort: 'Stöbern ist kostenlos. Pro Woche kannst du eine Verkäuferin kostenlos anschreiben, so viele Nachrichten du möchtest, auch zu mehreren ihrer Artikel. Du kannst ihr auch einen Preis vorschlagen oder eine Reservierung anfragen. Wenn du in derselben Woche weitere Verkäuferinnen anschreiben möchtest, schaltest du Premium frei.',
+    antwort: 'Stöbern ist kostenlos. Mit dem kostenlosen Basis-Paket kannst du pro Woche zwei Verkäuferinnen anschreiben, so viele Nachrichten du möchtest, auch zu mehreren ihrer Artikel. Du kannst ihnen auch einen Preis vorschlagen oder eine Reservierung anfragen. Möchtest du in derselben Woche weitere Verkäuferinnen anschreiben, holst du dir Premium oder Gold.',
   },
   {
-    frage: 'Was ist Premium?',
-    antwort: 'Premium kostet einmalig 1,99 €, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an, bis zu 10 Anproben pro Tag.',
+    frage: 'Was sind Premium und Gold?',
+    antwort: 'Beides zahlst du nur einmal, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und bekommst Anproben für die virtuelle Anprobe dazu: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an. Premium kostet 1,99 € und enthält 10 Anproben, Gold kostet 2,99 € und enthält 20 Anproben. Sind deine Anproben aufgebraucht, holst du dir einfach ein Paket: 10 Anproben für 1,49 €, 20 für 2,49 €, 50 für 5,99 € oder 100 für 10,99 €.',
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',

@@ -1,39 +1,50 @@
-// Premium für Käuferinnen als Pop-up: zwei Reiter "Free" und "Premium", darunter abgehakt (✓) oder
-// nicht (✕), was jeweils dabei ist. Premium kostet einmalig 1,99 € (kein Abo).
-// Erscheint z. B., sobald eine Käuferin eine zweite Verkäuferin in derselben Woche anschreiben möchte.
-// Im Prototyp wird Premium sofort ohne Bezahlung freigeschaltet. Die echte Bezahlung kommt später
+// Pakete für Käuferinnen als Pop-up: drei Reiter "Basis", "Premium" und "Gold", darunter abgehakt (✓) oder
+// nicht (✕), was jeweils dabei ist. Premium und Gold kosten einmalig (kein Abo, siehe preise.ts).
+// Erscheint z. B., sobald eine Käuferin in derselben Woche eine dritte Verkäuferin anschreiben möchte.
+// Im Prototyp wird das Paket sofort ohne Bezahlung freigeschaltet. Die echte Bezahlung kommt später
 // als In-App-Kauf über den App Store / Google Play.
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { ANPROBEN_PRO_TAG, euro, PREMIUM_EURO } from '../preise';
+import { euro, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from '../preise';
 import { farben, schrift } from '../theme';
+import { AnprobenPakete } from './AnprobenPakete';
 
 export type PremiumGrund = 'nachricht' | 'anprobe' | 'info';
-type Plan = 'free' | 'premium';
 
-// Was ist in welchem Plan dabei? hervorheben = besonders betonen (virtuelle Anprobe)
-const LEISTUNGEN: { text: string; free: boolean; premium: boolean; hervorheben?: boolean }[] = [
-  { text: 'Stöbern, filtern und favorisieren', free: true, premium: true },
-  { text: 'Ordner und engere Auswahl mit deinen Bridesmaids teilen', free: true, premium: true },
-  { text: '1 Verkäuferin pro Woche anschreiben', free: true, premium: true },
-  { text: 'Unendlich viele Nachrichten an Verkäuferinnen', free: false, premium: true },
-  { text: `Virtuelle Anprobe (bis zu ${ANPROBEN_PRO_TAG} pro Tag)`, free: false, premium: true, hervorheben: true },
+// Was ist in welchem Paket dabei? hervorheben = besonders betonen (virtuelle Anprobe)
+const LEISTUNGEN: { text: (p: Plan) => string; dabei: (p: Plan) => boolean; hervorheben?: boolean }[] = [
+  { text: () => 'Stöbern, filtern und favorisieren', dabei: () => true },
+  { text: () => 'Mappen und engere Auswahl mit deinen Bridesmaids teilen', dabei: () => true },
+  {
+    text: (p) => (p === 'basis' ? `${GRATIS_VERKAEUFERINNEN_PRO_WOCHE} Verkäuferinnen pro Woche anschreiben` : 'So viele Verkäuferinnen anschreiben, wie du möchtest'),
+    dabei: () => true,
+  },
+  {
+    text: (p) => (p === 'basis' ? 'Virtuelle Anprobe' : `${PAKETE[p].anproben} virtuelle Anproben inklusive`),
+    dabei: (p) => p !== 'basis',
+    hervorheben: true,
+  },
 ];
 
 const UEBERSCHRIFT: Record<PremiumGrund, string> = {
   nachricht: 'Du möchtest noch eine Verkäuferin anschreiben?',
-  anprobe: 'Die virtuelle Anprobe gibt es mit Premium',
-  info: 'Free oder Premium',
+  anprobe: 'Sieh dich schon im Traumkleid',
+  info: 'Unsere Pakete',
 };
 
+const REITER: Record<Plan, string> = { basis: 'Basis', premium: '✨ Premium', gold: '👑 Gold' };
+
 export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sichtbar: boolean; schliessen: () => void; grund?: PremiumGrund }) {
-  const { premium, premiumFreischalten } = useAppZustand();
+  const { plan: meinPlan, planKaufen } = useAppZustand();
   const [plan, setPlan] = useState<Plan>('premium');
+  const [paketeOffen, setPaketeOffen] = useState(false);
 
   useEffect(() => {
-    if (sichtbar) setPlan('premium');
-  }, [sichtbar]);
+    if (sichtbar) setPlan(meinPlan === 'basis' ? 'premium' : meinPlan);
+  }, [sichtbar, meinPlan]);
+
+  const habeIch = meinPlan === plan || (meinPlan === 'gold' && plan === 'premium');
 
   return (
     <Modal visible={sichtbar} transparent animationType="slide" onRequestClose={schliessen}>
@@ -41,60 +52,69 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
         <View style={styles.karte}>
           <Text style={styles.titel}>{UEBERSCHRIFT[grund]}</Text>
 
-          {/* Zwei Reiter */}
+          {/* Drei Reiter */}
           <View style={styles.reiter}>
-            {(['free', 'premium'] as Plan[]).map((p) => (
+            {(['basis', 'premium', 'gold'] as Plan[]).map((p) => (
               <Pressable key={p} style={[styles.reiterKnopf, plan === p && styles.reiterAktiv]} onPress={() => setPlan(p)}>
-                <Text style={[styles.reiterText, plan === p && styles.reiterTextAktiv]}>{p === 'free' ? 'Free' : '✨ Premium'}</Text>
+                <Text style={[styles.reiterText, plan === p && styles.reiterTextAktiv]}>{REITER[p]}</Text>
               </Pressable>
             ))}
           </View>
 
-          {/* Preis des gewählten Plans */}
+          {/* Preis des gewählten Pakets */}
           <View style={styles.preisZeile}>
-            <Text style={styles.preis}>{plan === 'free' ? '0 €' : euro(PREMIUM_EURO)}</Text>
-            <Text style={styles.preisInfo}>{plan === 'free' ? 'für immer kostenlos' : 'einmalig, kein Abo'}</Text>
+            <Text style={styles.preis}>{plan === 'basis' ? '0 €' : euro(PAKETE[plan].euro)}</Text>
+            <Text style={styles.preisInfo}>{plan === 'basis' ? 'für immer kostenlos' : 'einmalig, kein Abo'}</Text>
           </View>
 
           {/* Abgehakt oder nicht */}
-          <View style={[styles.liste, plan === 'premium' && styles.listePremium]}>
-            {LEISTUNGEN.map((l) => {
-              const dabei = plan === 'free' ? l.free : l.premium;
-              const betont = plan === 'premium' && l.hervorheben;
+          <View style={[styles.liste, plan !== 'basis' && styles.listePremium]}>
+            {LEISTUNGEN.map((l, i) => {
+              const dabei = l.dabei(plan);
+              const betont = plan !== 'basis' && l.hervorheben;
               return (
-                <View key={l.text} style={[styles.zeile, betont && styles.zeileBetont]}>
+                <View key={i} style={[styles.zeile, betont && styles.zeileBetont]}>
                   <View style={[styles.haken, dabei ? styles.hakenJa : styles.hakenNein]}>
                     <Text style={[styles.hakenText, !dabei && { color: farben.grau }]}>{dabei ? '✓' : '✕'}</Text>
                   </View>
                   <Text style={[styles.zeileText, !dabei && styles.zeileTextAus, betont && styles.zeileTextBetont]}>
-                    {l.text}
+                    {l.text(plan)}
                     {betont ? '  ✨' : ''}
                   </Text>
                 </View>
               );
             })}
           </View>
+          <Text style={styles.kleingedruckt}>Einmal zahlen, kein Abo. Weitere Anproben kannst du jederzeit als Paket dazuholen.</Text>
 
-          {premium ? (
-            <Text style={styles.aktiv}>Premium ist bei dir aktiv ✓</Text>
-          ) : plan === 'premium' ? (
+          {plan === 'basis' ? (
+            <Text style={styles.aktuell}>{meinPlan === 'basis' ? 'Dein aktuelles Paket' : 'Immer kostenlos dabei'}</Text>
+          ) : habeIch ? (
+            <>
+              <Text style={styles.aktiv}>{PAKETE[meinPlan === 'basis' ? plan : meinPlan].name} ist bei dir aktiv ✓</Text>
+              <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => setPaketeOffen(true)}>
+                <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Weitere Anproben holen</Text>
+              </Pressable>
+            </>
+          ) : (
             <Pressable
               style={styles.knopf}
               onPress={() => {
-                premiumFreischalten();
+                planKaufen(plan);
                 schliessen();
               }}
             >
-              <Text style={styles.knopfText}>Premium für {euro(PREMIUM_EURO)} freischalten</Text>
+              <Text style={styles.knopfText}>
+                {meinPlan === 'premium' ? `Auf Gold upgraden für ${euro(PAKETE.gold.euro)}` : `${PAKETE[plan].name} für ${euro(PAKETE[plan].euro)} holen`}
+              </Text>
             </Pressable>
-          ) : (
-            <Text style={styles.aktuell}>Dein aktueller Plan</Text>
           )}
           <Pressable onPress={schliessen} style={styles.spaeter}>
-            <Text style={styles.spaeterText}>{premium ? 'Schließen' : 'Vielleicht später'}</Text>
+            <Text style={styles.spaeterText}>{meinPlan !== 'basis' ? 'Schließen' : 'Vielleicht später'}</Text>
           </Pressable>
         </View>
       </View>
+      <AnprobenPakete sichtbar={paketeOffen} schliessen={() => setPaketeOffen(false)} />
     </Modal>
   );
 }
@@ -106,7 +126,7 @@ const styles = StyleSheet.create({
   reiter: { flexDirection: 'row', backgroundColor: farben.flaeche, borderRadius: 14, padding: 4 },
   reiterKnopf: { flex: 1, height: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   reiterAktiv: { backgroundColor: farben.weiss, shadowColor: '#1E1418', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  reiterText: { fontFamily: schrift.textMittel, fontSize: 15, color: farben.grau },
+  reiterText: { fontFamily: schrift.textMittel, fontSize: 14, color: farben.grau },
   reiterTextAktiv: { color: farben.bordeaux },
   preisZeile: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
   preis: { fontFamily: schrift.titel, fontSize: 34, color: farben.text },
@@ -123,6 +143,8 @@ const styles = StyleSheet.create({
   zeileTextAus: { color: farben.grau, textDecorationLine: 'line-through' },
   zeileTextBetont: { fontFamily: schrift.textMittel, color: farben.bordeaux },
   knopf: { height: 54, borderRadius: 14, backgroundColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
+  knopfHell: { backgroundColor: farben.bordeauxHell },
+  kleingedruckt: { fontFamily: schrift.text, fontSize: 12, color: farben.grau, textAlign: 'center' },
   knopfText: { color: farben.weiss, fontSize: 16, fontFamily: schrift.textMittel },
   aktuell: { fontFamily: schrift.textMittel, fontSize: 15, color: farben.grau, textAlign: 'center', padding: 14 },
   aktiv: { fontFamily: schrift.textMittel, fontSize: 15, color: farben.salbeiText, textAlign: 'center', padding: 8 },

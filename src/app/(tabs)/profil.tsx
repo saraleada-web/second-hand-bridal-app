@@ -13,7 +13,7 @@ import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
-  const { alleArtikel, favoriten, favoritenDienstleister, mappen, premium } = useAppZustand();
+  const { alleArtikel, favoriten, favoritenDienstleister, mappen, plan } = useAppZustand();
   const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
@@ -72,7 +72,7 @@ export default function Profil() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={styles.name}>{profil?.name || 'Mein Profil'}</Text>
               {/* Abzeichen nach dem Kauf von Premium */}
-              {premium && <Text style={styles.premiumEtikett}>✨ PREMIUM</Text>}
+              {plan !== 'basis' && <Text style={styles.premiumEtikett}>{plan === 'gold' ? '👑 GOLD' : '✨ PREMIUM'}</Text>}
             </View>
             <Text style={styles.grau} numberOfLines={1}>{session ? email : 'Ohne Konto (Vorschau)'}</Text>
           </View>
