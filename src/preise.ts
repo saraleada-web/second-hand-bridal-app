@@ -15,8 +15,9 @@ export function boosterPreis(_kategorie?: string): number {
 // ── Käuferinnen ──
 // Stöbern ist kostenlos.
 
-/** Ohne Premium: zu so vielen verschiedenen Artikeln pro Woche eine Verkäuferin anschreiben */
-export const GRATIS_ARTIKEL_PRO_WOCHE = 1;
+/** Ohne Premium: so viele verschiedene Verkäuferinnen pro Woche anschreiben.
+ *  Mit ihr darf man dann beliebig viele Nachrichten schreiben (Sara, 21.12.). */
+export const GRATIS_VERKAEUFERINNEN_PRO_WOCHE = 1;
 /** Premium: einmalige Gebühr (kein Abo). Schaltet unbegrenzt Nachrichten und die virtuelle Anprobe frei. */
 export const PREMIUM_EURO = 2.99;
 

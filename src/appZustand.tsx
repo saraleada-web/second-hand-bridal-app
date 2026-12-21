@@ -3,7 +3,7 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { GRATIS_ARTIKEL_PRO_WOCHE } from './preise';
+import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -216,7 +216,7 @@ type AppZustand = {
   premium: boolean;
   /** Im Prototyp sofort freigeschaltet; echte Bezahlung kommt später (In-App-Kauf) */
   premiumFreischalten: () => void;
-  /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Artikel nur GRATIS_ARTIKEL_PRO_WOCHE pro Woche */
+  /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Verkäuferinnen nur GRATIS_VERKAEUFERINNEN_PRO_WOCHE pro Woche */
   darfSchreiben: (artikelId: string) => boolean;
   /** Wann kann ich ohne Premium wieder einen neuen Artikel anfragen? (null = jetzt) */
   naechsteGratisAnfrage: number | null;
@@ -346,8 +346,8 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
   const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
   const [premium, setPremium] = useState(false);
-  // Zeitpunkte, an denen ich zu einem NEUEN Artikel die Verkäuferin angeschrieben habe
-  const [anfragen, setAnfragen] = useState<{ artikelId: string; zeit: number }[]>([]);
+  // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
+  const [anfragen, setAnfragen] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
   const [mappen, setMappen] = useState<Mappe[]>(START_MAPPEN);
 
   const mappeAendern = (mappeId: string, f: (m: Mappe) => Mappe) =>
@@ -380,7 +380,8 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     if (da) return [alt, da.id];
     const artikel = alleArtikel.find((a) => a.id === artikelId);
     const neu: Gespraech = { id: neueId(), artikelId, mit: artikel?.verkaeuferin ?? 'Verkäuferin', nachrichten: [] };
-    setAnfragen((a) => [...a, { artikelId, zeit: Date.now() }]);
+    const wer = artikel?.verkaeuferin ?? 'Verkäuferin';
+    setAnfragen((a) => (a.some((x) => x.verkaeuferin === wer && x.zeit > Date.now() - 7 * TAG) ? a : [...a, { verkaeuferin: wer, zeit: Date.now() }]));
     return [[neu, ...alt], neu.id];
   }
 
@@ -472,13 +473,18 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       setStandort,
       premium,
       premiumFreischalten: () => setPremium(true),
-      darfSchreiben: (artikelId) =>
-        premium ||
-        gespraeche.some((g) => g.artikelId === artikelId) ||
-        anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG).length < GRATIS_ARTIKEL_PRO_WOCHE,
+      // Frei: Premium, ein Chat, der schon läuft, eine Verkäuferin, die ich diese Woche schon angeschrieben habe,
+      // oder noch eine freie Verkäuferin in dieser Woche. Wie viele Nachrichten, ist egal.
+      darfSchreiben: (artikelId) => {
+        if (premium || gespraeche.some((g) => g.artikelId === artikelId)) return true;
+        const wer = alleArtikel.find((a) => a.id === artikelId)?.verkaeuferin;
+        if (gespraeche.some((g) => g.mit === wer)) return true;
+        const woche = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
+        return woche.some((x) => x.verkaeuferin === wer) || woche.length < GRATIS_VERKAEUFERINNEN_PRO_WOCHE;
+      },
       naechsteGratisAnfrage: (() => {
         const letzte = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
-        if (letzte.length < GRATIS_ARTIKEL_PRO_WOCHE) return null;
+        if (letzte.length < GRATIS_VERKAEUFERINNEN_PRO_WOCHE) return null;
         return Math.min(...letzte.map((x) => x.zeit)) + 7 * TAG;
       })(),
       mappen,

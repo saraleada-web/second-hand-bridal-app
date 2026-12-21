@@ -16,11 +16,11 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Was kostet das Stöbern und Kaufen?',
-    antwort: 'Stöbern ist kostenlos. Pro Woche kannst du zu einem Artikel kostenlos die Verkäuferin anschreiben, einen Preis vorschlagen oder eine Reservierung anfragen. Wenn du mehr Verkäuferinnen schreiben möchtest, schaltest du Premium frei.',
+    antwort: 'Stöbern ist kostenlos. Pro Woche kannst du eine Verkäuferin kostenlos anschreiben, so viele Nachrichten du möchtest, auch zu mehreren ihrer Artikel. Du kannst ihr auch einen Preis vorschlagen oder eine Reservierung anfragen. Wenn du in derselben Woche weitere Verkäuferinnen anschreiben möchtest, schaltest du Premium frei.',
   },
   {
     frage: 'Was ist Premium?',
-    antwort: 'Premium kostet einmalig 2,99 €, ohne Abo. Damit schreibst du unbegrenzt Verkäuferinnen an und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an.',
+    antwort: 'Premium kostet einmalig 2,99 €, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und kannst die virtuelle Anprobe nutzen: Du probierst Brautkleider, Schuhe, Schleier und Schmuck auf einem Foto von dir an.',
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',

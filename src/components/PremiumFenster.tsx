@@ -4,7 +4,7 @@
 // als In-App-Kauf über den App Store / Google Play.
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { euro, GRATIS_ARTIKEL_PRO_WOCHE, PREMIUM_EURO } from '../preise';
+import { euro, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PREMIUM_EURO } from '../preise';
 import { farben, schrift } from '../theme';
 
 export type PremiumGrund = 'nachricht' | 'anprobe' | 'info';
@@ -18,8 +18,8 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
 
   const einleitung =
     grund === 'nachricht'
-      ? `Kostenlos kannst du pro Woche ${GRATIS_ARTIKEL_PRO_WOCHE === 1 ? 'zu einem Artikel' : `zu ${GRATIS_ARTIKEL_PRO_WOCHE} Artikeln`} eine Verkäuferin anschreiben.` +
-        (naechsteGratisAnfrage ? ` Die nächste kostenlose Anfrage hast du ab ${datum(naechsteGratisAnfrage)}.` : '')
+      ? `Kostenlos kannst du pro Woche ${GRATIS_VERKAEUFERINNEN_PRO_WOCHE === 1 ? 'eine Verkäuferin' : `${GRATIS_VERKAEUFERINNEN_PRO_WOCHE} Verkäuferinnen`} anschreiben, so oft du möchtest.` +
+        (naechsteGratisAnfrage ? ` Eine weitere Verkäuferin kannst du ab ${datum(naechsteGratisAnfrage)} wieder kostenlos anschreiben.` : '')
       : grund === 'anprobe'
         ? 'Die virtuelle Anprobe ist Teil von Premium.'
         : 'Stöbern bleibt immer kostenlos. Mit Premium holst du noch mehr aus deiner Suche heraus.';
@@ -42,7 +42,7 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
           </View>
           <View style={styles.punkt}>
             <Text style={styles.punktIcon}>💬</Text>
-            <Text style={styles.punktText}>Unbegrenzt Verkäuferinnen anschreiben, Preise vorschlagen und reservieren</Text>
+            <Text style={styles.punktText}>So viele Verkäuferinnen anschreiben, wie du möchtest, Preise vorschlagen und reservieren</Text>
           </View>
 
           {premium ? (
