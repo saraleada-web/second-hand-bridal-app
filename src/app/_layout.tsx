@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Anmeldung } from '../components/Anmeldung';
+import { PasswortNeu } from '../components/PasswortNeu';
 import { AppZustandProvider } from '../appZustand';
 import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
@@ -65,7 +66,7 @@ export default function RootLayout() {
 // neues Konto (noch keine Wahl gespeichert) → Kaufen oder Verkaufen? → Sektgläser → kurze Anleitung
 // schon bekanntes Konto → direkt in die App
 function Inhalt() {
-  const { laedt, session, profil, gast, rolleSpeichern } = useKonto();
+  const { laedt, session, profil, gast, rolleSpeichern, passwortNeuNoetig } = useKonto();
   const [rollenwahl, setRollenwahl] = useState(false);
   const [rolle, setRolle] = useState<Rolle>('kaufen');
   const [begruessung, setBegruessung] = useState(false);
@@ -86,6 +87,7 @@ function Inhalt() {
   }, [session, gast]);
 
   if (laedt) return <LogoBild />;
+  if (passwortNeuNoetig) return <PasswortNeu />;
   if (!session && !gast) return <Anmeldung />;
 
   return (
@@ -111,6 +113,7 @@ function Inhalt() {
         <Stack.Screen name="support" options={{ title: 'Support' }} />
         <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
         <Stack.Screen name="partner" options={{ title: 'Partnerbereich', presentation: 'modal' }} />
+        <Stack.Screen name="passwort-neu" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat', headerTintColor: farben.bordeaux }} />
       </Stack>
       <Rollenwahl

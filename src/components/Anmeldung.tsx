@@ -7,9 +7,8 @@ import { farben, schrift } from '../theme';
 import { LogoZeichen } from './Logo';
 
 export function Anmeldung() {
-  const { anmelden, registrieren, setGast, passwortVergessen, passwortNeuSetzen } = useKonto();
-  const [modus, setModus] = useState<'registrieren' | 'anmelden' | 'vergessen' | 'code'>('registrieren');
-  const [code, setCode] = useState('');
+  const { anmelden, registrieren, setGast, passwortVergessen } = useKonto();
+  const [modus, setModus] = useState<'registrieren' | 'anmelden' | 'vergessen'>('registrieren');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [passwort, setPasswort] = useState('');
@@ -19,8 +18,8 @@ export function Anmeldung() {
 
   const neu = modus === 'registrieren';
 
-  // Passwort vergessen: 1. Code per E-Mail anfordern, 2. Code + neues Passwort eingeben
-  const codeAnfordern = async () => {
+  // Passwort vergessen: E-Mail mit Link anfordern. Der Link öffnet die App, dort wählt man ein neues Passwort.
+  const linkAnfordern = async () => {
     setFehler(null);
     setHinweis(null);
     if (!email.includes('@')) return setFehler('Bitte gib deine E-Mail-Adresse ein.');
@@ -28,30 +27,17 @@ export function Anmeldung() {
     const f = await passwortVergessen(email);
     setLaeuft(false);
     if (f) return setFehler(f);
-    setModus('code');
-    setHinweis('Wir haben dir eine E-Mail mit einem Code geschickt. Gib ihn hier ein und wähle ein neues Passwort.');
-  };
-  const neuesPasswortSetzen = async () => {
-    setFehler(null);
-    if (code.trim().length < 6) return setFehler('Bitte gib den Code aus der E-Mail ein.');
-    if (passwort.length < 8) return setFehler('Das neue Passwort braucht mindestens 8 Zeichen.');
-    setLaeuft(true);
-    const f = await passwortNeuSetzen(email, code, passwort);
-    setLaeuft(false);
-    if (f) setFehler(f);
+    setHinweis('Wir haben dir eine E-Mail geschickt. Öffne sie auf diesem Handy und tippe auf den Link darin. Danach wählst du hier dein neues Passwort.');
   };
 
-  if (modus === 'vergessen' || modus === 'code') {
-    const schritt2 = modus === 'code';
+  if (modus === 'vergessen') {
     return (
       <SafeAreaView style={styles.seite}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
             <LogoZeichen groesse={58} />
             <Text style={styles.titel}>Passwort vergessen?</Text>
-            <Text style={styles.untertitel}>
-              {schritt2 ? 'Gib den Code aus der E-Mail und dein neues Passwort ein.' : 'Kein Problem. Gib deine E-Mail-Adresse ein, wir schicken dir einen Code.'}
-            </Text>
+            <Text style={styles.untertitel}>Kein Problem. Gib deine E-Mail-Adresse ein, wir schicken dir einen Link für ein neues Passwort.</Text>
             <TextInput
               style={styles.feld}
               placeholder="E-Mail-Adresse"
@@ -63,48 +49,17 @@ export function Anmeldung() {
               keyboardType="email-address"
               autoComplete="email"
               textContentType="emailAddress"
-              editable={!schritt2}
             />
-            {schritt2 && (
-              <>
-                <TextInput
-                  style={styles.feld}
-                  placeholder="Code aus der E-Mail"
-                  placeholderTextColor={farben.grau}
-                  value={code}
-                  onChangeText={setCode}
-                  keyboardType="number-pad"
-                  autoComplete="one-time-code"
-                  textContentType="oneTimeCode"
-                />
-                <TextInput
-                  style={styles.feld}
-                  placeholder="Neues Passwort (mindestens 8 Zeichen)"
-                  placeholderTextColor={farben.grau}
-                  value={passwort}
-                  onChangeText={setPasswort}
-                  secureTextEntry
-                  autoComplete="new-password"
-                  textContentType="newPassword"
-                />
-              </>
-            )}
             {fehler && <Text style={styles.fehler}>{fehler}</Text>}
             {hinweis && <Text style={styles.hinweis}>{hinweis}</Text>}
-            <Pressable style={[styles.knopf, laeuft && { opacity: 0.7 }]} onPress={schritt2 ? neuesPasswortSetzen : codeAnfordern} disabled={laeuft}>
-              {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{schritt2 ? 'Passwort speichern' : 'Code schicken'}</Text>}
+            <Pressable style={[styles.knopf, laeuft && { opacity: 0.7 }]} onPress={linkAnfordern} disabled={laeuft}>
+              {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{hinweis ? 'Link noch einmal schicken' : 'Link schicken'}</Text>}
             </Pressable>
-            {schritt2 && (
-              <Pressable onPress={codeAnfordern} style={styles.wechsel}>
-                <Text style={styles.wechselText}>Keine E-Mail bekommen? <Text style={styles.link}>Neuen Code schicken</Text></Text>
-              </Pressable>
-            )}
             <Pressable
               onPress={() => {
                 setModus('anmelden');
                 setFehler(null);
                 setHinweis(null);
-                setCode('');
               }}
               style={styles.wechsel}
             >

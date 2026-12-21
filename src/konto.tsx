@@ -1,5 +1,6 @@
 // Das Konto der Nutzerin: angemeldet oder nicht, Profil (Name, Rolle), Anmelden, Registrieren, Abmelden.
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import type { Rolle } from './components/Rollenwahl';
 import { supabase } from './supabase';
@@ -17,10 +18,12 @@ type KontoWert = {
   /** bestaetigen = true heißt: Supabase hat eine Bestätigungs-Mail geschickt */
   registrieren: (name: string, email: string, passwort: string) => Promise<{ fehler: string | null; bestaetigen: boolean }>;
   abmelden: () => Promise<void>;
-  /** Passwort vergessen: schickt einen Code per E-Mail. Gibt eine Fehlermeldung oder null zurück. */
+  /** Passwort vergessen: schickt eine E-Mail mit Link, der die App öffnet. Gibt eine Fehlermeldung oder null zurück. */
   passwortVergessen: (email: string) => Promise<string | null>;
-  /** Mit dem Code aus der E-Mail ein neues Passwort setzen (danach ist man angemeldet) */
-  passwortNeuSetzen: (email: string, code: string, passwort: string) => Promise<string | null>;
+  /** true, wenn die App über den Link aus der Mail geöffnet wurde: jetzt ein neues Passwort wählen */
+  passwortNeuNoetig: boolean;
+  /** Neues Passwort speichern (nach dem Link aus der Mail) */
+  passwortNeuSetzen: (passwort: string) => Promise<string | null>;
   rolleSpeichern: (rolle: Rolle) => Promise<void>;
   kontoLoeschen: () => Promise<string | null>;
   /** "Ohne Konto umsehen": die App mit Beispieldaten ansehen, ohne Anmeldung */
@@ -40,7 +43,6 @@ function aufDeutsch(meldung: string): string {
   if (m.includes('invalid') && m.includes('email')) return 'Bitte prüfe deine E-Mail-Adresse.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Zu viele Versuche. Bitte warte kurz und probiere es dann noch einmal.';
   if (m.includes('network') || m.includes('fetch')) return 'Keine Verbindung. Bitte prüfe dein Internet.';
-  if (m.includes('token') && (m.includes('expired') || m.includes('invalid'))) return 'Der Code stimmt nicht oder ist abgelaufen. Fordere bitte einen neuen an.';
   if (m.includes('should be different')) return 'Bitte wähle ein anderes Passwort als bisher.';
   return meldung;
 }
@@ -50,6 +52,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [gast, setGast] = useState(false);
+  const [passwortNeuNoetig, setPasswortNeuNoetig] = useState(false);
 
   const profilLaden = useCallback(async (id: string) => {
     const { data } = await supabase.from('profile').select('id, name, ort, rolle').eq('id', id).maybeSingle();
@@ -86,17 +89,34 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     return { fehler: null, bestaetigen: !data.session };
   };
 
+  // Der Link in der Mail führt zurück in die App (Adresse "…/passwort-neu").
+  // Supabase hängt die Anmeldedaten hinten an (#access_token=…&refresh_token=…&type=recovery).
   const passwortVergessen = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('passwort-neu') });
     return error ? aufDeutsch(error.message) : null;
   };
 
-  const passwortNeuSetzen = async (email: string, code: string, passwort: string) => {
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+  const passwortNeuSetzen = async (passwort: string) => {
+    const { error } = await supabase.auth.updateUser({ password: passwort });
     if (error) return aufDeutsch(error.message);
-    const { error: f2 } = await supabase.auth.updateUser({ password: passwort });
-    return f2 ? aufDeutsch(f2.message) : null;
+    setPasswortNeuNoetig(false);
+    return null;
   };
+
+  // Wird die App über den Link aus der Mail geöffnet: Anmeldedaten übernehmen
+  useEffect(() => {
+    const pruefen = async (url: string | null) => {
+      if (!url || !url.includes('access_token')) return;
+      const teil = url.split('#')[1] ?? url.split('?')[1] ?? '';
+      const werte = Object.fromEntries(teil.split('&').map((p) => p.split('=').map(decodeURIComponent)));
+      if (!werte.access_token || !werte.refresh_token) return;
+      const { error } = await supabase.auth.setSession({ access_token: werte.access_token, refresh_token: werte.refresh_token });
+      if (!error && werte.type === 'recovery') setPasswortNeuNoetig(true);
+    };
+    Linking.getInitialURL().then(pruefen);
+    const abo = Linking.addEventListener('url', ({ url }) => pruefen(url));
+    return () => abo.remove();
+  }, []);
 
   const abmelden = async () => {
     await supabase.auth.signOut();
@@ -117,7 +137,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
 
   return (
     <KontoKontext.Provider
-      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, rolleSpeichern, kontoLoeschen, gast, setGast }}
+      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, gast, setGast }}
     >
       {children}
     </KontoKontext.Provider>
