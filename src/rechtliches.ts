@@ -51,7 +51,7 @@ export const AGB: Abschnitt[] = [
 ];
 
 export const DATENSCHUTZ: Abschnitt[] = [
-  { titel: 'Wer ist verantwortlich?', text: `${BETREIBERIN.name}, ${BETREIBERIN.adresse}, E-Mail: ${BETREIBERIN.email}` },
+  { titel: 'Wer ist verantwortlich?', text: `${BETREIBERIN.name}\nMünchener Straße 25B\n83395 Freilassing\nDeutschland\nE-Mail: ${BETREIBERIN.email}` },
   { titel: 'Konto', text: 'Name und E-Mail-Adresse brauchen wir, um dein Konto zu führen (Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO). Dein Passwort wird nur verschlüsselt gespeichert.' },
   { titel: 'Anzeigen und Fotos', text: 'Anzeigen mit Fotos, Beschreibung, Preis und Stadt sind für alle Nutzerinnen sichtbar, auch ohne Konto. Bitte zeig auf Fotos keine Gesichter oder persönlichen Daten, die du nicht teilen möchtest.' },
   { titel: 'Herzen und Nachrichten', text: 'Wenn du einen Artikel favorisierst, sieht die Verkäuferin deinen Vornamen. Nachrichten, Preisvorschläge und Reservierungen sehen nur die beiden Beteiligten.' },
