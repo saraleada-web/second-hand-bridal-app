@@ -1,6 +1,8 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
-import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, statusSpeichern } from './anzeigen';
+import { useKonto } from './konto';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE } from './preise';
@@ -184,7 +186,12 @@ type AppZustand = {
   resetFilter: () => void;
   alleArtikel: Artikel[];
   gefilterteArtikel: Artikel[];
-  artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => void;
+  /** Neue Anzeige einstellen. Mit Konto wird sie in Supabase gespeichert. Gibt eine Fehlermeldung oder null zurück. */
+  artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Echte Anzeigen neu aus Supabase laden (z. B. beim Herunterziehen) */
+  anzeigenNeuLaden: () => Promise<void>;
+  /** true, solange Anzeigen geladen werden */
+  laedtAnzeigen: boolean;
   favoriten: string[];
   favoritUmschalten: (id: string) => void;
   /** von Nutzerinnen neu angelegte Marken, je Markenliste (siehe MARKEN_LISTEN) */
@@ -336,13 +343,31 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
 
 export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [filter, setFilterState] = useState<Filter>(STANDARD_FILTER);
-  const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIEL_ARTIKEL);
+  const { session } = useKonto();
+  const meineId = session?.user.id ?? null;
+  const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIELE_ZEIGEN ? BEISPIEL_ARTIKEL : []);
+  const [laedtAnzeigen, setLaedtAnzeigen] = useState(false);
   const [favoriten, setFavoriten] = useState<string[]>([]);
   const [favoritenDienstleister, setFavoritenDienstleister] = useState<string[]>([]);
   const [eigeneMarken, setEigeneMarken] = useState<Record<string, string[]>>({});
   const [mitteilungen, setMitteilungen] = useState<Mitteilung[]>([]);
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
   const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
+  // Von hier aus werden die km gerechnet: eigener Standort, sonst vorerst Linz
+  const mitteBreite = standort.status === 'erlaubt' ? standort.breite : 48.306;
+  const mitteLaenge = standort.status === 'erlaubt' ? standort.laenge : 14.286;
+
+  // Echte Anzeigen laden; die Beispiele (ohne "echt") bleiben dahinter stehen
+  const anzeigenNeuLaden = useCallback(async () => {
+    setLaedtAnzeigen(true);
+    const echte = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    setAlleArtikel((alt) => [...echte, ...alt.filter((a) => !a.echt)]);
+    setLaedtAnzeigen(false);
+  }, [meineId, mitteBreite, mitteLaenge]);
+
+  useEffect(() => {
+    anzeigenNeuLaden();
+  }, [anzeigenNeuLaden]);
   const [premium, setPremium] = useState(false);
   // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
   const [anfragen, setAnfragen] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
@@ -391,11 +416,20 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       alleArtikel,
       // Verkaufte Artikel sieht nur die Verkäuferin selbst (in ihrem Profil, ausgegraut)
       gefilterteArtikel: alleArtikel.filter((a) => a.status !== 'verkauft' && passtZumFilter(a, filter)).sort(nachRanking),
-      artikelHinzufuegen: (a) => {
+      anzeigenNeuLaden,
+      laedtAnzeigen,
+      artikelHinzufuegen: async (a) => {
+        // Mit Konto: echt in Supabase speichern und danach neu laden
+        if (meineId) {
+          const fehler = await anzeigeSpeichern(a, meineId);
+          if (!fehler) await anzeigenNeuLaden();
+          return fehler;
+        }
         const id = String(Date.now());
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
         // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
+        return null;
       },
       favoriten,
       favoritUmschalten: (id) =>
@@ -444,8 +478,10 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
           setAlleArtikel((alt) => alt.map((a) => (a.id === g.artikelId ? { ...a, status: 'reserviert' } : a)));
         }
       },
-      artikelStatusSetzen: (artikelId, status) =>
-        setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a))),
+      artikelStatusSetzen: (artikelId, status) => {
+        setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a)));
+        if (alleArtikel.find((a) => a.id === artikelId)?.echt) statusSpeichern(artikelId, status);
+      },
       angebotBeantworten: (gespraechId, nachrichtId, status) =>
         setGespraeche((alt) =>
           alt.map((g) =>
@@ -541,7 +577,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

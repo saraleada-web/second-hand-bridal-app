@@ -1,0 +1,166 @@
+// Echte Anzeigen in Supabase: laden, speichern (mit Fotos) und den Status ändern.
+// Die Tabelle "artikel" ist in supabase/01_grundlage.sql beschrieben.
+// Feste Spalten: Kategorie, Titel, Marke, Preis, Größe, Zustand, Beschreibung, Fotos, Ort, Lage, Status, Boost.
+// Alle übrigen Merkmale (Schnitt, Absatz, Schleierlänge, Maße, Set-Teile ...) liegen im Feld "details".
+import type { Artikel, ArtikelStatus } from './daten';
+import { entfernungKm } from './orte';
+import { supabase } from './supabase';
+
+/** Beispiel-Artikel aus dem Prototyp zusätzlich zeigen, solange es noch wenige echte gibt. Vor dem Start auf false setzen. */
+export const BEISPIELE_ZEIGEN = true;
+
+const BUCKET = 'artikel-fotos';
+
+type Zeile = {
+  id: string;
+  verkaeuferin_id: string;
+  kategorie: string;
+  titel: string;
+  marke: string | null;
+  preis: number;
+  de_groesse: number | null;
+  zustand: string | null;
+  beschreibung: string;
+  details: Partial<Artikel> | null;
+  fotos: string[] | null;
+  ort: string | null;
+  breite: number | null;
+  laenge: number | null;
+  status: ArtikelStatus;
+  boost_bis: string | null;
+  erstellt_am: string;
+  profile: { name: string } | null;
+};
+
+// Diese Felder stehen in eigenen Spalten, alles andere kommt in "details"
+const SPALTEN_FELDER = ['id', 'kategorie', 'titel', 'marke', 'preis', 'deGroesse', 'zustand', 'beschreibung', 'fotos', 'ort', 'breite', 'laenge', 'status', 'boostBis', 'verkaeuferin', 'verkaeuferinId', 'km', 'likes', 'echt'] as const;
+
+function zuDetails(a: Partial<Artikel>): Partial<Artikel> {
+  const d: Record<string, unknown> = { ...a };
+  for (const f of SPALTEN_FELDER) delete d[f];
+  return d as Partial<Artikel>;
+}
+
+/** Eine Zeile aus Supabase wird zu einem Artikel, wie die App ihn kennt */
+function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; laenge: number }): Artikel {
+  const lage = z.breite !== null && z.laenge !== null ? { breite: z.breite, laenge: z.laenge } : null;
+  return {
+    bildFarbe: '#F5EFE6',
+    material: [],
+    gereinigt: null,
+    kollektion: null,
+    ...(z.details ?? {}),
+    id: z.id,
+    echt: true,
+    kategorie: z.kategorie as Artikel['kategorie'],
+    titel: z.titel,
+    marke: z.marke ?? '',
+    preis: Number(z.preis),
+    deGroesse: z.de_groesse === null ? null : Number(z.de_groesse),
+    zustand: (z.zustand ?? 'Gut') as Artikel['zustand'],
+    beschreibung: z.beschreibung,
+    fotos: z.fotos ?? [],
+    ort: z.ort ?? '',
+    breite: lage?.breite,
+    laenge: lage?.laenge,
+    km: lage ? Math.round(entfernungKm(mitte, lage)) : 0,
+    status: z.status,
+    boostBis: z.boost_bis ? new Date(z.boost_bis).getTime() : undefined,
+    verkaeuferinId: z.verkaeuferin_id,
+    // Eigene Anzeigen heißen in der App "Ich" (so erkennen Profil und Detailansicht sie)
+    verkaeuferin: z.verkaeuferin_id === meineId ? 'Ich' : z.profile?.name || 'Verkäuferin',
+    likes: 0,
+  };
+}
+
+/** Alle Anzeigen laden (neueste zuerst). Gibt bei Fehlern eine leere Liste zurück. */
+export async function anzeigenLaden(meineId: string | null, mitte: { breite: number; laenge: number }): Promise<Artikel[]> {
+  const { data, error } = await supabase
+    .from('artikel')
+    .select('*, profile(name)')
+    .order('erstellt_am', { ascending: false })
+    .limit(500);
+  if (error || !data) {
+    console.log('Anzeigen laden fehlgeschlagen:', error?.message);
+    return [];
+  }
+  return (data as unknown as Zeile[]).map((z) => zuArtikel(z, meineId, mitte));
+}
+
+/** Ein Foto vom Handy in den Foto-Speicher laden. Gibt die öffentliche Adresse zurück. */
+async function fotoHochladen(meineId: string, artikelId: string, uri: string, name: string): Promise<string> {
+  if (uri.startsWith('http')) return uri; // liegt schon im Netz
+  const antwort = await fetch(uri);
+  const daten = await antwort.arrayBuffer();
+  const typ = antwort.headers.get('content-type') || 'image/jpeg';
+  const endung = typ.includes('png') ? 'png' : typ.includes('heic') ? 'heic' : 'jpg';
+  const pfad = `${meineId}/${artikelId}/${name}.${endung}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(pfad, daten, { contentType: typ, upsert: true });
+  if (error) throw new Error(error.message);
+  return supabase.storage.from(BUCKET).getPublicUrl(pfad).data.publicUrl;
+}
+
+/**
+ * Neue Anzeige speichern: erst die Anzeige anlegen, dann die Fotos hochladen und eintragen.
+ * Gibt eine Fehlermeldung zurück oder null, wenn alles geklappt hat.
+ */
+export async function anzeigeSpeichern(
+  a: Omit<Artikel, 'id'> & { breite?: number; laenge?: number },
+  meineId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('artikel')
+    .insert({
+      kategorie: a.kategorie,
+      titel: a.titel,
+      marke: a.marke || null,
+      preis: a.preis,
+      de_groesse: a.deGroesse,
+      zustand: a.zustand,
+      beschreibung: a.beschreibung,
+      details: zuDetails({ ...a, setTeile: undefined, fotoHintergruende: undefined }),
+      ort: a.ort,
+      breite: a.breite ?? null,
+      laenge: a.laenge ?? null,
+      boost_bis: a.boostBis ? new Date(a.boostBis).toISOString() : null,
+    })
+    .select('id')
+    .single();
+  if (error || !data) return error?.message ?? 'Speichern fehlgeschlagen';
+  const id = (data as { id: string }).id;
+
+  try {
+    // Hauptfotos und Fotos der Set-Teile hochladen
+    const fotos = await Promise.all((a.fotos ?? []).map((uri, i) => fotoHochladen(meineId, id, uri, `foto-${i + 1}`)));
+    const setTeile = a.setTeile
+      ? await Promise.all(
+          a.setTeile.map(async (t, ti) => ({
+            ...t,
+            fotos: await Promise.all(t.fotos.map((uri, i) => fotoHochladen(meineId, id, uri, `set-${ti + 1}-${i + 1}`))),
+          })),
+        )
+      : undefined;
+    // Gewählte Hintergründe gehören zu den Fotos: auf die neuen Adressen umschreiben
+    const hintergruende: Record<string, string> = {};
+    (a.fotos ?? []).forEach((alt, i) => {
+      const h = a.fotoHintergruende?.[alt];
+      if (h) hintergruende[fotos[i]] = h;
+    });
+    const { error: f2 } = await supabase
+      .from('artikel')
+      .update({ fotos, details: zuDetails({ ...a, setTeile, fotoHintergruende: hintergruende }) })
+      .eq('id', id);
+    if (f2) throw new Error(f2.message);
+  } catch (e) {
+    // Ohne Fotos soll keine halbe Anzeige stehen bleiben
+    await supabase.from('artikel').delete().eq('id', id);
+    return 'Die Fotos konnten nicht hochgeladen werden. ' + (e instanceof Error ? e.message : '');
+  }
+  return null;
+}
+
+/** Verfügbar, reserviert oder verkauft speichern (nur bei eigenen Anzeigen erlaubt) */
+export async function statusSpeichern(artikelId: string, status: ArtikelStatus): Promise<void> {
+  const { error } = await supabase.from('artikel').update({ status }).eq('id', artikelId);
+  if (error) console.log('Status speichern fehlgeschlagen:', error.message);
+}

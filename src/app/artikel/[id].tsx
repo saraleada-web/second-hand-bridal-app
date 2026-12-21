@@ -1,8 +1,9 @@
 // Artikel-Detail: alle Infos zu einem Kleid, Schuh oder Accessoire.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useAppZustand } from '../../appZustand';
+import { useKonto } from '../../konto';
 import { ArtikelZeichnung } from '../../components/Icons';
 import { LikePille } from '../../components/LikePille';
 import { MappenAuswahl } from '../../components/MappenAuswahl';
@@ -22,7 +23,19 @@ export default function ArtikelDetail() {
   const { width: breite } = useWindowDimensions();
   const a = alleArtikel.find((x) => x.id === id);
   // Ohne Premium: pro Woche nur zu einem neuen Artikel schreiben (siehe preise.ts)
-  const mitPremiumPruefung = (weiter: () => void) => (a && darfSchreiben(a.id) ? weiter() : setPremiumOffen(true));
+  const { session, setGast } = useKonto();
+  const mitPremiumPruefung = (weiter: () => void) => {
+    // Ohne Konto: freundlich zur Anmeldung einladen (wie bei Vinted)
+    if (!session) {
+      Alert.alert('Kostenloses Konto', 'Um Verkäuferinnen zu schreiben, Preise vorzuschlagen oder zu reservieren, brauchst du ein kostenloses Konto.', [
+        { text: 'Später', style: 'cancel' },
+        { text: 'Anmelden', onPress: () => setGast(false) },
+      ]);
+      return;
+    }
+    if (a && darfSchreiben(a.id)) weiter();
+    else setPremiumOffen(true);
+  };
 
   // Sicherheitsnetz: auch per Link nie etwas außerhalb der Höchstgrenze zeigen.
   if (!a || a.km > MAX_UMKREIS_KM) {

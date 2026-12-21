@@ -23,7 +23,7 @@ function mischen(liste: Artikel[]): Artikel[] {
 }
 
 export default function Entdecken() {
-  const { filter, setFilter, gefilterteArtikel } = useAppZustand();
+  const { filter, setFilter, gefilterteArtikel, anzeigenNeuLaden, laedtAnzeigen } = useAppZustand();
   const [runde, setRunde] = useState(0); // Herunterziehen mischt neu
 
   // Ist außer dem Umkreis noch kein Filter gesetzt? Dann bunt gemischt anzeigen.
@@ -82,8 +82,12 @@ export default function Entdecken() {
         // Bei ungerader Anzahl ein leerer Platzhalter, damit alle Kacheln gleich groß sind
         data={liste.length % 2 ? [...liste, null] : liste}
         keyExtractor={(a) => a?.id ?? 'platzhalter'}
-        refreshing={false}
-        onRefresh={() => setRunde((r) => r + 1)}
+        // Herunterziehen: neue Anzeigen laden und neu mischen
+        refreshing={laedtAnzeigen}
+        onRefresh={() => {
+          setRunde((r) => r + 1);
+          anzeigenNeuLaden();
+        }}
         numColumns={2}
         ListHeaderComponent={kopf}
         columnWrapperStyle={{ gap: 12 }}

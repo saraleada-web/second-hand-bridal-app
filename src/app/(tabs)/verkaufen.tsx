@@ -1,12 +1,16 @@
 // Artikel einstellen: das Formular für Verkäuferinnen.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { FotoAuswahl, Hintergrund } from '../../components/FotoAuswahl';
 import { MarkenAuswahl } from '../../components/MarkenAuswahl';
+import { OrtAuswahl } from '../../components/OrtAuswahl';
+import { useKonto } from '../../konto';
+import { Ort, ORTE } from '../../orte';
+import { LogoZeichen } from '../../components/Logo';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
   SCHUH_MATERIALIEN, SCHUH_MODELLE, SCHUHGROESSEN, SchuhMerkmale, SCHUHSPITZEN, schuhGroesseText, Stil, STILE, Umfang, UMFAENGE,
@@ -22,6 +26,10 @@ const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC']
 
 export default function Verkaufen() {
   const { artikelHinzufuegen, eigeneMarken } = useAppZustand();
+  const { session, setGast } = useKonto();
+  // Wo kann man den Artikel ansehen/anprobieren? (Stadt, keine genaue Adresse)
+  const [ort, setOrt] = useState<Ort | null>(null);
+  const [speichert, setSpeichert] = useState(false);
   const [kategorie, setKategorie] = useState<Kategorie>('Brautkleid');
   const [titel, setTitel] = useState('');
   const [marke, setMarke] = useState('');
@@ -66,7 +74,7 @@ export default function Verkaufen() {
   const mitReinigung = istKleid || istSchleier;
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
-  function einstellen() {
+  async function einstellen() {
     const fehler: string[] = [];
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
     // bei Kleid und Schleier zusätzlich: gereinigt ja/nein.
@@ -77,6 +85,7 @@ export default function Verkaufen() {
       fehler.push('Marke aus der Liste wählen oder als neue Marke anlegen');
     if (mitKleidergroesse && deGroesse === null) fehler.push('Größe');
     if (!(Number(preis) > 0)) fehler.push('Preis');
+    if (!ort) fehler.push('Ort');
     if (!zustand) fehler.push('Zustand');
     if (istKleid && !umfang) fehler.push('Nur das Kleid oder ganzes Set');
     const istSet = istKleid && umfang === 'Ganzes Set';
@@ -111,21 +120,24 @@ export default function Verkaufen() {
     }
     if (mitReinigung && gereinigt === null) fehler.push('Professionell gereinigt? (Ja oder Nein)');
     if ((istKleid || istKleidungsAcc) && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
-    if (fehler.length || !zustand) {
+    if (fehler.length || !zustand || !ort) {
       setFehlerListe(fehler);
       return;
     }
     setFehlerListe([]);
     const zahl = (t: string) => Number(t) || 0;
-    artikelHinzufuegen({
+    setSpeichert(true);
+    const fehlerBeimSpeichern = await artikelHinzufuegen({
       kategorie,
       titel: titel.trim(),
       marke: marke.trim(),
       preis: Number(preis),
       deGroesse: mitKleidergroesse ? deGroesse : null,
       groessenText: istSchuh && schuh.groesseEU ? schuhGroesseText(schuh.groesseEU) : undefined,
-      km: 0, // eigener Artikel: 0 km entfernt. Echte Entfernungen kommen in Schritt 5.
-      ort: 'München',
+      km: 0,
+      ort: ort.name,
+      breite: ort.breite,
+      laenge: ort.laenge,
       kollektion: Number(kollektion) || null,
       zustand,
       gereinigt: mitReinigung ? gereinigt : null,
@@ -156,8 +168,13 @@ export default function Verkaufen() {
       boostBis: booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
       bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     });
-    Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt auf der Startseite zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({});
+    setSpeichert(false);
+    if (fehlerBeimSpeichern) {
+      Alert.alert('Das hat leider nicht geklappt', fehlerBeimSpeichern);
+      return;
+    }
+    Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt für alle Käuferinnen zu sehen.');
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({}); setOrt(null);
     router.navigate('/');
   }
 
@@ -188,6 +205,24 @@ export default function Verkaufen() {
       )}
     </Feld>
   );
+
+  // Verkaufen nur mit Konto: freundlich zur Anmeldung einladen
+  if (!session) {
+    return (
+      <SafeAreaView style={styles.seite} edges={['top']}>
+        <View style={styles.anmeldenBox}>
+          <LogoZeichen groesse={54} />
+          <Text style={styles.anmeldenTitel}>Schön, dass du verkaufen möchtest</Text>
+          <Text style={styles.anmeldenText}>
+            Um zu verkaufen, brauchst du ein kostenloses Konto. So können dich Käuferinnen anschreiben, und du siehst, wie viele Herzen deine Stücke bekommen.
+          </Text>
+          <Pressable style={[styles.knopf, { alignSelf: 'stretch' }]} onPress={() => setGast(false)}>
+            <Text style={styles.knopfText}>Anmelden oder registrieren</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
@@ -432,6 +467,11 @@ export default function Verkaufen() {
           </Text>
         </View>
 
+        <Feld titel="Wo kann man den Artikel ansehen? *">
+          <Text style={styles.klein}>Nur die Stadt, keine Adresse. Danach berechnet die App die Entfernung für Käuferinnen.</Text>
+          <OrtAuswahl orte={ORTE['Österreich']} wert={ort} aendern={setOrt} />
+        </Feld>
+
         <Feld titel="Preis in € *">
           <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
         </Feld>
@@ -460,8 +500,15 @@ export default function Verkaufen() {
             <Text style={styles.fehlerText}>Es fehlt noch: {fehlerListe.join(', ')}</Text>
           </View>
         )}
-        <Pressable style={styles.knopf} onPress={einstellen}>
-          <Text style={styles.knopfText}>Artikel einstellen</Text>
+        <Pressable style={[styles.knopf, speichert && { opacity: 0.7 }]} onPress={einstellen} disabled={speichert}>
+          {speichert ? (
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <ActivityIndicator color={farben.weiss} />
+              <Text style={styles.knopfText}>Fotos werden hochgeladen …</Text>
+            </View>
+          ) : (
+            <Text style={styles.knopfText}>Artikel einstellen</Text>
+          )}
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -525,6 +572,9 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 }
 
 const styles = StyleSheet.create({
+  anmeldenBox: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14, paddingBottom: PLATZ_FUER_LEISTE },
+  anmeldenTitel: { fontFamily: schrift.titel, fontSize: 27, lineHeight: 32, color: farben.bordeaux, textAlign: 'center' },
+  anmeldenText: { fontFamily: schrift.text, fontSize: 15, lineHeight: 22, color: farben.text, textAlign: 'center', marginBottom: 6 },
   setTeil: { gap: 10, padding: 12, borderRadius: 14, backgroundColor: farben.goldHell },
   booster: {
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16,

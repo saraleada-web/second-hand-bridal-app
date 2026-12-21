@@ -264,6 +264,13 @@ export type Artikel = {
   fotos?: string[];
   /** Hintergrund der Zeichnung, wenn es keine Fotos gibt */
   bildFarbe: string;
+  /** true = echte Anzeige aus Supabase (sonst Beispiel aus dem Prototyp) */
+  echt?: boolean;
+  /** Konto-Nummer der Verkäuferin (nur bei echten Anzeigen) */
+  verkaeuferinId?: string;
+  /** Lage (Ort der Anzeige) für die Entfernung */
+  breite?: number;
+  laenge?: number;
 };
 
 export const BEISPIEL_ARTIKEL: Artikel[] = [
