@@ -1,7 +1,9 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Alert } from 'react-native';
 import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, statusSpeichern } from './anzeigen';
+import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
@@ -143,7 +145,19 @@ export type Nachricht = {
   reservierung?: { status: AngebotStatus };
 };
 /** Ein Chat zwischen mir (Käuferin) und der Verkäuferin, immer zu einem Artikel */
-export type Gespraech = { id: string; artikelId: string; mit: string; nachrichten: Nachricht[] };
+export type Gespraech = {
+  id: string;
+  artikelId: string;
+  mit: string;
+  nachrichten: Nachricht[];
+  /** true = echter Chat in Supabase (sonst Beispiel im Prototyp) */
+  echt?: boolean;
+  /** true = ich bin die Verkäuferin in diesem Chat */
+  ichVerkaufe?: boolean;
+  verkaeuferinId?: string;
+  /** wann der Chat begonnen wurde (ms) */
+  erstellt?: number;
+};
 
 /** Standort der Nutzerin. Wird erst nach ihrer Zustimmung abgefragt. */
 export type Standort =
@@ -206,12 +220,14 @@ type AppZustand = {
   mitteilungenGelesen: () => void;
   gespraeche: Gespraech[];
   /** Chat zum Artikel öffnen (oder anlegen). Gibt die Chat-Nummer zurück. */
-  gespraechOeffnen: (artikelId: string) => string;
+  gespraechOeffnen: (artikelId: string) => Promise<string>;
+  /** Echte Chats neu aus Supabase laden */
+  gespraecheNeuLaden: () => Promise<void>;
   /** Preisvorschlag schicken: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
-  angebotSenden: (artikelId: string, betrag: number) => string;
+  angebotSenden: (artikelId: string, betrag: number) => Promise<string>;
   angebotBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
   /** Käuferin fragt eine Reservierung an: landet im Chat mit der Verkäuferin. Gibt die Chat-Nummer zurück. */
-  reservierungAnfragen: (artikelId: string) => string;
+  reservierungAnfragen: (artikelId: string) => Promise<string>;
   /** Verkäuferin nimmt die Reservierung an (Artikel wird reserviert) oder lehnt ab */
   reservierungBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
   /** Verkäuferin setzt ihren Artikel auf verfügbar, reserviert oder verkauft */
@@ -343,7 +359,7 @@ export function passtZumFilter(a: Artikel, f: Filter): boolean {
 
 export function AppZustandProvider({ children }: { children: ReactNode }) {
   const [filter, setFilterState] = useState<Filter>(STANDARD_FILTER);
-  const { session } = useKonto();
+  const { session, setGast } = useKonto();
   const meineId = session?.user.id ?? null;
   const [alleArtikel, setAlleArtikel] = useState<Artikel[]>(BEISPIELE_ZEIGEN ? BEISPIEL_ARTIKEL : []);
   const [laedtAnzeigen, setLaedtAnzeigen] = useState(false);
@@ -360,14 +376,43 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
   // Echte Anzeigen laden; die Beispiele (ohne "echt") bleiben dahinter stehen
   const anzeigenNeuLaden = useCallback(async () => {
     setLaedtAnzeigen(true);
-    const echte = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    const { artikel: echte, meineHerzen } = await anzeigenLaden(meineId, { breite: mitteBreite, laenge: mitteLaenge });
+    const echteIds = new Set(echte.map((a) => a.id));
     setAlleArtikel((alt) => [...echte, ...alt.filter((a) => !a.echt)]);
+    // Meine Herzen bei echten Anzeigen kommen aus Supabase, die bei Beispielen bleiben
+    setFavoriten((alt) => [...alt.filter((id) => !echteIds.has(id)), ...meineHerzen]);
     setLaedtAnzeigen(false);
   }, [meineId, mitteBreite, mitteLaenge]);
 
   useEffect(() => {
     anzeigenNeuLaden();
   }, [anzeigenNeuLaden]);
+
+  // Echte Chats laden und bei neuen Nachrichten sofort aktualisieren
+  const gespraecheNeuLaden = useCallback(async () => {
+    const echte = meineId ? await gespraecheLaden(meineId) : [];
+    setGespraeche((alt) => [...echte, ...alt.filter((g) => !g.echt)]);
+  }, [meineId]);
+
+  useEffect(() => {
+    gespraecheNeuLaden();
+    if (!meineId) return;
+    return aufNachrichtenHoeren(() => gespraecheNeuLaden());
+  }, [meineId, gespraecheNeuLaden]);
+
+  /** Ohne Konto: freundlich zur Anmeldung einladen */
+  const anmeldenFragen = (wofuer: string) =>
+    Alert.alert('Kostenloses Konto', `Um ${wofuer}, brauchst du ein kostenloses Konto.`, [
+      { text: 'Später', style: 'cancel' },
+      { text: 'Anmelden', onPress: () => setGast(false) },
+    ]);
+
+  /** Echten Chat zum Artikel holen/anlegen (nur bei echten Anzeigen mit Konto) */
+  async function echterChat(artikelId: string): Promise<string | null> {
+    const a = alleArtikel.find((x) => x.id === artikelId);
+    if (!a?.echt || !a.verkaeuferinId || !meineId) return null;
+    return gespraechHolenOderAnlegen(artikelId, a.verkaeuferinId, meineId);
+  }
   const [premium, setPremium] = useState(false);
   // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
   const [anfragen, setAnfragen] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
@@ -432,8 +477,13 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         return null;
       },
       favoriten,
-      favoritUmschalten: (id) =>
-        setFavoriten((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id])),
+      favoritUmschalten: (id) => {
+        const echt = alleArtikel.find((a) => a.id === id)?.echt;
+        if (echt && !meineId) return anmeldenFragen('Lieblingsstücke mit einem Herz zu speichern');
+        const an = !favoriten.includes(id);
+        setFavoriten((alt) => (an ? [...alt, id] : alt.filter((x) => x !== id)));
+        if (echt) herzSpeichern(id, an);
+      },
       eigeneMarken,
       markeAnlegen: (schluessel, name) =>
         setEigeneMarken((alt) => {
@@ -448,18 +498,36 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       mitteilungen,
       mitteilungenGelesen: () => setMitteilungen((alt) => alt.map((m) => ({ ...m, gelesen: true }))),
       gespraeche,
-      gespraechOeffnen: (artikelId) => {
+      gespraecheNeuLaden,
+      gespraechOeffnen: async (artikelId) => {
+        const echtId = await echterChat(artikelId);
+        if (echtId) {
+          await gespraecheNeuLaden();
+          return echtId;
+        }
         const [liste, id] = gespraechFinden(gespraeche, artikelId);
         setGespraeche(liste);
         return id;
       },
-      angebotSenden: (artikelId, betrag) => {
+      angebotSenden: async (artikelId, betrag) => {
+        const echtId = await echterChat(artikelId);
+        if (echtId) {
+          await nachrichtSchicken(echtId, { art: 'angebot', betrag });
+          await gespraecheNeuLaden();
+          return echtId;
+        }
         const [liste, id] = gespraechFinden(gespraeche, artikelId);
         const nachricht: Nachricht = { id: neueId(), von: 'ich', zeit: Date.now(), angebot: { betrag, status: 'offen' } };
         setGespraeche(liste.map((g) => (g.id === id ? { ...g, nachrichten: [...g.nachrichten, nachricht] } : g)));
         return id;
       },
-      reservierungAnfragen: (artikelId) => {
+      reservierungAnfragen: async (artikelId) => {
+        const echtId = await echterChat(artikelId);
+        if (echtId) {
+          await nachrichtSchicken(echtId, { art: 'reservierung' });
+          await gespraecheNeuLaden();
+          return echtId;
+        }
         const [liste, id] = gespraechFinden(gespraeche, artikelId);
         const nachricht: Nachricht = { id: neueId(), von: 'ich', zeit: Date.now(), reservierung: { status: 'offen' } };
         setGespraeche(liste.map((g) => (g.id === id ? { ...g, nachrichten: [...g.nachrichten, nachricht] } : g)));
@@ -467,6 +535,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
       reservierungBeantworten: (gespraechId, nachrichtId, status) => {
         const g = gespraeche.find((x) => x.id === gespraechId);
+        if (g?.echt) antwortSpeichern(nachrichtId, status);
         setGespraeche((alt) =>
           alt.map((x) =>
             x.id !== gespraechId
@@ -476,13 +545,16 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         );
         if (g && status === 'angenommen') {
           setAlleArtikel((alt) => alt.map((a) => (a.id === g.artikelId ? { ...a, status: 'reserviert' } : a)));
+          // Nur die Verkäuferin darf ihren Artikel ändern
+          if (g.echt && g.ichVerkaufe) statusSpeichern(g.artikelId, 'reserviert');
         }
       },
       artikelStatusSetzen: (artikelId, status) => {
         setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a)));
         if (alleArtikel.find((a) => a.id === artikelId)?.echt) statusSpeichern(artikelId, status);
       },
-      angebotBeantworten: (gespraechId, nachrichtId, status) =>
+      angebotBeantworten: (gespraechId, nachrichtId, status) => {
+        if (gespraeche.find((x) => x.id === gespraechId)?.echt) antwortSpeichern(nachrichtId, status);
         setGespraeche((alt) =>
           alt.map((g) =>
             g.id !== gespraechId
@@ -494,15 +566,23 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
                   ),
                 },
           ),
-        ),
-      nachrichtSenden: (gespraechId, text) =>
+        );
+      },
+      nachrichtSenden: (gespraechId, text) => {
+        const echt = gespraeche.find((g) => g.id === gespraechId)?.echt;
+        if (echt) {
+          nachrichtSchicken(gespraechId, { art: 'text', text })
+            .then(() => gespraecheNeuLaden())
+            .catch((e) => Alert.alert('Nachricht nicht gesendet', e instanceof Error ? e.message : ''));
+        }
         setGespraeche((alt) =>
           alt.map((g) =>
             g.id === gespraechId
               ? { ...g, nachrichten: [...g.nachrichten, { id: neueId(), von: 'ich', zeit: Date.now(), text }] }
               : g,
           ),
-        ),
+        );
+      },
       standort,
       setStandort,
       premium,
@@ -511,10 +591,18 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       // oder noch eine freie Verkäuferin in dieser Woche. Wie viele Nachrichten, ist egal.
       darfSchreiben: (artikelId) => {
         if (premium || gespraeche.some((g) => g.artikelId === artikelId)) return true;
-        const wer = alleArtikel.find((a) => a.id === artikelId)?.verkaeuferin;
-        if (gespraeche.some((g) => g.mit === wer)) return true;
-        const woche = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
-        return woche.some((x) => x.verkaeuferin === wer) || woche.length < GRATIS_VERKAEUFERINNEN_PRO_WOCHE;
+        const a = alleArtikel.find((x) => x.id === artikelId);
+        // Echte Verkäuferinnen erkennt die App an der Konto-Nummer, Beispiele am Namen
+        const wer = a?.verkaeuferinId ?? a?.verkaeuferin;
+        const meineKaeufe = gespraeche.filter((g) => !g.ichVerkaufe);
+        if (meineKaeufe.some((g) => (g.verkaeuferinId ?? g.mit) === wer)) return true;
+        // Wen habe ich in den letzten 7 Tagen zum ersten Mal angeschrieben?
+        const seit = Date.now() - 7 * TAG;
+        const neueDieseWoche = new Set([
+          ...anfragen.filter((x) => x.zeit > seit).map((x) => x.verkaeuferin),
+          ...meineKaeufe.filter((g) => g.echt && (g.erstellt ?? 0) > seit).map((g) => g.verkaeuferinId!),
+        ]);
+        return neueDieseWoche.size < GRATIS_VERKAEUFERINNEN_PRO_WOCHE;
       },
       mappen,
       mappeAnlegen: (name, gemeinsam, inhalt) => {
@@ -577,7 +665,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;

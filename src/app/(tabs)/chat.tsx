@@ -16,7 +16,12 @@ function vorWann(zeit: number) {
 }
 
 export default function Chat() {
-  const { mitteilungen, mitteilungenGelesen, gespraeche, alleArtikel } = useAppZustand();
+  const { mitteilungen, mitteilungenGelesen, gespraeche, alleArtikel, gespraecheNeuLaden } = useAppZustand();
+
+  // Beim Öffnen des Reiters die Chats neu laden
+  const ladenRef = useRef(gespraecheNeuLaden);
+  ladenRef.current = gespraecheNeuLaden;
+  useFocusEffect(useCallback(() => { ladenRef.current(); }, []));
 
   // Beim Verlassen des Reiters gelten die Mitteilungen als gelesen
   const gelesenRef = useRef(mitteilungenGelesen);
@@ -54,6 +59,8 @@ export default function Chat() {
                 ? `Preisvorschlag ${preisText(letzte.angebot.betrag)} · ${
                     { offen: 'offen', angenommen: 'angenommen', abgelehnt: 'abgelehnt' }[letzte.angebot.status]
                   }`
+                : letzte.reservierung
+                ? `Reservierungsanfrage · ${{ offen: 'offen', angenommen: 'reserviert', abgelehnt: 'abgelehnt' }[letzte.reservierung.status]}`
                 : letzte.text;
               return (
                 <Pressable key={g.id} style={styles.karte} onPress={() => router.push(`/chat/${g.id}`)}>

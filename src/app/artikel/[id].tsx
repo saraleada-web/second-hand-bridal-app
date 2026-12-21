@@ -24,6 +24,11 @@ export default function ArtikelDetail() {
   const a = alleArtikel.find((x) => x.id === id);
   // Ohne Premium: pro Woche nur zu einem neuen Artikel schreiben (siehe preise.ts)
   const { session, setGast } = useKonto();
+  // Chat öffnen, sobald er angelegt ist (bei echten Anzeigen dauert das einen Moment)
+  const zumChat = (id: Promise<string>) =>
+    id
+      .then((chatId) => router.push(`/chat/${chatId}`))
+      .catch((e) => Alert.alert('Das hat leider nicht geklappt', e instanceof Error ? e.message : ''));
   const mitPremiumPruefung = (weiter: () => void) => {
     // Ohne Konto: freundlich zur Anmeldung einladen (wie bei Vinted)
     if (!session) {
@@ -240,20 +245,20 @@ export default function ArtikelDetail() {
           <Text style={[styles.grau, { flex: 1, textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Dieser Artikel ist leider schon verkauft.' : 'Dieser Artikel ist gerade reserviert.'}
           </Text>
-          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${gespraechOeffnen(a.id)}`))}>
+          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => zumChat(gespraechOeffnen(a.id)))}>
             <Text style={styles.knopfText}>Nachricht</Text>
           </Pressable>
         </View>
       ) : (
         <View style={[styles.fuss, { flexDirection: 'column' }]}>
-          <Pressable style={styles.reservieren} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${reservierungAnfragen(a.id)}`))}>
+          <Pressable style={styles.reservieren} onPress={() => mitPremiumPruefung(() => zumChat(reservierungAnfragen(a.id)))}>
             <Text style={styles.reservierenText}>📌 Reservierung anfragen</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => mitPremiumPruefung(() => setVorschlagOffen(true))}>
             <Text style={[styles.knopfText, { color: farben.bordeaux }]}>Preis vorschlagen</Text>
           </Pressable>
-          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => router.push(`/chat/${gespraechOeffnen(a.id)}`))}>
+          <Pressable style={styles.knopf} onPress={() => mitPremiumPruefung(() => zumChat(gespraechOeffnen(a.id)))}>
             <Text style={styles.knopfText}>Nachricht</Text>
           </Pressable>
           </View>
@@ -267,7 +272,7 @@ export default function ArtikelDetail() {
         schliessen={() => setVorschlagOffen(false)}
         senden={(betrag) => {
           setVorschlagOffen(false);
-          router.push(`/chat/${angebotSenden(a.id, betrag)}`);
+          zumChat(angebotSenden(a.id, betrag));
         }}
       />
     </View>

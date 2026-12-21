@@ -24,6 +24,9 @@ export default function ChatVerlauf() {
     );
   }
 
+  // Echte Chats: annehmen/ablehnen darf nur, wer die Anfrage bekommen hat. Beispiele: zum Testen immer.
+  const darfAntworten = (n: Nachricht) => !g!.echt || n.von === 'sie';
+
   function angebotBlase(n: Nachricht) {
     const angebot = n.angebot!;
     return (
@@ -36,9 +39,9 @@ export default function ChatVerlauf() {
         <Text style={[styles.status, angebot.status === 'angenommen' && { color: farben.salbeiText }]}>
           {STATUS_TEXT[angebot.status]}
         </Text>
-        {angebot.status === 'offen' && (
+        {angebot.status === 'offen' && darfAntworten(n) && (
           <>
-            <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>
+            {!g!.echt && <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable style={[styles.knopfKlein, styles.knopfHell]} onPress={() => angebotBeantworten(g!.id, n.id, 'abgelehnt')}>
                 <Text style={[styles.knopfKleinText, { color: farben.bordeaux }]}>Ablehnen</Text>
@@ -50,7 +53,9 @@ export default function ChatVerlauf() {
           </>
         )}
         {angebot.status === 'angenommen' && (
-          <Text style={styles.grau}>Der Artikel ist für dich zum neuen Preis reserviert. Bezahlung kommt in einem späteren Schritt.</Text>
+          <Text style={styles.grau}>
+            {n.von === 'ich' ? 'Dein Preisvorschlag wurde angenommen.' : 'Du hast den Preisvorschlag angenommen.'} Vereinbart am besten gleich einen Termin zur Anprobe.
+          </Text>
         )}
       </View>
     );
@@ -65,9 +70,9 @@ export default function ChatVerlauf() {
         <Text style={[styles.status, r.status === 'angenommen' && { color: farben.salbeiText }]}>
           {r.status === 'offen' ? 'Wartet auf Antwort' : r.status === 'angenommen' ? 'Reserviert ✓' : 'Abgelehnt'}
         </Text>
-        {r.status === 'offen' && (
+        {r.status === 'offen' && darfAntworten(n) && (
           <>
-            <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>
+            {!g!.echt && <Text style={styles.demo}>Antwort von {g!.mit} (im Prototyp zum Testen):</Text>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable style={[styles.knopfKlein, styles.knopfHell]} onPress={() => reservierungBeantworten(g!.id, n.id, 'abgelehnt')}>
                 <Text style={[styles.knopfKleinText, { color: farben.bordeaux }]}>Ablehnen</Text>
@@ -78,7 +83,11 @@ export default function ChatVerlauf() {
             </View>
           </>
         )}
-        {r.status === 'angenommen' && <Text style={styles.grau}>Der Artikel ist jetzt für dich reserviert. Vereinbart am besten gleich einen Termin.</Text>}
+        {r.status === 'angenommen' && (
+          <Text style={styles.grau}>
+            {n.von === 'ich' ? 'Der Artikel ist jetzt für dich reserviert.' : `Du hast den Artikel für ${g!.mit} reserviert.`} Vereinbart am besten gleich einen Termin.
+          </Text>
+        )}
       </View>
     );
   }

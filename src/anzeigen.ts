@@ -30,6 +30,7 @@ type Zeile = {
   boost_bis: string | null;
   erstellt_am: string;
   profile: { name: string } | null;
+  likes: { nutzerin_id: string }[] | null;
 };
 
 // Diese Felder stehen in eigenen Spalten, alles andere kommt in "details"
@@ -69,24 +70,32 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
     verkaeuferinId: z.verkaeuferin_id,
     // Eigene Anzeigen heißen in der App "Ich" (so erkennen Profil und Detailansicht sie)
     verkaeuferin: z.verkaeuferin_id === meineId ? 'Ich' : z.profile?.name || 'Verkäuferin',
-    likes: 0,
+    // Herzen der anderen (mein eigenes zählt die App extra dazu)
+    likes: (z.likes ?? []).filter((l) => l.nutzerin_id !== meineId).length,
   };
 }
 
-/** Alle Anzeigen laden (neueste zuerst). Gibt bei Fehlern eine leere Liste zurück. */
-export async function anzeigenLaden(meineId: string | null, mitte: { breite: number; laenge: number }): Promise<Artikel[]> {
+/** Alle Anzeigen laden (neueste zuerst) und welche davon ich geherzt habe. Bei Fehlern leere Listen. */
+export async function anzeigenLaden(
+  meineId: string | null,
+  mitte: { breite: number; laenge: number },
+): Promise<{ artikel: Artikel[]; meineHerzen: string[] }> {
   const { data, error } = await supabase
     .from('artikel')
     // "!verkaeuferin_id" sagt Supabase, welche Verbindung gemeint ist: Profil und Artikel hängen
     // auch über Herzen und Chats zusammen, ohne Hinweis wäre die Abfrage nicht eindeutig.
-    .select('*, profile!verkaeuferin_id(name)')
+    .select('*, profile!verkaeuferin_id(name), likes(nutzerin_id)')
     .order('erstellt_am', { ascending: false })
     .limit(500);
   if (error || !data) {
     console.log('Anzeigen laden fehlgeschlagen:', error?.message);
-    return [];
+    return { artikel: [], meineHerzen: [] };
   }
-  return (data as unknown as Zeile[]).map((z) => zuArtikel(z, meineId, mitte));
+  const zeilen = data as unknown as Zeile[];
+  return {
+    artikel: zeilen.map((z) => zuArtikel(z, meineId, mitte)),
+    meineHerzen: meineId ? zeilen.filter((z) => (z.likes ?? []).some((l) => l.nutzerin_id === meineId)).map((z) => z.id) : [],
+  };
 }
 
 /** Ein Foto vom Handy in den Foto-Speicher laden. Gibt die öffentliche Adresse zurück. */
