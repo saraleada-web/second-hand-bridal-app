@@ -1,5 +1,5 @@
 // Premium für Käuferinnen als Pop-up: zwei Reiter "Free" und "Premium", darunter abgehakt (✓) oder
-// nicht (✕), was jeweils dabei ist. Premium kostet einmalig 2,99 € (kein Abo).
+// nicht (✕), was jeweils dabei ist. Premium kostet einmalig 1,99 € (kein Abo).
 // Erscheint z. B., sobald eine Käuferin eine zweite Verkäuferin in derselben Woche anschreiben möchte.
 // Im Prototyp wird Premium sofort ohne Bezahlung freigeschaltet. Die echte Bezahlung kommt später
 // als In-App-Kauf über den App Store / Google Play.

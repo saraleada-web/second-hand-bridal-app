@@ -19,7 +19,7 @@ export function boosterPreis(_kategorie?: string): number {
  *  Mit ihr darf man dann beliebig viele Nachrichten schreiben (Sara, 21.12.). */
 export const GRATIS_VERKAEUFERINNEN_PRO_WOCHE = 1;
 /** Premium: einmalige Gebühr (kein Abo). Schaltet unbegrenzt Nachrichten und die virtuelle Anprobe frei. */
-export const PREMIUM_EURO = 2.99;
+export const PREMIUM_EURO = 1.99;
 
 /** 2.99 → "2,99 €" */
 export function euro(betrag: number): string {

@@ -46,7 +46,7 @@ export const AGB: Abschnitt[] = [
   { titel: '6. Preise', text: `Stöbern und Einstellen sind kostenlos. Ohne Premium kannst du pro Woche eine Verkäuferin anschreiben. Premium kostet einmalig ${euro(PREMIUM_EURO)} (kein Abo) und enthält unbegrenzt Nachrichten sowie die virtuelle Anprobe. Ein Boost kostet ${euro(BOOSTER_EURO)} pro Artikel für ${BOOSTER_TAGE} Tage. Bezahlt wird über den App Store bzw. Google Play.` },
   { titel: '7. Rücktrittsrecht bei digitalen Leistungen', text: 'Premium und Boost werden sofort nach dem Kauf freigeschaltet. Mit dem Kauf stimmst du ausdrücklich zu, dass wir vor Ablauf der Rücktrittsfrist beginnen, und nimmst zur Kenntnis, dass dein Rücktrittsrecht damit erlischt. Erstattungen richten sich nach den Regeln von Apple bzw. Google.' },
   { titel: '8. Haftung', text: 'Wir bemühen uns um einen zuverlässigen Betrieb, können aber keine ständige Verfügbarkeit garantieren. Für Inhalte und Geschäfte zwischen Nutzerinnen haften wir nicht, soweit gesetzlich zulässig. Die Haftung für Vorsatz, grobe Fahrlässigkeit und Personenschäden bleibt unberührt.' },
-  { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt deutsches Recht. Wenn du als Verbraucherin in Österreich lebst, behältst du den Schutz der zwingenden Vorschriften deines Landes.' },
+  { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt deutsches Recht.' },
   { titel: '10. Kontakt', text: `Fragen und Beschwerden: ${BETREIBERIN.email}` },
 ];
 
