@@ -4,32 +4,31 @@
 import { SUPPORT_EMAIL } from './hilfe';
 import { BOOSTER_TAGE, euro, BOOSTER_EURO, PREMIUM_EURO } from './preise';
 
-/** Angaben zur Betreiberin: HIER AUSFÜLLEN */
+/** Angaben zur Betreiberin (Sara, 21.12.2026). Einzelunternehmen mit Sitz in Deutschland. */
 export const BETREIBERIN = {
-  name: '[Vor- und Nachname bzw. Firmenname]',
-  adresse: '[Straße Hausnummer, PLZ Ort, Österreich]',
+  name: 'Sara Dalea (Einzelunternehmen)',
+  adresse: 'Münchener Straße 25B, 83395 Freilassing, Deutschland',
   email: SUPPORT_EMAIL,
-  telefon: '[Telefonnummer, optional]',
-  uid: '[UID-Nummer, falls vorhanden]',
-  firmenbuch: '[Firmenbuchnummer und -gericht, falls eingetragen]',
-  behoerde: '[zuständige Gewerbebehörde, z. B. Magistrat Linz]',
-  kammer: '[Mitglied der WKO, Fachgruppe …, falls zutreffend]',
+  /** Zweiter schneller Kontaktweg neben der E-Mail (Telefon oder Kontaktformular) */
+  telefon: '[Telefonnummer]',
+  ustId: 'DE452061428',
 };
 
 export type Abschnitt = { titel: string; text: string };
 
 export const IMPRESSUM: Abschnitt[] = [
   {
-    titel: 'Medieninhaberin und Diensteanbieterin',
-    text: `${BETREIBERIN.name}\n${BETREIBERIN.adresse}\nE-Mail: ${BETREIBERIN.email}\nTelefon: ${BETREIBERIN.telefon}`,
+    titel: 'Angaben gemäß § 5 DDG',
+    text: `${BETREIBERIN.name}\nMünchener Straße 25B\n83395 Freilassing\nDeutschland`,
   },
-  { titel: 'Unternehmensgegenstand', text: 'Betrieb eines Online-Marktplatzes für gebrauchte Brautmode (Happily Reloved).' },
+  { titel: 'Kontakt', text: `E-Mail: ${BETREIBERIN.email}\nTelefon: ${BETREIBERIN.telefon}` },
+  { titel: 'Umsatzsteuer-Identifikationsnummer', text: `gemäß § 27a Umsatzsteuergesetz: ${BETREIBERIN.ustId}` },
+  { titel: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', text: `Sara Dalea, ${BETREIBERIN.adresse}` },
   {
-    titel: 'Weitere Angaben',
-    text: `UID: ${BETREIBERIN.uid}\nFirmenbuch: ${BETREIBERIN.firmenbuch}\nGewerbebehörde: ${BETREIBERIN.behoerde}\nKammer: ${BETREIBERIN.kammer}`,
+    titel: 'Verbraucherstreitbeilegung',
+    text: 'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
   },
-  { titel: 'Grundlegende Richtung', text: 'Informationen und Anzeigen rund um gebrauchte Brautkleider, Brautschuhe und Accessoires sowie Dienstleister für Hochzeiten.' },
-  {
+    {
     titel: 'Inhalte von Nutzerinnen',
     text: 'Anzeigen, Fotos und Nachrichten stammen von den Nutzerinnen selbst. Für deren Richtigkeit sind die jeweiligen Nutzerinnen verantwortlich. Wenn dir ein rechtswidriger Inhalt auffällt, melde ihn bitte direkt in der App („Anzeige melden“) oder per E-Mail.',
   },
@@ -40,7 +39,7 @@ export const IMPRESSUM: Abschnitt[] = [
 ];
 
 export const AGB: Abschnitt[] = [
-  { titel: '1. Worum es geht', text: `Happily Reloved ist ein Marktplatz, auf dem Privatpersonen gebrauchte Brautmode (Brautkleider, Brautschuhe, Schleier, Schmuck und Accessoires) anbieten und finden. Betreiberin ist ${BETREIBERIN.name}. Diese Bedingungen gelten für die Nutzung der App.` },
+  { titel: '1. Worum es geht', text: `Happily Reloved ist ein Marktplatz, auf dem Privatpersonen gebrauchte Brautmode (Brautkleider, Brautschuhe, Schleier, Schmuck und Accessoires) anbieten und finden. Betreiberin ist ${BETREIBERIN.name}. Diese Bedingungen gelten für die Nutzung der App, die sich vorerst an Nutzerinnen in Österreich richtet.` },
   { titel: '2. Wir vermitteln nur', text: 'Kaufverträge kommen ausschließlich zwischen Verkäuferin und Käuferin zustande. Wir sind nicht Vertragspartei, prüfen Artikel nicht auf Echtheit, Zustand oder Größe und wickeln derzeit keine Zahlungen zwischen Nutzerinnen ab. Bitte schaut euch Artikel möglichst vor dem Kauf gemeinsam an.' },
   { titel: '3. Dein Konto', text: 'Für Herzen, Nachrichten, Reservierungen und das Verkaufen brauchst du ein kostenloses Konto. Du musst mindestens 18 Jahre alt sein, richtige Angaben machen und dein Passwort geheim halten. Du kannst dein Konto jederzeit im Profil löschen.' },
   { titel: '4. Regeln für Anzeigen', text: 'Erlaubt ist nur gebrauchte Brautmode oder ungetragene Ware aus privatem Besitz, keine gewerbliche Neuware. Verboten sind Fälschungen, falsche Angaben, fremde Fotos ohne Erlaubnis sowie beleidigende, diskriminierende oder anstößige Inhalte. Du bist für deine Anzeigen verantwortlich und versicherst, dass du den Artikel verkaufen darfst.' },
@@ -48,7 +47,7 @@ export const AGB: Abschnitt[] = [
   { titel: '6. Preise', text: `Stöbern und Einstellen sind kostenlos. Ohne Premium kannst du pro Woche eine Verkäuferin anschreiben. Premium kostet einmalig ${euro(PREMIUM_EURO)} (kein Abo) und enthält unbegrenzt Nachrichten sowie die virtuelle Anprobe. Ein Boost kostet ${euro(BOOSTER_EURO)} pro Artikel für ${BOOSTER_TAGE} Tage. Bezahlt wird über den App Store bzw. Google Play.` },
   { titel: '7. Rücktrittsrecht bei digitalen Leistungen', text: 'Premium und Boost werden sofort nach dem Kauf freigeschaltet. Mit dem Kauf stimmst du ausdrücklich zu, dass wir vor Ablauf der Rücktrittsfrist beginnen, und nimmst zur Kenntnis, dass dein Rücktrittsrecht damit erlischt. Erstattungen richten sich nach den Regeln von Apple bzw. Google.' },
   { titel: '8. Haftung', text: 'Wir bemühen uns um einen zuverlässigen Betrieb, können aber keine ständige Verfügbarkeit garantieren. Für Inhalte und Geschäfte zwischen Nutzerinnen haften wir nicht, soweit gesetzlich zulässig. Die Haftung für Vorsatz, grobe Fahrlässigkeit und Personenschäden bleibt unberührt.' },
-  { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt österreichisches Recht. Zwingende Schutzvorschriften für Verbraucherinnen bleiben unberührt.' },
+  { titel: '9. Änderungen und Recht', text: 'Wir können diese Bedingungen mit Ankündigung in der App ändern. Es gilt deutsches Recht. Wenn du als Verbraucherin in Österreich lebst, behältst du den Schutz der zwingenden Vorschriften deines Landes.' },
   { titel: '10. Kontakt', text: `Fragen und Beschwerden: ${BETREIBERIN.email}` },
 ];
 
@@ -62,5 +61,5 @@ export const DATENSCHUTZ: Abschnitt[] = [
   { titel: 'Virtuelle Anprobe', text: 'Dein Foto für die Anprobe wird nur dafür verwendet, nicht veröffentlicht und auf Wunsch sofort gelöscht.' },
   { titel: 'Dienstleister, die uns helfen', text: 'Unsere Datenbank, Anmeldung und Foto-Speicher laufen bei Supabase auf Servern in Frankfurt (EU). Käufe wickeln Apple bzw. Google ab. Die Karte nutzt den Kartendienst deines Handys. Mit allen bestehen die nötigen Verträge zur Auftragsverarbeitung.' },
   { titel: 'Wie lange wir Daten speichern', text: 'Solange dein Konto besteht. Löschst du dein Konto, entfernen wir Profil, Anzeigen, Herzen und Nachrichten, außer wir müssen etwas gesetzlich aufbewahren (z. B. Rechnungen).' },
-  { titel: 'Deine Rechte', text: `Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Schreib uns an ${BETREIBERIN.email}. Du kannst dich auch bei der österreichischen Datenschutzbehörde beschweren (dsb.gv.at).` },
+  { titel: 'Deine Rechte', text: `Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Schreib uns an ${BETREIBERIN.email}. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der österreichischen Datenschutzbehörde (dsb.gv.at) oder bei der für uns zuständigen Behörde, dem Bayerischen Landesamt für Datenschutzaufsicht (lda.bayern.de).` },
 ];

@@ -1,4 +1,4 @@
-// Impressum (Offenlegung nach § 5 ECG und § 25 MedienG). Angaben in src/rechtliches.ts ausfüllen.
+// Impressum nach § 5 DDG und § 18 MStV (Betreiberin sitzt in Deutschland). Angaben in src/rechtliches.ts.
 import { Rechtstext } from '../components/Rechtstext';
 import { IMPRESSUM } from '../rechtliches';
 
