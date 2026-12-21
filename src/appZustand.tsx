@@ -6,6 +6,7 @@ import { Alert, AppState } from 'react-native';
 import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern } from './anzeigen';
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
+import { standortHolen } from './standort';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
 import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE } from './preise';
@@ -164,7 +165,8 @@ export type Gespraech = {
 export type Standort =
   | { status: 'unbekannt' }
   | { status: 'abgelehnt' }
-  | { status: 'erlaubt'; breite: number; laenge: number; ort?: string };
+  /** manuell = Stadt selbst gewählt statt GPS */
+  | { status: 'erlaubt'; breite: number; laenge: number; ort?: string; manuell?: boolean };
 
 
 /**
@@ -400,7 +402,21 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     [herzenFuerMich, demoMitteilungen, benachrichtigungenGelesenBis],
   );
   const [gespraeche, setGespraeche] = useState<Gespraech[]>([]);
-  const [standort, setStandort] = useState<Standort>({ status: 'unbekannt' });
+  const [standort, setStandortState] = useState<Standort>({ status: 'unbekannt' });
+  // Eine selbst gewählte Stadt merkt sich die App. Ist das GPS schon erlaubt, holt sie den Standort beim Start still neu.
+  const setStandort = useCallback((s: Standort) => {
+    setStandortState(s);
+    if (s.status === 'erlaubt' && s.manuell) AsyncStorage.setItem('standort-stadt', JSON.stringify(s));
+    else if (s.status === 'erlaubt') AsyncStorage.removeItem('standort-stadt');
+  }, []);
+  useEffect(() => {
+    (async () => {
+      const gespeichert = await AsyncStorage.getItem('standort-stadt');
+      if (gespeichert) return setStandortState(JSON.parse(gespeichert));
+      const s = await standortHolen(false);
+      if (s.status === 'erlaubt') setStandortState(s);
+    })();
+  }, []);
   // Von hier aus werden die km gerechnet: eigener Standort, sonst vorerst Linz
   const mitteBreite = standort.status === 'erlaubt' ? standort.breite : 48.306;
   const mitteLaenge = standort.status === 'erlaubt' ? standort.laenge : 14.286;

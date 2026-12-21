@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Anmeldung } from '../components/Anmeldung';
 import { PasswortNeu } from '../components/PasswortNeu';
+import { StandortStart } from '../components/StandortFrage';
 import { AppZustandProvider } from '../appZustand';
 import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
@@ -72,12 +73,15 @@ function Inhalt() {
   const [begruessung, setBegruessung] = useState(false);
   const [anleitung, setAnleitung] = useState(false);
   const [ablaufGezeigt, setAblaufGezeigt] = useState(false);
+  // läuft gerade Kaufen/Verkaufen → Sektgläser → Anleitung?
+  const [ablaufLaeuft, setAblaufLaeuft] = useState(false);
 
   // Begrüßungs-Ablauf einmal starten: bei neuem Konto oder beim Umsehen ohne Konto
   const brauchtAblauf = (!!session && !!profil && profil.rolle === null) || (!session && gast);
   useEffect(() => {
     if (brauchtAblauf && !ablaufGezeigt) {
       setAblaufGezeigt(true);
+      setAblaufLaeuft(true);
       setRollenwahl(true);
     }
   }, [brauchtAblauf, ablaufGezeigt]);
@@ -135,7 +139,15 @@ function Inhalt() {
           setTimeout(() => setAnleitung(true), 450);
         }}
       />
-      <Anleitung sichtbar={anleitung} fertig={() => setAnleitung(false)} />
+      <Anleitung
+        sichtbar={anleitung}
+        fertig={() => {
+          setAnleitung(false);
+          setAblaufLaeuft(false);
+        }}
+      />
+      {/* Danach (oder gleich beim Start) einmal nach dem Standort fragen */}
+      <StandortStart bereit={!ablaufLaeuft && (!brauchtAblauf || ablaufGezeigt) && (!session || !!profil)} />
     </AppZustandProvider>
   );
 }

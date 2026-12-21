@@ -1,6 +1,6 @@
 // Artikel einstellen: das Formular für Verkäuferinnen.
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
@@ -10,6 +10,7 @@ import { MarkenAuswahl } from '../../components/MarkenAuswahl';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { useKonto } from '../../konto';
 import { Ort, ORTE } from '../../orte';
+import { naechsteStadt } from '../../standort';
 import { LogoZeichen } from '../../components/Logo';
 import {
   ABSATZFORMEN, ABSATZHOEHEN, Extra, EXTRAS, Farbton, FARBTOENE, Kategorie, KATEGORIEN, Material, PASSFORMEN, Schnitt, SCHNITTE,
@@ -25,10 +26,17 @@ import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme'
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
-  const { artikelHinzufuegen, eigeneMarken } = useAppZustand();
+  const { artikelHinzufuegen, eigeneMarken, standort } = useAppZustand();
   const { session, setGast } = useKonto();
   // Wo kann man den Artikel ansehen/anprobieren? (Stadt, keine genaue Adresse)
-  const [ort, setOrt] = useState<Ort | null>(null);
+  // Vorschlag: die Stadt aus unserer Liste, die dem eigenen Standort am nächsten liegt
+  const vorschlag = (): Ort | null => (standort.status === 'erlaubt' ? naechsteStadt(standort) : null);
+  const [ort, setOrt] = useState<Ort | null>(vorschlag);
+  const [ortAngefasst, setOrtAngefasst] = useState(false);
+  useEffect(() => {
+    if (!ortAngefasst && !ort) setOrt(vorschlag());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [standort]);
   const [speichert, setSpeichert] = useState(false);
   const [kategorie, setKategorie] = useState<Kategorie>('Brautkleid');
   const [titel, setTitel] = useState('');
@@ -174,7 +182,7 @@ export default function Verkaufen() {
       return;
     }
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt für alle Käuferinnen zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({}); setOrt(null);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({}); setOrt(vorschlag()); setOrtAngefasst(false);
     router.navigate('/');
   }
 
@@ -469,7 +477,7 @@ export default function Verkaufen() {
 
         <Feld titel="Wo kann man den Artikel ansehen? *">
           <Text style={styles.klein}>Nur die Stadt, keine Adresse. Danach berechnet die App die Entfernung für Käuferinnen.</Text>
-          <OrtAuswahl orte={ORTE['Österreich']} wert={ort} aendern={setOrt} />
+          <OrtAuswahl orte={ORTE['Österreich']} wert={ort} aendern={(o) => { setOrtAngefasst(true); setOrt(o); }} />
         </Feld>
 
         <Feld titel="Preis in € *">

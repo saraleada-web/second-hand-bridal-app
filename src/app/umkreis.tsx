@@ -33,7 +33,7 @@ export default function Umkreis() {
         <KmRegler min={1} max={MAX_UMKREIS_KM} wert={km} aendern={setKm} />
         <KarteUmkreis mitte={mitte} km={km} />
         {standort.status !== 'erlaubt' && (
-          <Text style={styles.untertitel}>Die Karte zeigt Linz als Beispiel, bis du deinen Standort freigibst.</Text>
+          <Text style={styles.untertitel}>Die Karte zeigt Linz als Beispiel, bis du deinen Standort freigibst oder deine Stadt wählst.</Text>
         )}
       </ScrollView>
 
