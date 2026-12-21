@@ -218,8 +218,6 @@ type AppZustand = {
   premiumFreischalten: () => void;
   /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Verkäuferinnen nur GRATIS_VERKAEUFERINNEN_PRO_WOCHE pro Woche */
   darfSchreiben: (artikelId: string) => boolean;
-  /** Wann kann ich ohne Premium wieder einen neuen Artikel anfragen? (null = jetzt) */
-  naechsteGratisAnfrage: number | null;
   mappen: Mappe[];
   /** Neue Mappe anlegen. Gibt die Nummer der Mappe zurück. */
   mappeAnlegen: (name: string, gemeinsam: boolean, inhalt: MappenInhalt) => string;
@@ -482,11 +480,6 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         const woche = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
         return woche.some((x) => x.verkaeuferin === wer) || woche.length < GRATIS_VERKAEUFERINNEN_PRO_WOCHE;
       },
-      naechsteGratisAnfrage: (() => {
-        const letzte = anfragen.filter((x) => x.zeit > Date.now() - 7 * TAG);
-        if (letzte.length < GRATIS_VERKAEUFERINNEN_PRO_WOCHE) return null;
-        return Math.min(...letzte.map((x) => x.zeit)) + 7 * TAG;
-      })(),
       mappen,
       mappeAnlegen: (name, gemeinsam, inhalt) => {
         const id = neueId();
