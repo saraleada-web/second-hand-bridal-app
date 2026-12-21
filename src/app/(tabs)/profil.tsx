@@ -124,7 +124,10 @@ export default function Profil() {
                   k === null ? (
                     <Pressable key="neu" style={{ flex: 1, gap: 6 }} onPress={() => setNeueMappeOffen(true)}>
                       <View style={[styles.collage, styles.neuKachel]}>
-                        <Text style={styles.neuPlus}>＋</Text>
+                        <View style={styles.neuPlus}>
+                          <View style={styles.neuPlusQuer} />
+                          <View style={styles.neuPlusLaengs} />
+                        </View>
                       </View>
                       <Text style={styles.mappeName}>Neue Mappe</Text>
                       <Text style={styles.grau}>für Artikel oder Dienstleister</Text>
@@ -240,8 +243,10 @@ const styles = StyleSheet.create({
   listenText: { flex: 1, fontSize: 15, color: farben.text },
   pfeilKlein: { fontSize: 22, color: farben.grau },
   loeschen: { fontSize: 14, color: '#B3261E', fontWeight: '500' },
-  neuKachel: { height: 164, alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed', borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
-  neuPlus: { fontSize: 34, color: farben.bordeaux },
+  neuKachel: { height: 164, flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed', borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
+  neuPlus: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  neuPlusQuer: { position: 'absolute', width: 48, height: 3, borderRadius: 2, backgroundColor: farben.bordeaux },
+  neuPlusLaengs: { position: 'absolute', width: 3, height: 48, borderRadius: 2, backgroundColor: farben.bordeaux },
   mappeName: { fontSize: 15, fontWeight: '600', color: farben.text },
   einladen: { height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   einladenText: { color: farben.bordeaux, fontSize: 15, fontWeight: '600' },
