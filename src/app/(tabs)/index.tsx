@@ -1,7 +1,7 @@
 // Startseite "Entdecken": Suche, Filter, Kategorien und Artikel in der Nähe.
 // Ohne Filter: bunt gemischt aus allen Kategorien (wie bei Vinted). Mit Filter: nach Entfernung sortiert.
 import { Link } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { istGeboostet, STANDARD_FILTER, useAppZustand } from '../../appZustand';
@@ -9,18 +9,8 @@ import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
 import { FilterIcon, SucheIcon } from '../../components/Icons';
-import { Artikel, KATEGORIEN } from '../../daten';
+import { KATEGORIEN } from '../../daten';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
-
-// Liste zufällig mischen (jede Reihenfolge gleich wahrscheinlich)
-function mischen(liste: Artikel[]): Artikel[] {
-  const kopie = [...liste];
-  for (let i = kopie.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
-  }
-  return kopie;
-}
 
 export default function Entdecken() {
   const { filter, setFilter, gefilterteArtikel, anzeigenNeuLaden, laedtAnzeigen } = useAppZustand();
@@ -28,11 +18,23 @@ export default function Entdecken() {
 
   // Ist außer dem Umkreis noch kein Filter gesetzt? Dann bunt gemischt anzeigen.
   const ohneFilter = JSON.stringify({ ...filter, umkreisKm: 0 }) === JSON.stringify({ ...STANDARD_FILTER, umkreisKm: 0 });
+  // Jeder Artikel bekommt eine zufällige Reihenfolge-Zahl, die bleibt, bis man herunterzieht.
+  // So springt nichts herum, wenn man z. B. ein Herz setzt.
+  const reihenfolge = useRef(new Map<string, number>());
+  const letzteRunde = useRef(runde);
+  if (letzteRunde.current !== runde) {
+    reihenfolge.current = new Map();
+    letzteRunde.current = runde;
+  }
+  const platz = (id: string) => {
+    if (!reihenfolge.current.has(id)) reihenfolge.current.set(id, Math.random());
+    return reihenfolge.current.get(id)!;
+  };
   const liste = useMemo(
     () => {
       if (!ohneFilter) return gefilterteArtikel; // schon sortiert: Booster zuerst, dann Entfernung
       // Bunter Mix, aber geboostete Artikel stehen trotzdem oben
-      return [...mischen(gefilterteArtikel.filter(istGeboostet)), ...mischen(gefilterteArtikel.filter((a) => !istGeboostet(a)))];
+      return [...gefilterteArtikel].sort((x, y) => Number(istGeboostet(y)) - Number(istGeboostet(x)) || platz(x.id) - platz(y.id));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [gefilterteArtikel, ohneFilter, runde],
