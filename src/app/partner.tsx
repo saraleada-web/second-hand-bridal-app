@@ -7,7 +7,6 @@ import { farben, schrift } from '../theme';
 
 const VORTEILE = [
   'Eigene Texte, Preise und echte Fotos hochladen',
-  'Anfragen von Brautpaaren direkt in der App beantworten',
   'Sehen, wie oft dein Eintrag favorisiert wurde',
   'Eintrag jederzeit ändern oder löschen lassen',
 ];
