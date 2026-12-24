@@ -249,6 +249,7 @@ export default function Verkaufen() {
 
         <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'} fehlt={rot(fotos.length === 0)}>
           <FotoAuswahl fotos={fotos} aendern={setFotos} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
+          <Text style={styles.klein}>Bitte keine freizügigen Fotos. Unterwäsche und Lingerie zeigst du am besten ohne Person, zum Beispiel liegend oder auf einem Bügel.</Text>
         </Feld>
 
         <Feld titel="Kategorie">
