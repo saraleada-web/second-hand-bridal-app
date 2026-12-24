@@ -505,7 +505,17 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     });
   const premium = kauf.plan !== 'basis';
   // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
-  const [anfragen, setAnfragen] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
+  // (auf dem Handy gespeichert, damit Neuladen nichts zurücksetzt; echte Chats zählen zusätzlich über den Server)
+  const [anfragen, setAnfragenRoh] = useState<{ verkaeuferin: string; zeit: number }[]>([]);
+  useEffect(() => {
+    AsyncStorage.getItem('anfragen').then((t) => t && setAnfragenRoh(JSON.parse(t))).catch(() => {});
+  }, []);
+  const setAnfragen = (f: (a: { verkaeuferin: string; zeit: number }[]) => { verkaeuferin: string; zeit: number }[]) =>
+    setAnfragenRoh((alt) => {
+      const neu = f(alt).filter((x) => x.zeit > Date.now() - 7 * TAG);
+      AsyncStorage.setItem('anfragen', JSON.stringify(neu)).catch(() => {});
+      return neu;
+    });
   const [mappen, setMappen] = useState<Mappe[]>(START_MAPPEN);
 
   const mappeAendern = (mappeId: string, f: (m: Mappe) => Mappe) =>
