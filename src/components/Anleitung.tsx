@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { farben, schrift } from '../theme';
 import { AnprobeShow } from './AnprobeShow';
+import { PremiumFenster } from './PremiumFenster';
 
 type Ziel = { x: number; y: number; breite: number; hoehe: number };
 type Schritt = { titel: string; text: string; ziel: (w: number, h: number, oben: number) => Ziel | null; anprobeShow?: boolean };
@@ -85,6 +86,7 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
 
   // Die Anprobe-Show steht auf zartem Rosa statt auf Grau, passend zur Marke
   const hell = !!schritt.anprobeShow;
+  const [premiumOffen, setPremiumOffen] = useState(false);
 
   return (
     <Modal visible={sichtbar} transparent animationType="fade" onRequestClose={fertig}>
@@ -118,17 +120,23 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
           {nr === 1 && <Text style={styles.herz}>♡</Text>}
           {schritt.anprobeShow && <AnprobeShow />}
           <Text style={[styles.text, hell && styles.hellText]}>{schritt.text}</Text>
+          {hell && (
+            <Pressable style={styles.cta} onPress={() => setPremiumOffen(true)} accessibilityRole="button">
+              <Text style={styles.ctaText}>✨ Hol dir Premium oder Gold und entdecke es an dir</Text>
+            </Pressable>
+          )}
           <Pressable onPress={weiter} accessibilityRole="button" accessibilityLabel="Weiter">
             <Animated.View style={[styles.tippKreis, hell && styles.hellKreis, { transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }]}>
               <Text style={[styles.tippText, hell && styles.hellKreisText]}>{nr < SCHRITTE.length - 1 ? 'Weiter' : 'Los geht’s'}</Text>
             </Animated.View>
           </Pressable>
-          {nr < SCHRITTE.length - 1 && <Text style={[styles.tippHinweis, hell && styles.hellGrau]}>Tippen, um fortzufahren</Text>}
+          {nr < SCHRITTE.length - 1 && !hell && <Text style={[styles.tippHinweis, hell && styles.hellGrau]}>Tippen, um fortzufahren</Text>}
         </View>
 
         <Pressable onPress={fertig} style={[styles.ueberspringen, { top: top + 12 }]} hitSlop={10}>
           <Text style={[styles.ueberspringenText, hell && styles.hellGrau]}>Überspringen</Text>
         </Pressable>
+        <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="anprobe" />
       </View>
     </Modal>
   );
@@ -148,6 +156,8 @@ const styles = StyleSheet.create({
   },
   tippHinweis: { fontSize: 12, color: 'rgba(255,255,255,0.8)', fontFamily: schrift.text },
   tippText: { color: farben.weiss, fontSize: 14, fontFamily: schrift.textMittel },
+  cta: { marginTop: 4, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 24, backgroundColor: farben.weiss, borderWidth: 1.5, borderColor: farben.gold },
+  ctaText: { color: farben.gold, fontSize: 14, fontFamily: schrift.textMittel, textAlign: 'center' },
   hellGrund: { backgroundColor: 'rgba(249,233,239,0.98)' },
   hellTitel: { color: farben.bordeaux },
   hellText: { color: farben.text },
