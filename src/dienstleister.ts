@@ -38,7 +38,9 @@ export type Dienstleister = {
 };
 
 // Die echten Einträge (aus öffentlichen Quellen) stehen in dienstleisterSalzburg.ts und dienstleisterOesterreich.ts.
+import { DIENSTLEISTER_AUTOS } from './dienstleisterAutos';
+import { DIENSTLEISTER_DEUTSCHLAND } from './dienstleisterDeutschland';
 import { DIENSTLEISTER_OESTERREICH } from './dienstleisterOesterreich';
 import { DIENSTLEISTER_SALZBURG } from './dienstleisterSalzburg';
 import { DIENSTLEISTER_SCHNEIDEREI } from './dienstleisterSchneiderei';
-export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH, ...DIENSTLEISTER_SCHNEIDEREI];
+export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH, ...DIENSTLEISTER_AUTOS, ...DIENSTLEISTER_SCHNEIDEREI, ...DIENSTLEISTER_DEUTSCHLAND];

@@ -63,7 +63,7 @@ export default function Tipps() {
                 ))}
               </View>
               {land !== 'Österreich' && (
-                <Text style={styles.untertitel}>Die Dienstleister in {land === 'Schweiz' ? 'der Schweiz' : land} werden nach und nach ergänzt. Bis dahin siehst du Tipps aus der Umgebung deines Hochzeitsortes, falls es welche gibt.</Text>
+                <Text style={styles.untertitel}>Die Dienstleister in {land === 'Schweiz' ? 'der Schweiz' : land} werden nach und nach ergänzt. Wähle deinen Hochzeitsort, dann siehst du alle Tipps in der Nähe.</Text>
               )}
               <OrtAuswahl orte={ORTE[land]} wert={hochzeitsort} aendern={setHochzeitsort} beispiel={BEISPIELSTADT[land]} />
               {hochzeitsort && (
