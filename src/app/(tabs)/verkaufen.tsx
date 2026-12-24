@@ -443,7 +443,7 @@ export default function Verkaufen() {
         </Feld>
         )}
 
-        <Feld titel="Kollektionsjahr">
+        <Feld titel="Kollektionsjahr (optional)">
           <Eingabe wert={kollektion} aendern={setKollektion} platzhalter="z. B. 2023" zahl />
         </Feld>
 
