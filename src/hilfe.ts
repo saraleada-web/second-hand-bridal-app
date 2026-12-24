@@ -24,7 +24,7 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',
-    antwort: 'Lege deine Lieblingskleider in die Mappe „Engere Auswahl“ und teile den Link mit deinen Bridesmaids, deiner Familie und deinen Freunden. Sie können abstimmen, auch ohne die App.',
+    antwort: 'Lege deine Lieblingskleider in die Mappe „Engere Auswahl“ und teile den Link mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können abstimmen, auch ohne die App.',
   },
   {
     frage: 'Kann ich einen Preis vorschlagen?',

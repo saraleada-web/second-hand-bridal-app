@@ -13,7 +13,7 @@ const TEXTE: Record<Rolle, { titel: string; absaetze: string[]; knopf: string }>
     titel: 'Herzlichen Glückwunsch, du heiratest!',
     absaetze: [
       'Schön, dass du da bist. Entdecke liebevoll getragene Brautkleider, Schuhe und Accessoires und finde dein Traumstück zu einem Bruchteil des Neupreises.',
-      'Sammle deine Favoriten, teile deine engere Auswahl mit deinen Bridesmaids und lass sie mit abstimmen.',
+      'Sammle deine Favoriten, teile deine engere Auswahl mit deinen Brautjungfern und lass sie mit abstimmen.',
     ],
     knopf: 'Jetzt stöbern',
   },

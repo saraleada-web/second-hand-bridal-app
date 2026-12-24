@@ -15,7 +15,7 @@ export type PremiumGrund = 'nachricht' | 'anprobe' | 'info';
 // Was ist in welchem Paket dabei? hervorheben = besonders betonen (virtuelle Anprobe)
 const LEISTUNGEN: { text: (p: Plan) => string; dabei: (p: Plan) => boolean; hervorheben?: boolean }[] = [
   { text: () => 'Stöbern, filtern und favorisieren', dabei: () => true },
-  { text: () => 'Mappen und engere Auswahl mit deinen Bridesmaids teilen', dabei: () => true },
+  { text: () => 'Mappen und engere Auswahl mit deinen Brautjungfern teilen', dabei: () => true },
   {
     text: (p) => (p === 'basis' ? `${GRATIS_VERKAEUFERINNEN_PRO_WOCHE} Verkäuferinnen pro Woche anschreiben` : 'So viele Verkäuferinnen anschreiben, wie du möchtest'),
     dabei: () => true,

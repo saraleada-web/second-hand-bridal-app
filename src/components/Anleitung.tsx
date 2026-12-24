@@ -31,7 +31,7 @@ const SCHRITTE: Schritt[] = [
   { titel: 'Tipps', text: 'Finde Locations, Fotografen, Floristik und mehr rund um deinen Hochzeitsort.', ziel: (w, h) => reiter(1)(w, h) },
   {
     titel: 'Deine Mappen',
-    text: 'Im Profil sammelst du Lieblingsstücke in Mappen. Lege auch gemeinsame Mappen an, in die deine Freundinnen mit hineinlegen. Abgestimmt wird in deiner engeren Auswahl: Teile sie mit Familie und Bridesmaids und stimme selbst mit ab.',
+    text: 'Im Profil sammelst du Lieblingsstücke in Mappen. Lege auch gemeinsame Mappen an, in die deine Freundinnen mit hineinlegen. Abgestimmt wird in deiner engeren Auswahl: Teile sie mit Familie und Brautjungfern und stimme selbst mit ab.',
     ziel: (w, h) => reiter(4)(w, h),
   },
   {
