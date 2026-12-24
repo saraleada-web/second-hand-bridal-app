@@ -287,7 +287,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
   },
   {
     id: '2', kategorie: 'Brautkleid', titel: 'Meerjungfrau-Kleid aus Satin', marke: 'Rosa Clará', preis: 1150,
-    deGroesse: 36, km: 48, ort: 'Freising', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: true,
+    deGroesse: 36, km: 48, ort: 'Freising', kollektion: 2022, zustand: 'Sehr gut', farbton: 'Champagner', gereinigt: true,  anprobeVorOrt: true,
     material: [{ name: 'Polyester (Satin)', anteil: 100 }],
     masse: { brust: 84, taille: 66, huefte: 92, laenge: 150 },
     kleid: { umfang: 'Nur das Kleid', schnitt: 'Meerjungfrau (Mermaid)', stile: ['Glamour', 'Figurbetont'], extras: ['Ohne Schleppe'] },
