@@ -38,7 +38,7 @@ const SCHRITTE: Schritt[] = [
   },
   {
     titel: 'Virtuelle Anprobe',
-    text: 'Foto hochladen, Kleid, Schuhe, Schleier oder Schmuck wählen und in Sekunden sehen, wie alles an dir aussieht. Mit Premium oder Gold.',
+    text: 'Foto hochladen, Kleid, Schuhe oder Schmuck wählen und in Sekunden sehen, wie alles an dir aussieht. Mit Premium oder Gold.',
     ziel: () => null,
     anprobeShow: true,
   },

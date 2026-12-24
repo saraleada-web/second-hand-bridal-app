@@ -75,7 +75,7 @@ export default function Anprobe() {
           <Text style={{ fontSize: 40 }}>✨</Text>
           <Text style={styles.premiumTitel}>Sieh dich schon im Traumkleid</Text>
           <Text style={[styles.text, { textAlign: 'center' }]}>
-            Lade ein Foto von dir hoch und probiere Brautkleider, Schuhe, Schleier und Schmuck aus deiner engeren Auswahl virtuell an.
+            Lade ein Foto von dir hoch und probiere Brautkleider, Schuhe und Schmuck aus deiner engeren Auswahl virtuell an.
           </Text>
           <Text style={styles.premiumEtikett}>PREMIUM & GOLD</Text>
           <Pressable style={styles.premiumKnopf} onPress={() => setPremiumOffen(true)}>
@@ -90,7 +90,7 @@ export default function Anprobe() {
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
       <Text style={styles.text}>
-        Probiere Kleider, Schuhe, Schleier, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
+        Probiere Kleider, Schuhe, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
       </Text>
       <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe verwendet und nirgends gezeigt.</Text>
 
