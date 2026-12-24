@@ -5,9 +5,9 @@ import { Ort } from '../orte';
 import { farben } from '../theme';
 import { Chip } from './Chip';
 
-type Props = { orte: Ort[]; wert: Ort | null; aendern: (o: Ort | null) => void };
+type Props = { orte: Ort[]; wert: Ort | null; aendern: (o: Ort | null) => void; beispiel?: string };
 
-export function OrtAuswahl({ orte, wert, aendern }: Props) {
+export function OrtAuswahl({ orte, wert, aendern, beispiel = 'Linz' }: Props) {
   const [suche, setSuche] = useState('');
 
   if (wert) {
@@ -28,7 +28,7 @@ export function OrtAuswahl({ orte, wert, aendern }: Props) {
       <TextInput
         value={suche}
         onChangeText={setSuche}
-        placeholder="Stadt suchen, z. B. Linz"
+        placeholder={`Stadt suchen, z. B. ${beispiel}`}
         placeholderTextColor={farben.grau}
         autoCorrect={false}
         style={styles.eingabe}

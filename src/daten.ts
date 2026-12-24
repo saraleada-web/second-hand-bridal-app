@@ -17,7 +17,7 @@ export const SCHNITTE = [
 ] as const;
 export type Schnitt = (typeof SCHNITTE)[number];
 
-export const STILE = ['Clean Chic', 'Romantisch', 'Glamour', 'Modern und schlicht', 'Luxuriös / Old Money', 'Figurbetont', 'Dirndl Hochzeitskleid'] as const;
+export const STILE = ['Clean Chic', 'Romantisch', 'Glamour', 'Modern und schlicht', 'Luxuriös / Old Money', 'Figurbetont', 'Dirndl Hochzeitskleid', 'Kurzes Brautkleid'] as const;
 export type Stil = (typeof STILE)[number];
 
 export const EXTRAS = ['Mit Schleppe', 'Ohne Schleppe', 'Spitze', 'Glitzer', 'Perlen', 'Schleifen', 'Blüten oder 3D-Stickerei'] as const;

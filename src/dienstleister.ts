@@ -18,6 +18,8 @@ export type Dienstleister = {
   art: DienstleisterArt;
   name: string;
   ort: string;
+  /** Land des Betriebs; ohne Angabe Österreich */
+  land?: 'Österreich' | 'Deutschland' | 'Schweiz';
   /** Lage des Dienstleisters, für die Entfernung zum Hochzeitsort */
   breite: number;
   laenge: number;

@@ -20,6 +20,9 @@ import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jemand
 
+// Beispiel im Suchfeld je Land
+const BEISPIELSTADT: Record<Land, string> = { Österreich: 'Linz', Deutschland: 'München', Schweiz: 'Zürich' };
+
 export default function Tipps() {
   const { favoritenDienstleister, dienstleisterFavoritUmschalten } = useAppZustand();
   const [art, setArt] = useState<DienstleisterArt | 'Alle'>('Alle');
@@ -30,10 +33,11 @@ export default function Tipps() {
   // Dienstleister, der gerade in eine Mappe gelegt wird (über ••• oder langes Drücken)
   const [ablegen, setAblegen] = useState<{ id: string; name: string } | null>(null);
 
-  // Entfernung jedes Dienstleisters zum Hochzeitsort; ohne Ort werden alle gezeigt
+  // Entfernung jedes Dienstleisters zum Hochzeitsort. Ohne Ort: alle aus dem gewählten Land.
+  // Mit Ort zählt nur die Entfernung, also auch Betriebe von jenseits der Grenze.
   const liste = ALLE_DIENSTLEISTER
     .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
-    .filter((d) => d.km === null || d.km <= km)
+    .filter((d) => (d.km === null ? (d.land ?? 'Österreich') === land : d.km <= km))
     .filter((d) => art === 'Alle' || d.art === art)
     .filter((d) => art !== 'Diverses' || unterart === 'Alle' || d.unterart === unterart)
     .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
@@ -61,7 +65,7 @@ export default function Tipps() {
               {land !== 'Österreich' && (
                 <Text style={styles.untertitel}>Die Dienstleister in {land === 'Schweiz' ? 'der Schweiz' : land} werden nach und nach ergänzt. Bis dahin siehst du Tipps aus der Umgebung deines Hochzeitsortes, falls es welche gibt.</Text>
               )}
-              <OrtAuswahl orte={ORTE[land]} wert={hochzeitsort} aendern={setHochzeitsort} />
+              <OrtAuswahl orte={ORTE[land]} wert={hochzeitsort} aendern={setHochzeitsort} beispiel={BEISPIELSTADT[land]} />
               {hochzeitsort && (
                 <>
                   <Text style={styles.frageKlein}>
@@ -145,7 +149,13 @@ export default function Tipps() {
             </View>
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis. Dieser Bereich wird nach und nach ergänzt.</Text>}
+        ListEmptyComponent={
+          <Text style={styles.untertitel}>
+            {hochzeitsort
+              ? 'Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis. Dieser Bereich wird nach und nach ergänzt.'
+              : `Für ${land === 'Schweiz' ? 'die Schweiz' : land} gibt es noch keine Tipps. Wähle deinen Hochzeitsort, dann siehst du Betriebe in der Nähe, auch über die Grenze hinweg. Dieser Bereich wird nach und nach ergänzt.`}
+          </Text>
+        }
       />
       <MappenAuswahl
         artikelId={ablegen?.id ?? ''}
