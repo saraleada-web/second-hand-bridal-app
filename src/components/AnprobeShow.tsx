@@ -1,5 +1,5 @@
 // Kleine Diashow für die Anleitung: vom eigenen Foto zur virtuellen Anprobe in wenigen Sekunden.
-// Läuft automatisch in Schleife: 1. Dein Foto → 2. Kleid wählen → 3. ✨ Einen Moment … → Ergebnis.
+// Läuft automatisch in Schleife: 1. Dein Foto → 2. Kleid, Schuhe & Co. wählen → 3. ✨ Einen Moment … → Ergebnis.
 // Die Bilder zeigen eine erfundene, KI-generierte Person (Sara, 24.12.); Hinweis „KI-generiert“ im Bild.
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
@@ -80,7 +80,7 @@ export function AnprobeShow() {
 
       <View style={styles.etiketten}>
         {etikett('1 · Lade ein Foto von dir hoch', 0.0, 0.04, 0.18, 0.22)}
-        {etikett('2 · Wähle dein Kleid', 0.22, 0.26, 0.44, 0.48)}
+        {etikett('2 · Wähle Kleid, Schuhe & Co.', 0.22, 0.26, 0.44, 0.48)}
         {etikett('3 · ✨ Einen Moment …', 0.48, 0.52, 0.64, 0.68)}
         {etikett('In Sekunden angeprobiert 💍', 0.68, 0.72, 0.95, 0.99)}
       </View>
@@ -89,7 +89,7 @@ export function AnprobeShow() {
 }
 
 const styles = StyleSheet.create({
-  karte: { width: B, height: H, borderRadius: 22, overflow: 'hidden', borderWidth: 2, borderColor: farben.goldHell, backgroundColor: '#EDE6DF' },
+  karte: { width: B, height: H, borderRadius: 22, overflow: 'hidden', borderWidth: 2, borderColor: farben.weiss, backgroundColor: '#EDE6DF', shadowColor: '#B94C72', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
   bild: { width: B, height: H },
   wischRahmen: { position: 'absolute', left: 0, top: 0, width: B, height: H, overflow: 'hidden' },
   glanz: { position: 'absolute', left: 0, top: 0, width: 14, height: H, backgroundColor: 'rgba(255,240,205,0.85)', shadowColor: '#F3D9A4', shadowOpacity: 1, shadowRadius: 12 },
@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
   kachelText: { fontSize: 11, color: farben.text, fontFamily: schrift.textMittel },
   ki: { position: 'absolute', left: 8, bottom: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(30,20,24,0.45)' },
   kiText: { fontSize: 10, color: farben.weiss, fontFamily: schrift.text },
-  etiketten: { height: 26, width: B + 90, alignItems: 'center', justifyContent: 'center' },
-  etikett: { position: 'absolute', fontSize: 16, color: farben.weiss, fontFamily: schrift.textMittel },
+  etiketten: { height: 26, width: B + 130, alignItems: 'center', justifyContent: 'center' },
+  etikett: { position: 'absolute', fontSize: 16, color: farben.bordeaux, fontFamily: schrift.textMittel },
 });

@@ -37,7 +37,7 @@ const SCHRITTE: Schritt[] = [
   },
   {
     titel: 'Virtuelle Anprobe',
-    text: 'Foto hochladen, Kleid wählen und in Sekunden sehen, wie es an dir aussieht. Mit Premium oder Gold.',
+    text: 'Foto hochladen, Kleid, Schuhe, Schleier oder Schmuck wählen und in Sekunden sehen, wie alles an dir aussieht. Mit Premium oder Gold.',
     ziel: () => null,
     anprobeShow: true,
   },
@@ -83,9 +83,12 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
 
   const weiter = () => (nr < SCHRITTE.length - 1 ? setNr(nr + 1) : fertig());
 
+  // Die Anprobe-Show steht auf zartem Rosa statt auf Grau, passend zur Marke
+  const hell = !!schritt.anprobeShow;
+
   return (
     <Modal visible={sichtbar} transparent animationType="fade" onRequestClose={fertig}>
-      <View style={styles.grau}>
+      <View style={[styles.grau, hell && styles.hellGrund]}>
         {/* Rahmen um die erklärte Stelle */}
         {ziel && (
           <View
@@ -110,21 +113,21 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
 
         {/* Erklärung und Tipp-Kreis in der Mitte */}
         <View style={styles.mitte} pointerEvents="box-none">
-          <Text style={styles.zaehler}>{nr + 1} von {SCHRITTE.length}</Text>
-          <Text style={styles.titel}>{schritt.titel}</Text>
+          <Text style={[styles.zaehler, hell && styles.hellGrau]}>{nr + 1} von {SCHRITTE.length}</Text>
+          <Text style={[styles.titel, hell && styles.hellTitel]}>{schritt.titel}</Text>
           {nr === 1 && <Text style={styles.herz}>♡</Text>}
           {schritt.anprobeShow && <AnprobeShow />}
-          <Text style={styles.text}>{schritt.text}</Text>
+          <Text style={[styles.text, hell && styles.hellText]}>{schritt.text}</Text>
           <Pressable onPress={weiter} accessibilityRole="button" accessibilityLabel="Weiter">
-            <Animated.View style={[styles.tippKreis, { transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }]}>
-              <Text style={styles.tippText}>{nr < SCHRITTE.length - 1 ? 'Weiter' : 'Los geht’s'}</Text>
+            <Animated.View style={[styles.tippKreis, hell && styles.hellKreis, { transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }]}>
+              <Text style={[styles.tippText, hell && styles.hellKreisText]}>{nr < SCHRITTE.length - 1 ? 'Weiter' : 'Los geht’s'}</Text>
             </Animated.View>
           </Pressable>
-          {nr < SCHRITTE.length - 1 && <Text style={styles.tippHinweis}>Tippen, um fortzufahren</Text>}
+          {nr < SCHRITTE.length - 1 && <Text style={[styles.tippHinweis, hell && styles.hellGrau]}>Tippen, um fortzufahren</Text>}
         </View>
 
         <Pressable onPress={fertig} style={[styles.ueberspringen, { top: top + 12 }]} hitSlop={10}>
-          <Text style={styles.ueberspringenText}>Überspringen</Text>
+          <Text style={[styles.ueberspringenText, hell && styles.hellGrau]}>Überspringen</Text>
         </Pressable>
       </View>
     </Modal>
@@ -145,6 +148,12 @@ const styles = StyleSheet.create({
   },
   tippHinweis: { fontSize: 12, color: 'rgba(255,255,255,0.8)', fontFamily: schrift.text },
   tippText: { color: farben.weiss, fontSize: 14, fontFamily: schrift.textMittel },
+  hellGrund: { backgroundColor: 'rgba(249,233,239,0.98)' },
+  hellTitel: { color: farben.bordeaux },
+  hellText: { color: farben.text },
+  hellGrau: { color: farben.grau },
+  hellKreis: { backgroundColor: farben.bordeaux, borderColor: farben.bordeaux },
+  hellKreisText: { color: farben.weiss },
   ueberspringen: { position: 'absolute', right: 20 },
   ueberspringenText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontFamily: schrift.textMittel },
 });
