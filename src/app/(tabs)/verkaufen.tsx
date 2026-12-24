@@ -474,9 +474,9 @@ export default function Verkaufen() {
               <Text style={styles.titel}>Anprobe vor dem Kauf (optional)</Text>
               <Text style={styles.boosterText}>
                 {istKleid
-                  ? 'Darf die zukünftige Braut das Kleid vor dem Kauf bei dir anprobieren?'
-                  : 'Darf die zukünftige Braut den Artikel vor dem Kauf bei dir anprobieren?'}{' '}
-                Den Termin macht ihr dann im Chat aus.
+                  ? 'Darf die zukünftige Braut das Kleid vor dem Kauf anprobieren?'
+                  : 'Darf die zukünftige Braut den Artikel vor dem Kauf anprobieren?'}{' '}
+                Wo und wann, macht ihr im Chat aus.
               </Text>
             </View>
             <View style={[styles.schalter, anprobeVorOrt && styles.schalterRosa]}>

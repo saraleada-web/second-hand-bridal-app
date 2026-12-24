@@ -282,7 +282,7 @@ export const BEISPIEL_ARTIKEL: Artikel[] = [
     material: [{ name: 'Polyamid (Spitze)', anteil: 55 }, { name: 'Polyester (Tüll)', anteil: 35 }, { name: 'Seide', anteil: 10 }],
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'A-Linie', stile: ['Romantisch'], extras: ['Mit Schleppe', 'Spitze'] },
-    beschreibung: 'Das Kleid meiner Tochter, bei der Hochzeit im Juni getragen. Anprobe bei uns in Pasing gern möglich.',
+    beschreibung: 'Das Kleid meiner Tochter, bei der Hochzeit im Juni getragen. Anprobe nach Absprache gern möglich.',
     verkaeuferin: 'Andrea K.', bildFarbe: '#F9E9EF', likes: 12,
   },
   {
