@@ -6,9 +6,10 @@ import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { farben, schrift } from '../theme';
+import { AnprobeShow } from './AnprobeShow';
 
 type Ziel = { x: number; y: number; breite: number; hoehe: number };
-type Schritt = { titel: string; text: string; ziel: (w: number, h: number, oben: number) => Ziel | null };
+type Schritt = { titel: string; text: string; ziel: (w: number, h: number, oben: number) => Ziel | null; anprobeShow?: boolean };
 
 // Mitte eines Reiters in der Leiste (5 Reiter: Entdecken, Tipps, Verkaufen, Chat, Profil)
 const reiter = (i: number) => (w: number, h: number): Ziel => {
@@ -33,6 +34,12 @@ const SCHRITTE: Schritt[] = [
     titel: 'Deine Mappen',
     text: 'Im Profil sammelst du Lieblingsstücke in Mappen. Lege auch gemeinsame Mappen an, in die deine Freundinnen mit hineinlegen. Abgestimmt wird in deiner engeren Auswahl: Teile sie mit Familie und Brautjungfern und stimme selbst mit ab.',
     ziel: (w, h) => reiter(4)(w, h),
+  },
+  {
+    titel: 'Virtuelle Anprobe',
+    text: 'Foto hochladen, Kleid wählen und in Sekunden sehen, wie es an dir aussieht. Mit Premium oder Gold.',
+    ziel: () => null,
+    anprobeShow: true,
   },
   {
     titel: 'Dein Profil',
@@ -106,6 +113,7 @@ export function Anleitung({ sichtbar, fertig }: { sichtbar: boolean; fertig: () 
           <Text style={styles.zaehler}>{nr + 1} von {SCHRITTE.length}</Text>
           <Text style={styles.titel}>{schritt.titel}</Text>
           {nr === 1 && <Text style={styles.herz}>♡</Text>}
+          {schritt.anprobeShow && <AnprobeShow />}
           <Text style={styles.text}>{schritt.text}</Text>
           <Pressable onPress={weiter} accessibilityRole="button" accessibilityLabel="Weiter">
             <Animated.View style={[styles.tippKreis, { transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }]}>
