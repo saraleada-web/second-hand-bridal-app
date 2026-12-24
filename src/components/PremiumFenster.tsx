@@ -9,6 +9,7 @@ import { useAppZustand } from '../appZustand';
 import { euro, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from '../preise';
 import { farben, schrift } from '../theme';
 import { AnprobenPakete } from './AnprobenPakete';
+import { AnprobeVorschau, AnprobeVorschauLink } from './AnprobeVorschau';
 
 export type PremiumGrund = 'nachricht' | 'anprobe' | 'info';
 
@@ -39,6 +40,7 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
   const { plan: meinPlan, planKaufen } = useAppZustand();
   const [plan, setPlan] = useState<Plan>('premium');
   const [paketeOffen, setPaketeOffen] = useState(false);
+  const [vorschauOffen, setVorschauOffen] = useState(false);
 
   useEffect(() => {
     if (sichtbar) setPlan(meinPlan === 'basis' ? 'premium' : meinPlan);
@@ -85,6 +87,7 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
               );
             })}
           </View>
+          <AnprobeVorschauLink onPress={() => setVorschauOffen(true)} />
           <Text style={styles.kleingedruckt}>Einmal zahlen, kein Abo. Weitere Anproben kannst du jederzeit als Paket dazuholen.</Text>
 
           {plan === 'basis' ? (
@@ -115,6 +118,7 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
         </View>
       </View>
       <AnprobenPakete sichtbar={paketeOffen} schliessen={() => setPaketeOffen(false)} />
+      <AnprobeVorschau sichtbar={vorschauOffen} schliessen={() => setVorschauOffen(false)} zurueckText="Zurück zu den Paketen" />
     </Modal>
   );
 }

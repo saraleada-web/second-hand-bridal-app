@@ -11,6 +11,7 @@ import { ArtikelMini } from '../components/ArtikelMini';
 import { ArtikelZeichnung } from '../components/Icons';
 import { PremiumFenster } from '../components/PremiumFenster';
 import { AnprobenPakete } from '../components/AnprobenPakete';
+import { AnprobeVorschau, AnprobeVorschauLink } from '../components/AnprobeVorschau';
 import { Artikel } from '../daten';
 import { farben, schrift } from '../theme';
 
@@ -23,6 +24,7 @@ export default function Anprobe() {
   const { alleArtikel, favoriten, mappen, premium, anprobenGuthaben, anprobeVerbrauchen } = useAppZustand();
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [paketeOffen, setPaketeOffen] = useState(false);
+  const [vorschauOffen, setVorschauOffen] = useState(false);
   // Kommt man über ••• aus einem Ordner, ist der Artikel schon ausgewählt
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
@@ -77,12 +79,14 @@ export default function Anprobe() {
           <Text style={[styles.text, { textAlign: 'center' }]}>
             Lade ein Foto von dir hoch und probiere Brautkleider, Schuhe und Schmuck aus deiner engeren Auswahl virtuell an.
           </Text>
+          <AnprobeVorschauLink onPress={() => setVorschauOffen(true)} />
           <Text style={styles.premiumEtikett}>PREMIUM & GOLD</Text>
           <Pressable style={styles.premiumKnopf} onPress={() => setPremiumOffen(true)}>
             <Text style={styles.premiumKnopfText}>Pakete ansehen</Text>
           </Pressable>
         </View>
         <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="anprobe" />
+        <AnprobeVorschau sichtbar={vorschauOffen} schliessen={() => setVorschauOffen(false)} />
       </ScrollView>
     );
   }
