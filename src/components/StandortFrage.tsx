@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { ORTE } from '../orte';
+import { ALLE_ORTE } from '../orte';
 import { standortHolen } from '../standort';
 import { farben, schrift } from '../theme';
 import { Glas } from './Glas';
@@ -50,7 +50,7 @@ export function StandortFrage({ sichtbar, fertig }: { sichtbar: boolean; fertig:
 
             {stadtWaehlen ? (
               <OrtAuswahl
-                orte={ORTE['Österreich']}
+                orte={ALLE_ORTE}
                 wert={null}
                 aendern={(o) => {
                   if (!o) return;

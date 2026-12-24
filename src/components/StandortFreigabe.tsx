@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
-import { ORTE } from '../orte';
+import { ALLE_ORTE } from '../orte';
 import { standortHolen } from '../standort';
 import { farben, schrift } from '../theme';
 import { PinIcon } from './Icons';
@@ -24,7 +24,7 @@ export function StandortFreigabe() {
       <View style={[styles.box, { flexDirection: 'column', alignItems: 'stretch' }]}>
         <Text style={styles.titel}>Wo suchst du?</Text>
         <OrtAuswahl
-          orte={ORTE['Österreich']}
+          orte={ALLE_ORTE}
           wert={null}
           aendern={(o) => {
             if (o) setStandort({ status: 'erlaubt', breite: o.breite, laenge: o.laenge, ort: o.name, manuell: true });

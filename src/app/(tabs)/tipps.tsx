@@ -142,7 +142,7 @@ export default function Tipps() {
             </View>
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis.</Text>}
+        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis. Wir nehmen laufend neue Dienstleister auf.</Text>}
       />
       <MappenAuswahl
         artikelId={ablegen?.id ?? ''}

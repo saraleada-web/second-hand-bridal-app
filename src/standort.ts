@@ -2,7 +2,7 @@
 // er wird nur benutzt, um die Entfernung zu den Artikeln zu rechnen, und nicht gespeichert oder verschickt.
 import * as Location from 'expo-location';
 import type { Standort } from './appZustand';
-import { entfernungKm, Ort, ORTE } from './orte';
+import { ALLE_ORTE, entfernungKm, Ort } from './orte';
 
 /**
  * fragen = true: das Handy fragt um Erlaubnis (nur nach Erklärung aufrufen!).
@@ -29,6 +29,6 @@ export async function standortHolen(fragen: boolean): Promise<Standort> {
 
 /** Nächstgelegene Stadt aus unserer Liste (z. B. als Vorschlag beim Verkaufen) */
 export function naechsteStadt(p: { breite: number; laenge: number }): Ort {
-  const liste = ORTE['Österreich'];
+  const liste = ALLE_ORTE;
   return liste.reduce((best, o) => (entfernungKm(p, o) < entfernungKm(p, best) ? o : best), liste[0]);
 }

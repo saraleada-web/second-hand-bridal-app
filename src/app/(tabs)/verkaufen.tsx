@@ -9,7 +9,7 @@ import { FotoAuswahl, Hintergrund } from '../../components/FotoAuswahl';
 import { MarkenAuswahl } from '../../components/MarkenAuswahl';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { useKonto } from '../../konto';
-import { Ort, ORTE } from '../../orte';
+import { ALLE_ORTE, Ort } from '../../orte';
 import { naechsteStadt } from '../../standort';
 import { LogoZeichen } from '../../components/Logo';
 import {
@@ -479,7 +479,7 @@ export default function Verkaufen() {
 
         <Feld titel="Wo kann man den Artikel ansehen? *">
           <Text style={styles.klein}>Nur die Stadt, keine Adresse. Danach berechnet die App die Entfernung für Käuferinnen.</Text>
-          <OrtAuswahl orte={ORTE['Österreich']} wert={ort} aendern={(o) => { setOrtAngefasst(true); setOrt(o); }} />
+          <OrtAuswahl orte={ALLE_ORTE} wert={ort} aendern={(o) => { setOrtAngefasst(true); setOrt(o); }} />
         </Feld>
 
         <Feld titel="Preis in € *">
