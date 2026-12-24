@@ -38,7 +38,7 @@ export function Anmeldung() {
       <SafeAreaView style={styles.seite}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
-            <LogoZeichen groesse={58} />
+            <View style={styles.logoMitte}><LogoZeichen groesse={58} /></View>
             <Text style={styles.titel}>Passwort vergessen?</Text>
             <Text style={styles.untertitel}>Kein Problem. Gib deine E-Mail-Adresse ein, wir schicken dir einen Link für ein neues Passwort.</Text>
             <TextInput
@@ -100,7 +100,7 @@ export function Anmeldung() {
     <SafeAreaView style={styles.seite}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
-          <LogoZeichen groesse={58} />
+          <View style={styles.logoMitte}><LogoZeichen groesse={58} /></View>
           {neu ? (
             <Text style={styles.titel}>
               Willkommen bei{'\n'}
@@ -213,6 +213,7 @@ export function Anmeldung() {
 const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.weiss },
   inhalt: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12, alignItems: 'stretch' },
+  logoMitte: { alignItems: 'center' },
   titel: { fontFamily: schrift.titel, fontSize: 28, lineHeight: 34, color: farben.bordeaux, textAlign: 'center', marginTop: 6 },
   markenname: { fontFamily: schrift.titel },
   untertitel: { fontFamily: schrift.text, fontSize: 15, lineHeight: 21, color: farben.grau, textAlign: 'center', marginBottom: 8 },
