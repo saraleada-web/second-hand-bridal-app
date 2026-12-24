@@ -13,7 +13,7 @@ export function groessenAnzeige(a: Artikel): string {
   if (a.schleier) return a.schleier.laenge + (a.schleier.laengeCm ? ` · ${a.schleier.laengeCm} cm` : '');
   if (a.schmuck) return a.deGroesse !== null ? `${a.schmuck.art} · DE ${a.deGroesse}` : `${a.schmuck.art} · ${a.schmuck.umfang}`;
   if (a.deGroesse === null) return a.groessenText ?? '';
-  // Start in Österreich: angezeigt wird nur die DE/EU-Größe (beim Verkaufen kann jedes System gewählt werden)
+  // Angezeigt wird nur die DE/EU-Größe (beim Verkaufen kann jedes System gewählt werden)
   return `Gr. ${a.deGroesse} (DE/EU)`;
 }
 
