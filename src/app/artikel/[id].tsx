@@ -91,6 +91,7 @@ export default function ArtikelDetail() {
                   {a.gereinigt ? 'Professionell gereinigt' : 'Nicht professionell gereinigt'}
                 </Text>
               )}
+              {a.anprobeVorOrt && <Text style={[styles.tag, styles.tagRosa]}>👗 Anprobe vor dem Kauf möglich</Text>}
               {a.kollektion && <Text style={styles.tag}>Kollektion {a.kollektion}</Text>}
               <Text style={styles.tag}>{a.km} km · {a.ort}</Text>
             </View>
@@ -347,6 +348,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden',
     backgroundColor: farben.flaeche, fontSize: 12, fontWeight: '500', color: farben.text,
   },
+  tagRosa: { backgroundColor: farben.bordeauxHell, color: farben.bordeaux },
   tagGruen: { backgroundColor: farben.salbeiHell, color: farben.salbeiText },
   abschnitt: { fontSize: 15, fontWeight: '600', color: farben.text },
   tabelle: { flexDirection: 'row', backgroundColor: farben.weiss, borderRadius: 12, borderWidth: 1, borderColor: farben.linie },
