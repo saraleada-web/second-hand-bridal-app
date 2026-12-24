@@ -476,7 +476,7 @@ export default function Verkaufen() {
                 {istKleid
                   ? 'Darf die zukünftige Braut das Kleid vor dem Kauf anprobieren?'
                   : 'Darf die zukünftige Braut den Artikel vor dem Kauf anprobieren?'}{' '}
-                Wo und wann, macht ihr im Chat aus.
+                Ort und Zeit macht ihr gemeinsam im Chat aus.
               </Text>
             </View>
             <View style={[styles.schalter, anprobeVorOrt && styles.schalterRosa]}>
