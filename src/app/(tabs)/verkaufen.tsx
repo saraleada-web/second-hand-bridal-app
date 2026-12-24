@@ -64,6 +64,9 @@ export default function Verkaufen() {
   const [preis, setPreis] = useState('');
   const [fotos, setFotos] = useState<string[]>([]);
   const [fehlerListe, setFehlerListe] = useState<string[]>([]);
+  // Nach einem Versuch mit fehlenden Pflichtfeldern werden deren Titel dezent rot
+  const [versucht, setVersucht] = useState(false);
+  const rot = (leer: boolean) => versucht && leer;
   const [hintergruende, setHintergruende] = useState<Record<string, Hintergrund>>({});
   const [booster, setBooster] = useState(false);
   // Der Boost-Preis richtet sich nach dem Verkaufspreis; angezeigt wird nur der Preis, der gerade gilt
@@ -101,8 +104,6 @@ export default function Verkaufen() {
     const istSet = istKleid && umfang === 'Ganzes Set';
     if (istSet && setTeile.length === 0) fehler.push('Was gehört zum Set?');
     if (istSet) for (const t of setTeile) if (t.fotos.length === 0) fehler.push(`Fotos: ${t.teil}`);
-    if (istKleid && (['brust', 'taille', 'huefte', 'laenge'] as const).some((k) => !(Number(masse[k]) > 0)))
-      fehler.push('Maße (Brust, Taille, Hüfte, Länge)');
     if (istKleid && !schnitt) fehler.push('Schnitt');
     if (istKleid && stile.length === 0) fehler.push('Stilrichtung');
     if (mitFarbe && !farbton) fehler.push('Farbe');
@@ -132,9 +133,11 @@ export default function Verkaufen() {
     if ((istKleid || istKleidungsAcc) && material.some((m) => m.name.trim()) && summe !== 100) fehler.push('Material muss zusammen 100 % ergeben');
     if (fehler.length || !zustand || !ort) {
       setFehlerListe(fehler);
+      setVersucht(true);
       return;
     }
     setFehlerListe([]);
+    setVersucht(false);
     const zahl = (t: string) => Number(t) || 0;
     setSpeichert(true);
     const fehlerBeimSpeichern = await artikelHinzufuegen({
@@ -168,7 +171,7 @@ export default function Verkaufen() {
         ? (schleier.materialien ?? []).map((m) => ({ name: m, anteil: 0 }))
         : material.filter((m) => m.name.trim()).map<Material>((m) => ({ name: m.name.trim(), anteil: zahl(m.anteil) })),
       setTeile: istKleid && umfang === 'Ganzes Set' ? setTeile : undefined,
-      masse: istKleid && masse.brust
+      masse: istKleid && (['brust', 'taille', 'huefte', 'laenge'] as const).some((k) => Number(masse[k]) > 0)
         ? { brust: zahl(masse.brust), taille: zahl(masse.taille), huefte: zahl(masse.huefte), laenge: zahl(masse.laenge) }
         : undefined,
       beschreibung: beschreibung.trim(),
@@ -190,7 +193,7 @@ export default function Verkaufen() {
 
   // Kleidergröße mit Umrechnung (für Kleider, Jacken und Lingerie)
   const groessenBlock = (
-    <Feld titel="Größe laut Etikett *">
+    <Feld titel="Größe laut Etikett *" fehlt={rot(deGroesse === null)}>
       <View style={styles.hinweisGold}>
         <Text style={[styles.hinweisText, { color: farben.text }]}>
           Bitte die ursprünglich bestellte Größe angeben, also die Größe VOR der Schneiderei. Die geänderten Maße trägst du weiter unten ein.
@@ -240,7 +243,7 @@ export default function Verkaufen() {
         <Text style={styles.ueberschrift}>Artikel einstellen</Text>
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
 
-        <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'}>
+        <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'} fehlt={rot(fotos.length === 0)}>
           <FotoAuswahl fotos={fotos} aendern={setFotos} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
         </Feld>
 
@@ -252,16 +255,16 @@ export default function Verkaufen() {
           </View>
         </Feld>
 
-        <Feld titel="Titel *">
+        <Feld titel="Titel *" fehlt={rot(!titel.trim())}>
           <Eingabe wert={titel} aendern={setTitel} platzhalter="z. B. Spitzenkleid in A-Linie" />
         </Feld>
-        <Feld titel="Marke *">
+        <Feld titel="Marke *" fehlt={rot(!marke.trim() || fehlerListe.some((f) => f.startsWith('Marke')))}>
           <MarkenAuswahl liste={markenSchluessel} wert={marke} aendern={setMarke} neueErlaubt />
         </Feld>
 
         {istKleid && (
           <>
-            <Feld titel="Nur das Kleid oder ganzes Set? *">
+            <Feld titel="Nur das Kleid oder ganzes Set? *" fehlt={rot(!umfang)}>
               <View style={styles.chips}>
                 {UMFAENGE.map((u) => (
                   <Chip key={u} text={u} aktiv={umfang === u} onPress={() => setUmfang(u)} />
@@ -273,7 +276,7 @@ export default function Verkaufen() {
             </Feld>
             {umfang === 'Ganzes Set' && (
               <>
-                <Feld titel="Was gehört außer dem Kleid zum Set? *">
+                <Feld titel="Was gehört außer dem Kleid zum Set? *" fehlt={rot(setTeile.length === 0)}>
                   <View style={styles.chips}>
                     {SET_TEILE.map((t) => {
                       const aktiv = setTeile.some((x) => x.teil === t);
@@ -294,7 +297,7 @@ export default function Verkaufen() {
                   const aendernTeil = (neu: Partial<SetTeil>) =>
                     setSetTeile(setTeile.map((x) => (x.teil === t.teil ? { ...x, ...neu } : x)));
                   return (
-                    <Feld key={t.teil} titel={`Set-Teil: ${t.teil}`}>
+                    <Feld key={t.teil} titel={`Set-Teil: ${t.teil}`} fehlt={rot(t.fotos.length === 0)}>
                       <View style={styles.setTeil}>
                         <Text style={styles.klein}>Fotos: {t.teil} *</Text>
                         <FotoAuswahl fotos={t.fotos} aendern={(fotos) => aendernTeil({ fotos })} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
@@ -309,14 +312,14 @@ export default function Verkaufen() {
                 })}
               </>
             )}
-            <Feld titel="Schnitt *">
+            <Feld titel="Schnitt *" fehlt={rot(!schnitt)}>
               <View style={styles.chips}>
                 {SCHNITTE.map((x) => (
                   <Chip key={x} text={x} aktiv={schnitt === x} onPress={() => setSchnitt(x)} />
                 ))}
               </View>
             </Feld>
-            <Feld titel="Stilrichtung * (mehrere möglich)">
+            <Feld titel="Stilrichtung * (mehrere möglich)" fehlt={rot(stile.length === 0)}>
               <View style={styles.chips}>
                 {STILE.map((x) => (
                   <Chip key={x} text={x} aktiv={stile.includes(x)} onPress={() => setStile(stile.includes(x) ? stile.filter((y) => y !== x) : [...stile, x])} />
@@ -337,66 +340,66 @@ export default function Verkaufen() {
           groessenBlock
         ) : istSchuh ? (
           <>
-            <Auswahl titel="Schuhgröße (EU) *" optionen={SCHUHGROESSEN} gewaehlt={schuh.groesseEU} text={(g) => schuhGroesseText(g).replace('EU ', '')}
+            <Auswahl fehlt={rot(!schuh.groesseEU)} titel="Schuhgröße (EU) *" optionen={SCHUHGROESSEN} gewaehlt={schuh.groesseEU} text={(g) => schuhGroesseText(g).replace('EU ', '')}
               waehlen={(g) => setSchuh({ ...schuh, groesseEU: g })} />
-            <Auswahl titel="Schuhart / Modell *" optionen={SCHUH_MODELLE} gewaehlt={schuh.modell} waehlen={(x) => setSchuh({ ...schuh, modell: x })} />
-            <Auswahl titel="Absatzhöhe *" optionen={ABSATZHOEHEN} gewaehlt={schuh.absatzhoehe} waehlen={(x) => setSchuh({ ...schuh, absatzhoehe: x })} />
-            <Auswahl titel="Absatzform *" optionen={ABSATZFORMEN} gewaehlt={schuh.absatzform} waehlen={(x) => setSchuh({ ...schuh, absatzform: x })} />
-            <MehrfachAuswahl titel="Material * (mehrere möglich)" optionen={SCHUH_MATERIALIEN} gewaehlt={schuh.materialien ?? []}
+            <Auswahl fehlt={rot(!schuh.modell)} titel="Schuhart / Modell *" optionen={SCHUH_MODELLE} gewaehlt={schuh.modell} waehlen={(x) => setSchuh({ ...schuh, modell: x })} />
+            <Auswahl fehlt={rot(!schuh.absatzhoehe)} titel="Absatzhöhe *" optionen={ABSATZHOEHEN} gewaehlt={schuh.absatzhoehe} waehlen={(x) => setSchuh({ ...schuh, absatzhoehe: x })} />
+            <Auswahl fehlt={rot(!schuh.absatzform)} titel="Absatzform *" optionen={ABSATZFORMEN} gewaehlt={schuh.absatzform} waehlen={(x) => setSchuh({ ...schuh, absatzform: x })} />
+            <MehrfachAuswahl fehlt={rot(!schuh.materialien?.length)} titel="Material * (mehrere möglich)" optionen={SCHUH_MATERIALIEN} gewaehlt={schuh.materialien ?? []}
               aendern={(l) => setSchuh({ ...schuh, materialien: l })} />
-            <Auswahl titel="Passform *" optionen={PASSFORMEN} gewaehlt={schuh.passform} waehlen={(x) => setSchuh({ ...schuh, passform: x })} />
-            <Auswahl titel="Schuhspitze *" optionen={SCHUHSPITZEN} gewaehlt={schuh.spitze} waehlen={(x) => setSchuh({ ...schuh, spitze: x })} />
+            <Auswahl fehlt={rot(!schuh.passform)} titel="Passform *" optionen={PASSFORMEN} gewaehlt={schuh.passform} waehlen={(x) => setSchuh({ ...schuh, passform: x })} />
+            <Auswahl fehlt={rot(!schuh.spitze)} titel="Schuhspitze *" optionen={SCHUHSPITZEN} gewaehlt={schuh.spitze} waehlen={(x) => setSchuh({ ...schuh, spitze: x })} />
             <MehrfachAuswahl titel="Verzierung (mehrere möglich)" optionen={VERZIERUNGEN} gewaehlt={schuh.verzierungen ?? []}
               aendern={(l) => setSchuh({ ...schuh, verzierungen: l })} />
-            <MehrfachAuswahl titel="Stil * (mehrere möglich)" optionen={SCHUH_STILE} gewaehlt={schuh.stile ?? []}
+            <MehrfachAuswahl fehlt={rot(!schuh.stile?.length)} titel="Stil * (mehrere möglich)" optionen={SCHUH_STILE} gewaehlt={schuh.stile ?? []}
               aendern={(l) => setSchuh({ ...schuh, stile: l })} />
           </>
         ) : istSchmuck ? (
           <>
-            <Auswahl titel="Einzelstück oder Set *" optionen={SCHMUCK_UMFAENGE} gewaehlt={schmuck.umfang} waehlen={(x) => setSchmuck({ ...schmuck, umfang: x })} />
+            <Auswahl fehlt={rot(!schmuck.umfang)} titel="Einzelstück oder Set *" optionen={SCHMUCK_UMFAENGE} gewaehlt={schmuck.umfang} waehlen={(x) => setSchmuck({ ...schmuck, umfang: x })} />
             {kategorie === 'Schmuck' ? (
               SCHMUCK_ARTEN_GRUPPEN.map((g) => (
                 <Auswahl key={g.gruppe} titel={g.gruppe} optionen={g.arten} gewaehlt={schmuck.art as (typeof g.arten)[number]}
                   waehlen={(x) => setSchmuck({ ...schmuck, art: x })} />
               ))
             ) : (
-              <Auswahl titel="Art des Accessoires *" optionen={ACCESSOIRE_ARTEN} gewaehlt={schmuck.art as (typeof ACCESSOIRE_ARTEN)[number]}
+              <Auswahl fehlt={rot(!schmuck.art)} titel="Art des Accessoires *" optionen={ACCESSOIRE_ARTEN} gewaehlt={schmuck.art as (typeof ACCESSOIRE_ARTEN)[number]}
                 waehlen={(x) => setSchmuck({ ...schmuck, art: x })} />
             )}
             {istKleidungsAcc ? (
               groessenBlock
             ) : (
               <>
-                <MehrfachAuswahl titel="Farbe * (mehrere möglich)" optionen={SCHMUCK_FARBEN} gewaehlt={schmuck.farben ?? []}
+                <MehrfachAuswahl fehlt={rot(!schmuck.farben?.length)} titel="Farbe * (mehrere möglich)" optionen={SCHMUCK_FARBEN} gewaehlt={schmuck.farben ?? []}
                   aendern={(l) => setSchmuck({ ...schmuck, farben: l })} />
                 <MehrfachAuswahl titel="Material (mehrere möglich)" optionen={SCHMUCK_MATERIALIEN} gewaehlt={schmuck.materialien ?? []}
                   aendern={(l) => setSchmuck({ ...schmuck, materialien: l })} />
               </>
             )}
-            <MehrfachAuswahl titel="Stil * (mehrere möglich)" optionen={SCHMUCK_STILE} gewaehlt={schmuck.stile ?? []}
+            <MehrfachAuswahl fehlt={rot(!schmuck.stile?.length)} titel="Stil * (mehrere möglich)" optionen={SCHMUCK_STILE} gewaehlt={schmuck.stile ?? []}
               aendern={(l) => setSchmuck({ ...schmuck, stile: l })} />
           </>
         ) : istSchleier ? (
           <>
-            <Auswahl titel="Schleierlänge *" optionen={SCHLEIER_LAENGEN} gewaehlt={schleier.laenge} waehlen={(x) => setSchleier({ ...schleier, laenge: x })} />
+            <Auswahl fehlt={rot(!schleier.laenge)} titel="Schleierlänge *" optionen={SCHLEIER_LAENGEN} gewaehlt={schleier.laenge} waehlen={(x) => setSchleier({ ...schleier, laenge: x })} />
             <Feld titel="Länge in cm (freiwillig)">
               <Eingabe wert={schleierCm} aendern={setSchleierCm} platzhalter="z. B. 300" zahl />
             </Feld>
-            <Auswahl titel="Schleierform / Schnitt *" optionen={SCHLEIER_FORMEN} gewaehlt={schleier.form} waehlen={(x) => setSchleier({ ...schleier, form: x })} />
-            <Auswahl titel="Farbe *" optionen={SCHLEIER_FARBEN} gewaehlt={schleier.farbe} waehlen={(x) => setSchleier({ ...schleier, farbe: x })} />
+            <Auswahl fehlt={rot(!schleier.form)} titel="Schleierform / Schnitt *" optionen={SCHLEIER_FORMEN} gewaehlt={schleier.form} waehlen={(x) => setSchleier({ ...schleier, form: x })} />
+            <Auswahl fehlt={rot(!schleier.farbe)} titel="Farbe *" optionen={SCHLEIER_FARBEN} gewaehlt={schleier.farbe} waehlen={(x) => setSchleier({ ...schleier, farbe: x })} />
             <MehrfachAuswahl titel="Material (mehrere möglich)" optionen={SCHLEIER_MATERIALIEN} gewaehlt={schleier.materialien ?? []}
               aendern={(l) => setSchleier({ ...schleier, materialien: l })} />
             <MehrfachAuswahl titel="Verzierung (mehrere möglich)" optionen={SCHLEIER_VERZIERUNGEN} gewaehlt={schleier.verzierungen ?? []}
               aendern={(l) => setSchleier({ ...schleier, verzierungen: l })} />
-            <MehrfachAuswahl titel="Stil * (mehrere möglich)" optionen={SCHLEIER_STILE} gewaehlt={schleier.stile ?? []}
+            <MehrfachAuswahl fehlt={rot(!schleier.stile?.length)} titel="Stil * (mehrere möglich)" optionen={SCHLEIER_STILE} gewaehlt={schleier.stile ?? []}
               aendern={(l) => setSchleier({ ...schleier, stile: l })} />
           </>
         ) : null}
 
-        {mitFarbe && <Auswahl titel="Farbe *" optionen={FARBTOENE} gewaehlt={farbton ?? undefined} waehlen={setFarbton} />}
+        {mitFarbe && <Auswahl fehlt={rot(!farbton)} titel="Farbe *" optionen={FARBTOENE} gewaehlt={farbton ?? undefined} waehlen={setFarbton} />}
 
         {istKleid && (
-          <Feld titel="Maße in cm (nach Änderungsschneiderei) *">
+          <Feld titel="Maße in cm (nach Änderungsschneiderei) (empfohlen)">
             <View style={styles.reihe}>
               {(['brust', 'taille', 'huefte', 'laenge'] as const).map((k) => (
                 <View key={k} style={{ flex: 1, gap: 4 }}>
@@ -409,7 +412,7 @@ export default function Verkaufen() {
         )}
 
         {(istKleid || istKleidungsAcc) && (
-        <Feld titel="Materialzusammensetzung" rechts={`${summe} %`} rechtsFarbe={summe === 100 ? farben.salbeiText : farben.warnung}>
+        <Feld titel="Materialzusammensetzung (empfohlen)" fehlt={rot(material.some((m) => m.name.trim()) && summe !== 100)} rechts={`${summe} %`} rechtsFarbe={summe === 100 ? farben.salbeiText : farben.warnung}>
           {material.map((m, i) => (
             <View key={i} style={styles.reihe}>
               <View style={{ flex: 1 }}>
@@ -439,7 +442,7 @@ export default function Verkaufen() {
           <Eingabe wert={kollektion} aendern={setKollektion} platzhalter="z. B. 2023" zahl />
         </Feld>
 
-        <Feld titel="Zustand *">
+        <Feld titel="Zustand *" fehlt={rot(!zustand)}>
           <View style={styles.chips}>
             {ZUSTAENDE.map((z) => (
               <Chip key={z} text={z} aktiv={zustand === z} onPress={() => setZustand(z)} />
@@ -448,7 +451,7 @@ export default function Verkaufen() {
         </Feld>
 
         {mitReinigung && (
-          <Feld titel={istKleid ? 'Wurde das Kleid nach dem Tragen professionell gereinigt? *' : 'Wurde der Schleier nach dem Tragen professionell gereinigt? *'}>
+          <Feld fehlt={rot(gereinigt === null)} titel={istKleid ? 'Wurde das Kleid nach dem Tragen professionell gereinigt? *' : 'Wurde der Schleier nach dem Tragen professionell gereinigt? *'}>
             <View style={styles.chips}>
               <Chip text="Ja" aktiv={gereinigt === true} onPress={() => setGereinigt(true)} />
               <Chip text="Nein" aktiv={gereinigt === false} onPress={() => setGereinigt(false)} />
@@ -477,12 +480,12 @@ export default function Verkaufen() {
           </Text>
         </View>
 
-        <Feld titel="Wo kann man den Artikel ansehen? *">
+        <Feld titel="Wo kann man den Artikel ansehen? *" fehlt={rot(!ort)}>
           <Text style={styles.klein}>Nur die Stadt, keine Adresse. Danach berechnet die App die Entfernung für Käuferinnen.</Text>
           <OrtAuswahl orte={ALLE_ORTE} wert={ort} aendern={(o) => { setOrtAngefasst(true); setOrt(o); }} />
         </Feld>
 
-        <Feld titel="Preis in € *">
+        <Feld titel="Preis in € *" fehlt={rot(!(Number(preis) > 0))}>
           <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
         </Feld>
 
@@ -524,11 +527,12 @@ export default function Verkaufen() {
   );
 }
 
-function Feld(props: { titel: string; rechts?: string; rechtsFarbe?: string; children: React.ReactNode }) {
+function Feld(props: { titel: string; fehlt?: boolean; rechts?: string; rechtsFarbe?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={[styles.titel, { flexShrink: 1 }]}>{props.titel}</Text>
+        {/* Fehlt ein Pflichtfeld, wird der Titel dezent rot */}
+        <Text style={[styles.titel, { flexShrink: 1 }, props.fehlt && { color: farben.warnung }]}>{props.titel}</Text>
         {props.rechts && <Text style={[styles.titel, { color: props.rechtsFarbe }]}>{props.rechts}</Text>}
       </View>
       {props.children}
@@ -537,9 +541,9 @@ function Feld(props: { titel: string; rechts?: string; rechtsFarbe?: string; chi
 }
 
 /** Einfachauswahl als Chips: genau eine Option */
-function Auswahl<T extends string | number>(props: { titel: string; optionen: readonly T[]; gewaehlt?: T; waehlen: (x: T) => void; text?: (x: T) => string }) {
+function Auswahl<T extends string | number>(props: { titel: string; fehlt?: boolean; optionen: readonly T[]; gewaehlt?: T; waehlen: (x: T) => void; text?: (x: T) => string }) {
   return (
-    <Feld titel={props.titel}>
+    <Feld titel={props.titel} fehlt={props.fehlt}>
       <View style={styles.chips}>
         {props.optionen.map((o) => (
           <Chip key={String(o)} text={props.text ? props.text(o) : String(o)} aktiv={props.gewaehlt === o} onPress={() => props.waehlen(o)} />
@@ -550,9 +554,9 @@ function Auswahl<T extends string | number>(props: { titel: string; optionen: re
 }
 
 /** Mehrfachauswahl als Chips */
-function MehrfachAuswahl<T extends string>(props: { titel: string; optionen: readonly T[]; gewaehlt: T[]; aendern: (l: T[]) => void }) {
+function MehrfachAuswahl<T extends string>(props: { titel: string; fehlt?: boolean; optionen: readonly T[]; gewaehlt: T[]; aendern: (l: T[]) => void }) {
   return (
-    <Feld titel={props.titel}>
+    <Feld titel={props.titel} fehlt={props.fehlt}>
       <View style={styles.chips}>
         {props.optionen.map((o) => (
           <Chip
