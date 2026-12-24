@@ -69,6 +69,7 @@ export default function Verkaufen() {
   const rot = (leer: boolean) => versucht && leer;
   const [hintergruende, setHintergruende] = useState<Record<string, Hintergrund>>({});
   const [booster, setBooster] = useState(false);
+  const [anprobeVorOrt, setAnprobeVorOrt] = useState(false);
   // Der Boost-Preis richtet sich nach dem Verkaufspreis; angezeigt wird nur der Preis, der gerade gilt
   const preisZahl = Number(preis.replace(',', '.')) || 0;
   // Set: weitere Teile mit eigenen Fotos und kurzer Beschreibung
@@ -85,6 +86,8 @@ export default function Verkaufen() {
   const istKleidungsAcc = kategorie === 'Accessoires' && istKleidungsAccessoire(schmuck.art);
   const markenSchluessel = markenListenSchluessel(kategorie, schmuck.art);
   const mitReinigung = istKleid || istSchleier;
+  // Anprobe vor dem Kauf: bei allem außer Unterwäsche & Lingerie
+  const mitAnprobeVorOrt = !(kategorie === 'Accessoires' && schmuck.art === 'Brautunterwäsche & Lingerie');
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
   async function einstellen() {
@@ -154,6 +157,7 @@ export default function Verkaufen() {
       kollektion: Number(kollektion) || null,
       zustand,
       gereinigt: mitReinigung ? gereinigt : null,
+      anprobeVorOrt: mitAnprobeVorOrt && anprobeVorOrt ? true : undefined,
       kleid: istKleid && umfang && schnitt ? { umfang, schnitt, stile, extras } : undefined,
       schuh: istSchuh ? (schuh as SchuhMerkmale) : undefined,
       schmuck: istSchmuck ? (schmuck as SchmuckMerkmale) : undefined,
@@ -187,7 +191,7 @@ export default function Verkaufen() {
       return;
     }
     Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt für alle Käuferinnen zu sehen.');
-    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setSetTeile([]); setHintergruende({}); setOrt(vorschlag()); setOrtAngefasst(false);
+    setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setAnprobeVorOrt(false); setSetTeile([]); setHintergruende({}); setOrt(vorschlag()); setOrtAngefasst(false);
     router.navigate('/');
   }
 
@@ -459,6 +463,28 @@ export default function Verkaufen() {
           </Feld>
         )}
 
+        {mitAnprobeVorOrt && (
+          <Pressable
+            style={[styles.booster, anprobeVorOrt && styles.anprobeAktiv]}
+            onPress={() => setAnprobeVorOrt(!anprobeVorOrt)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: anprobeVorOrt }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.titel}>Anprobe vor dem Kauf (optional)</Text>
+              <Text style={styles.boosterText}>
+                {istKleid
+                  ? 'Darf die zukünftige Braut das Kleid vor dem Kauf bei dir anprobieren?'
+                  : 'Darf die zukünftige Braut den Artikel vor dem Kauf bei dir anprobieren?'}{' '}
+                Den Termin macht ihr dann im Chat aus.
+              </Text>
+            </View>
+            <View style={[styles.schalter, anprobeVorOrt && styles.schalterRosa]}>
+              <View style={[styles.schalterKnopf, anprobeVorOrt && { alignSelf: 'flex-end' }]} />
+            </View>
+          </Pressable>
+        )}
+
         <Feld titel="Beschreibung">
           <TextInput
             value={beschreibung}
@@ -598,6 +624,8 @@ const styles = StyleSheet.create({
   boosterText: { fontSize: 13, lineHeight: 18, color: farben.grau },
   schalter: { width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: farben.linie },
   schalterAn: { backgroundColor: farben.gold },
+  schalterRosa: { backgroundColor: farben.bordeaux },
+  anprobeAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.bordeauxHell },
   schalterKnopf: { width: 24, height: 24, borderRadius: 12, backgroundColor: farben.weiss },
   fehler: { backgroundColor: '#FDECEC', borderColor: '#D64545', borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
   fehlerTitel: { color: '#C62828', fontSize: 14, fontWeight: '600' },

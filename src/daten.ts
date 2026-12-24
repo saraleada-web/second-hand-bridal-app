@@ -238,6 +238,8 @@ export type Artikel = {
   zustand: Zustand;
   /** Nach dem Tragen professionell gereinigt? null = keine Angabe (z. B. Schmuck) */
   gereinigt: boolean | null;
+  /** freiwillig: Käuferin darf den Artikel vor dem Kauf bei der Verkäuferin anprobieren */
+  anprobeVorOrt?: boolean;
   material: Material[];
   masse?: { brust: number; taille: number; huefte: number; laenge: number };
   /** nur bei Brautkleidern */
@@ -276,7 +278,7 @@ export type Artikel = {
 export const BEISPIEL_ARTIKEL: Artikel[] = [
   {
     id: '1', kategorie: 'Brautkleid', titel: 'Spitzenkleid in A-Linie mit Schleppe', marke: 'Pronovias', preis: 890,
-    deGroesse: 38, km: 23, ort: 'München-Pasing', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: true,
+    deGroesse: 38, km: 23, ort: 'München-Pasing', kollektion: 2023, zustand: 'Sehr gut', farbton: 'Ivory / Elfenbein', gereinigt: true, anprobeVorOrt: true,
     material: [{ name: 'Polyamid (Spitze)', anteil: 55 }, { name: 'Polyester (Tüll)', anteil: 35 }, { name: 'Seide', anteil: 10 }],
     masse: { brust: 88, taille: 70, huefte: 96, laenge: 152 },
     kleid: { umfang: 'Ganzes Set', schnitt: 'A-Linie', stile: ['Romantisch'], extras: ['Mit Schleppe', 'Spitze'] },
