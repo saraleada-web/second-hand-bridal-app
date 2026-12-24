@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
+import { Anleitung } from '../../components/Anleitung';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
@@ -16,6 +17,7 @@ export default function Profil() {
   const { alleArtikel, favoriten, favoritenDienstleister, mappen, plan } = useAppZustand();
   const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
+  const [anleitungOffen, setAnleitungOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
 
   const eigene = alleArtikel.filter((a) => a.verkaeuferin === 'Ich');
@@ -175,6 +177,10 @@ export default function Profil() {
 
         {/* Hilfe & Konto */}
         <View style={styles.liste}>
+          <Pressable style={styles.listenZeile} onPress={() => setAnleitungOffen(true)}>
+            <Text style={styles.listenText}>So funktioniert die App</Text>
+            <Text style={styles.pfeilKlein}>›</Text>
+          </Pressable>
           {([
             ['Häufige Fragen (FAQ)', '/faq'],
             ['Support kontaktieren', '/support'],
@@ -192,6 +198,7 @@ export default function Profil() {
           <Text style={styles.loeschen}>Konto löschen</Text>
         </Pressable>
       </ScrollView>
+      <Anleitung sichtbar={anleitungOffen} fertig={() => setAnleitungOffen(false)} />
       <NeueMappe
         sichtbar={neueMappeOffen}
         schliessen={(id) => {
