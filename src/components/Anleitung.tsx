@@ -24,14 +24,19 @@ const SCHRITTE: Schritt[] = [
   },
   {
     titel: 'Merken und sammeln',
-    text: 'Tippe auf das Herz, um Lieblingsstücke zu speichern. Halte einen Artikel lange gedrückt, um ihn in einen Ordner zu verschieben und ihn mit deinen Bridesmaids zu teilen.',
+    text: 'Tippe auf das Herz, um Lieblingsstücke zu speichern. Halte einen Artikel lange gedrückt, um ihn in eine deiner Mappen zu legen.',
     ziel: () => null,
   },
   { titel: 'Verkaufen', text: 'Hier stellst du dein eigenes Brautkleid oder Accessoire ein, in nur wenigen Schritten.', ziel: (w, h) => reiter(2)(w, h) },
   { titel: 'Tipps', text: 'Finde Locations, Fotografen, Floristik und mehr rund um deinen Hochzeitsort.', ziel: (w, h) => reiter(1)(w, h) },
   {
+    titel: 'Deine Mappen',
+    text: 'Im Profil sammelst du Lieblingsstücke in Mappen. Lege auch gemeinsame Mappen an, in die deine Freundinnen mit hineinlegen. Abgestimmt wird in deiner engeren Auswahl: Teile sie mit Familie und Bridesmaids und stimme selbst mit ab.',
+    ziel: (w, h) => reiter(4)(w, h),
+  },
+  {
     titel: 'Dein Profil',
-    text: 'Hier findest du deine Ordner, die engere Auswahl zum Abstimmen mit deinen Bridesmaids und die virtuelle Anprobe.',
+    text: 'Hier findest du außerdem deine Anzeigen, die virtuelle Anprobe und alles rund um dein Konto.',
     ziel: (w, h) => reiter(4)(w, h),
   },
 ];

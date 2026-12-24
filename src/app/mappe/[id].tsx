@@ -112,7 +112,7 @@ export default function MappeSeite() {
           <View style={styles.box}>
             <Text style={styles.boxTitel}>Lass sie abstimmen! 💍</Text>
             <Text style={styles.text}>
-              Teile die Kleider aus deiner engeren Auswahl mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können über den Link abstimmen, auch ohne die App.
+              Teile die Kleider aus deiner engeren Auswahl mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können über den Link abstimmen, auch ohne die App. Und du stimmst selbst mit: Tippe einfach auf das ♡ neben deinen Lieblingen.
             </Text>
             <Pressable style={[styles.knopf, eintraege.length === 0 && { opacity: 0.4 }]} onPress={teilen} disabled={eintraege.length === 0}>
               <Text style={styles.knopfText}>Teilen und abstimmen lassen</Text>
@@ -174,8 +174,11 @@ export default function MappeSeite() {
                     <Text style={styles.punkteText}>•••</Text>
                   </Pressable>
                   {abstimmung && mappe && (
-                    <Pressable onPress={() => stimmeUmschalten(mappe.id, artikelId)} style={[styles.stimme, meine && styles.stimmeAktiv]}>
-                      <Text style={[styles.stimmeText, meine && { color: farben.weiss }]}>{meine ? '♥' : '♡'}</Text>
+                    <Pressable onPress={() => stimmeUmschalten(mappe.id, artikelId)} style={{ alignItems: 'center', gap: 2 }} accessibilityLabel="Selbst abstimmen">
+                      <View style={[styles.stimme, meine && styles.stimmeAktiv]}>
+                        <Text style={[styles.stimmeText, meine && { color: farben.weiss }]}>{meine ? '♥' : '♡'}</Text>
+                      </View>
+                      <Text style={styles.stimmeLabel}>{meine ? 'Deine Stimme' : 'Abstimmen'}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -184,6 +187,9 @@ export default function MappeSeite() {
           })
         )}
 
+        {mappe?.art === 'engere' && (
+          <Text style={[styles.grau, { textAlign: 'center' }]}>Deine engere Auswahl bleibt immer bestehen und kann nicht gelöscht werden.</Text>
+        )}
         {mappe && mappe.art !== 'engere' && (
           <Pressable onPress={loeschen} style={{ alignItems: 'center', padding: 8 }}>
             <Text style={styles.entfernen}>Mappe löschen</Text>
@@ -221,6 +227,7 @@ const styles = StyleSheet.create({
   grau: { fontSize: 12, color: farben.grau },
   stimme: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: farben.bordeaux, alignItems: 'center', justifyContent: 'center' },
   stimmeAktiv: { backgroundColor: farben.bordeaux },
+  stimmeLabel: { fontSize: 10, color: farben.bordeaux },
   stimmeText: { fontSize: 18, color: farben.bordeaux },
   punkte: { paddingHorizontal: 6, paddingVertical: 4 },
   punkteText: { fontSize: 14, color: farben.grau, letterSpacing: 1 },
