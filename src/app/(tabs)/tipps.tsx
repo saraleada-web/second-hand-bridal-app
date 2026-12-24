@@ -58,6 +58,9 @@ export default function Tipps() {
                   <Chip key={l} text={l} aktiv={land === l} onPress={() => { setLand(l); setHochzeitsort(null); }} />
                 ))}
               </View>
+              {land !== 'Österreich' && (
+                <Text style={styles.untertitel}>Die Dienstleister in {land === 'Schweiz' ? 'der Schweiz' : land} werden nach und nach ergänzt. Bis dahin siehst du Tipps aus der Umgebung deines Hochzeitsortes, falls es welche gibt.</Text>
+              )}
               <OrtAuswahl orte={ORTE[land]} wert={hochzeitsort} aendern={setHochzeitsort} />
               {hochzeitsort && (
                 <>
@@ -115,7 +118,7 @@ export default function Tipps() {
               )}
             </View>
             <Text style={styles.text}>{item.text}</Text>
-            {item.oeffentlich && <Text style={styles.quelle}>ⓘ Eintrag aus öffentlichen Quellen</Text>}
+            {item.oeffentlich && <Text style={styles.quelle}>ⓘ Eintrag aus öffentlichen Quellen, ohne Gewähr</Text>}
             <View style={styles.fuss}>
               {item.website ? (
                 <Pressable onPress={() => Linking.openURL(`https://${item.website}`)} hitSlop={8}>
@@ -142,7 +145,7 @@ export default function Tipps() {
             </View>
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis. Wir nehmen laufend neue Dienstleister auf.</Text>}
+        ListEmptyComponent={<Text style={styles.untertitel}>Hier gibt es noch keine Tipps in dieser Entfernung. Probier einen größeren Umkreis. Dieser Bereich wird nach und nach ergänzt.</Text>}
       />
       <MappenAuswahl
         artikelId={ablegen?.id ?? ''}
