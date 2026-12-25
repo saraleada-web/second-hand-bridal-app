@@ -1,14 +1,15 @@
-// Virtuelle Anprobe (Vorschau): eigenes Foto wählen, Artikel wählen, "anprobieren".
-// Die echte KI-Anprobe braucht einen Server mit KI-Dienst (kommt mit Supabase). Bis dahin zeigt die App
-// nur, wie es ablaufen wird: dein Foto mit einer Zeichnung des Artikels darüber.
-// Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
+// Virtuelle Anprobe: eigenes Foto wählen, Artikel wählen, "anprobieren".
+// Die echte KI-Anprobe läuft über die Server-Funktion "anprobe" (FASHN), siehe src/anprobeDienst.ts.
+// Das Guthaben liegt auf dem Server (Tabelle anprobe_guthaben). Geht nur mit Konto und nur bei echten
+// Anzeigen mit Foto. Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { anprobenGuthabenLaden, anprobieren } from '../anprobeDienst';
+import { useKonto } from '../konto';
 import { useAppZustand } from '../appZustand';
 import { ArtikelMini } from '../components/ArtikelMini';
-import { ArtikelZeichnung } from '../components/Icons';
 import { PremiumFenster } from '../components/PremiumFenster';
 import { AnprobenPakete } from '../components/AnprobenPakete';
 import { AnprobeVorschau, AnprobeVorschauLink } from '../components/AnprobeVorschau';
@@ -21,7 +22,19 @@ function anprobierbar(a: Artikel) {
 }
 
 export default function Anprobe() {
-  const { alleArtikel, favoriten, mappen, premium, anprobenGuthaben, anprobeVerbrauchen } = useAppZustand();
+  const { alleArtikel, favoriten, mappen, premium } = useAppZustand();
+  const { session } = useKonto();
+  // Guthaben vom Server (null = wird noch geladen)
+  const [anprobenGuthaben, setGuthaben] = useState<number | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const [ergebnisBild, setErgebnisBild] = useState<string | null>(null);
+  const [originalZeigen, setOriginalZeigen] = useState(false);
+  const [meldung, setMeldung] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (session) anprobenGuthabenLaden().then(setGuthaben).catch(() => setGuthaben(0));
+    else setGuthaben(0);
+  }, [session]);
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [paketeOffen, setPaketeOffen] = useState(false);
   const [vorschauOffen, setVorschauOffen] = useState(false);
@@ -29,7 +42,6 @@ export default function Anprobe() {
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string | null>(vorauswahl ?? null);
-  const [ergebnis, setErgebnis] = useState(false);
 
   // Zum Anprobieren: nur die engere Auswahl und die Favoriten (ohne Unterwäsche)
   const zuArtikeln = (ids: string[]) =>
@@ -65,12 +77,51 @@ export default function Anprobe() {
       : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
     if (!r.canceled && r.assets[0]) {
       setFoto(r.assets[0].uri);
-      setErgebnis(false);
+      setErgebnisBild(null);
+      setMeldung(null);
     }
   }
 
-  // Die virtuelle Anprobe gibt es mit Premium oder Gold
-  if (!premium) {
+  // Ohne Konto geht die Anprobe nicht (das Guthaben hängt am Konto)
+  if (!session) {
+    return (
+      <ScrollView contentContainerStyle={styles.inhalt}>
+        <View style={styles.premiumBox}>
+          <Text style={{ fontSize: 40 }}>✨</Text>
+          <Text style={styles.premiumTitel}>Sieh dich schon im Traumkleid</Text>
+          <Text style={[styles.text, { textAlign: 'center' }]}>Für die virtuelle Anprobe brauchst du ein Konto. Melde dich im Profil an oder registriere dich.</Text>
+          <AnprobeVorschauLink onPress={() => setVorschauOffen(true)} />
+        </View>
+        <AnprobeVorschau sichtbar={vorschauOffen} schliessen={() => setVorschauOffen(false)} />
+      </ScrollView>
+    );
+  }
+
+  if (anprobenGuthaben === null) {
+    return <View style={[styles.inhalt, { flex: 1, justifyContent: 'center' }]}><ActivityIndicator color={farben.bordeaux} /></View>;
+  }
+
+  const kannAnprobieren = !!artikel && artikel.echt === true && (artikel.fotos?.length ?? 0) > 0;
+
+  async function los() {
+    if (!foto || !artikel) return;
+    if (anprobenGuthaben === 0) { setPaketeOffen(true); return; }
+    setLaeuft(true);
+    setMeldung(null);
+    const r = await anprobieren(artikel.id, foto);
+    setLaeuft(false);
+    if (r.ok) {
+      setErgebnisBild(r.bild);
+      setOriginalZeigen(false);
+      setGuthaben(r.guthaben);
+    } else {
+      setMeldung(r.meldung);
+      if (r.guthaben !== undefined) setGuthaben(r.guthaben);
+    }
+  }
+
+  // Die virtuelle Anprobe gibt es mit Premium oder Gold (oder mit Guthaben auf dem Server)
+  if (!premium && anprobenGuthaben === 0) {
     return (
       <ScrollView contentContainerStyle={styles.inhalt}>
         <View style={styles.premiumBox}>
@@ -97,7 +148,7 @@ export default function Anprobe() {
         Probiere Kleider, Schuhe, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
       </Text>
       <Text style={styles.klein}>👚 Bitte nutze ein Foto, auf dem du ganz normal angezogen bist (zum Beispiel T-Shirt und Jeans). Unterwäsche, Lingerie und freizügige Fotos sind nicht erlaubt.</Text>
-      <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe verwendet und nirgends gezeigt.</Text>
+      <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe an unseren Dienstleister FASHN geschickt, nirgends gezeigt und danach gelöscht. Mehr dazu im Datenschutz.</Text>
 
       {/* Guthaben: wie viele Anproben sind noch übrig? */}
       {anprobenGuthaben > 0 ? (
@@ -120,11 +171,12 @@ export default function Anprobe() {
       <Pressable style={styles.fotoFeld} onPress={fotoWaehlen}>
         {foto ? (
           <>
-            <Image source={{ uri: foto }} style={styles.voll} resizeMode="cover" />
-            {ergebnis && artikel && (
+            <Image source={{ uri: ergebnisBild && !originalZeigen ? ergebnisBild : foto }} style={styles.voll} resizeMode="cover" />
+            {ergebnisBild && <Text style={styles.vorschauEtikett}>{originalZeigen ? 'Dein Foto' : '✨ KI-Anprobe'}</Text>}
+            {laeuft && (
               <View style={styles.ueberlagerung}>
-                <ArtikelZeichnung kategorie={artikel.kategorie} farbe={farben.weiss} groesse={180} />
-                <Text style={styles.vorschauEtikett}>Vorschau, noch ohne KI</Text>
+                <ActivityIndicator color={farben.weiss} size="large" />
+                <Text style={styles.ladeText}>✨ Einen Moment … das dauert etwa 15 Sekunden</Text>
               </View>
             )}
           </>
@@ -147,7 +199,7 @@ export default function Anprobe() {
             <Text style={styles.gruppe}>{g.titel}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
               {g.liste.map((a) => (
-                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnis(false); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
+                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnisBild(null); setMeldung(null); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
                   <ArtikelMini artikel={a} groesse={88} rund={10} />
                   <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
                 </Pressable>
@@ -157,24 +209,35 @@ export default function Anprobe() {
         ))
       )}
 
+      {artikel && !kannAnprobieren && (
+        <View style={styles.hinweis}>
+          <Text style={styles.text}>Dieser Artikel ist ein Beispiel ohne echtes Foto. Die virtuelle Anprobe funktioniert mit echten Anzeigen, die Fotos haben.</Text>
+        </View>
+      )}
+
+      {/* Jede Anprobe verbraucht eine aus dem Guthaben; ist keine mehr da, kommen die Pakete */}
       <Pressable
-        style={[styles.knopf, (!foto || !artikel) && { opacity: 0.4 }]}
-        disabled={!foto || !artikel}
-        onPress={() => {
-          // Jede Anprobe verbraucht eine aus dem Guthaben; ist keine mehr da, kommen die Pakete
-          if (anprobeVerbrauchen()) setErgebnis(true);
-          else setPaketeOffen(true);
-        }}
+        style={[styles.knopf, (!foto || !kannAnprobieren || laeuft) && { opacity: 0.4 }]}
+        disabled={!foto || !kannAnprobieren || laeuft}
+        onPress={los}
       >
-        <Text style={styles.knopfText}>✨ Anprobieren</Text>
+        <Text style={styles.knopfText}>{laeuft ? 'Wird angeprobiert …' : ergebnisBild ? '✨ Noch einmal anprobieren' : '✨ Anprobieren'}</Text>
       </Pressable>
 
-      {ergebnis && (
+      {ergebnisBild && (
+        <Pressable onPress={() => setOriginalZeigen(!originalZeigen)} style={{ alignSelf: 'center' }}>
+          <Text style={styles.link}>{originalZeigen ? 'Anprobe zeigen' : 'Mein Foto zeigen'}</Text>
+        </Pressable>
+      )}
+
+      {meldung && (
         <View style={styles.hinweis}>
-          <Text style={styles.text}>
-            Das ist erst eine Vorschau. Die echte Anprobe, bei der die KI {artikel ? `„${artikel.titel}“` : 'den Artikel'} realistisch auf dein Foto setzt, bauen wir zusammen mit dem Server ein.
-          </Text>
+          <Text style={styles.text}>{meldung}</Text>
         </View>
+      )}
+
+      {ergebnisBild && (
+        <Text style={styles.klein}>Das Bild ist KI-generiert und zeigt ungefähr, wie der Artikel an dir aussehen könnte. Farben, Passform und Länge können in echt abweichen.</Text>
       )}
     </ScrollView>
   );
@@ -202,11 +265,12 @@ const styles = StyleSheet.create({
     backgroundColor: farben.bordeauxHell, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
   voll: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  ueberlagerung: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(185,76,114,0.25)' },
+  ueberlagerung: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(185,76,114,0.45)' },
   vorschauEtikett: {
     position: 'absolute', bottom: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden',
     backgroundColor: 'rgba(255,255,255,0.9)', fontSize: 11, color: farben.grau, fontWeight: '600',
   },
+  ladeText: { color: farben.weiss, fontSize: 14, fontWeight: '600', marginTop: 10, textAlign: 'center', paddingHorizontal: 20 },
   fotoText: { fontSize: 15, color: farben.bordeaux, fontWeight: '600' },
   wahl: { width: 100, padding: 6, gap: 4, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent' },
   wahlAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.weiss },

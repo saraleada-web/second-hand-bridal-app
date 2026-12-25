@@ -23,6 +23,10 @@ export const FAQ: { frage: string; antwort: string }[] = [
     antwort: 'Beides zahlst du nur einmal, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und bekommst Anproben für die virtuelle Anprobe dazu: Du probierst Brautkleider, Schuhe und Schmuck auf einem Foto von dir an. Premium kostet 1,99 € und enthält 10 Anproben, Gold kostet 2,99 € und enthält 20 Anproben. Sind deine Anproben aufgebraucht, holst du dir einfach ein Paket: 10 Anproben für 1,49 €, 20 für 2,49 €, 50 für 5,99 € oder 100 für 10,99 €.',
   },
   {
+    frage: 'Wie funktioniert die virtuelle Anprobe?',
+    antwort: 'Lade ein Foto von dir hoch, am besten von vorne bei gutem Licht und ganz normal angezogen. Dann wählst du ein Brautkleid, Schuhe oder Schmuck aus und tippst auf „Anprobieren“. Nach etwa 15 Sekunden siehst du ein KI-Bild von dir mit dem Artikel. Jede Anprobe verbraucht eine aus deinem Guthaben. Klappt sie nicht, bekommst du sie zurück. Dein Foto wird nicht gespeichert und nirgends gezeigt. Unterwäsche und Lingerie kann man nicht anprobieren.',
+  },
+  {
     frage: 'Wie funktioniert die engere Auswahl?',
     antwort: 'Lege deine Lieblingskleider in die Mappe „Engere Auswahl“ und teile den Link mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können abstimmen, auch ohne die App.',
   },

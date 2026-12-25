@@ -86,7 +86,7 @@ export default function ArtikelDetail() {
               </Pressable>
             )}
             {/* Virtuelle Anprobe: bei allem außer Unterwäsche & Lingerie. Ohne Paket erst die Pakete zeigen. */}
-            {a.verkaeuferin !== 'Ich' && a.schmuck?.art !== 'Brautunterwäsche & Lingerie' && (
+            {a.schmuck?.art !== 'Brautunterwäsche & Lingerie' && (
               <Pressable
                 style={[styles.mappeKnopf, styles.anprobeKnopf]}
                 onPress={() => (premium ? router.push({ pathname: '/anprobe', params: { artikel: a.id } }) : setAnprobePakete(true))}
