@@ -30,6 +30,14 @@ export default function Anprobe() {
   const [ergebnisBild, setErgebnisBild] = useState<string | null>(null);
   const [originalZeigen, setOriginalZeigen] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [technik, setTechnik] = useState<string | null>(null);
+  // Sekunden seit dem Start, damit man sieht, dass noch etwas passiert
+  const [sekunden, setSekunden] = useState(0);
+  useEffect(() => {
+    if (!laeuft) { setSekunden(0); return; }
+    const t = setInterval(() => setSekunden((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [laeuft]);
 
   useEffect(() => {
     if (session) anprobenGuthabenLaden().then(setGuthaben).catch(() => setGuthaben(0));
@@ -58,7 +66,7 @@ export default function Anprobe() {
   const artikel = [...engere, ...favs, ...extra].find((a) => a.id === gewaehlt);
 
   const fotoWaehlen = () =>
-    Alert.alert('Foto von dir', 'Am besten ein Ganzkörperfoto von vorne, bei gutem Licht.', [
+    Alert.alert('Foto von dir', 'Am besten ein Foto von vorne, auf dem du von Kopf bis Fuß zu sehen bist, bei gutem Licht. Das ganze Foto wird verwendet, nichts wird abgeschnitten.', [
       { text: 'Kamera', onPress: () => holen('kamera') },
       { text: 'Galerie', onPress: () => holen('galerie') },
       { text: 'Abbrechen', style: 'cancel' },
@@ -116,6 +124,7 @@ export default function Anprobe() {
       setGuthaben(r.guthaben);
     } else {
       setMeldung(r.meldung);
+      setTechnik(r.technik ?? null);
       if (r.guthaben !== undefined) setGuthaben(r.guthaben);
     }
   }
@@ -171,12 +180,12 @@ export default function Anprobe() {
       <Pressable style={styles.fotoFeld} onPress={fotoWaehlen}>
         {foto ? (
           <>
-            <Image source={{ uri: ergebnisBild && !originalZeigen ? ergebnisBild : foto }} style={styles.voll} resizeMode="cover" />
+            <Image source={{ uri: ergebnisBild && !originalZeigen ? ergebnisBild : foto }} style={styles.voll} resizeMode="contain" />
             {ergebnisBild && <Text style={styles.vorschauEtikett}>{originalZeigen ? 'Dein Foto' : '✨ KI-Anprobe'}</Text>}
             {laeuft && (
               <View style={styles.ueberlagerung}>
                 <ActivityIndicator color={farben.weiss} size="large" />
-                <Text style={styles.ladeText}>✨ Einen Moment … das dauert etwa 15 Sekunden</Text>
+                <Text style={styles.ladeText}>✨ Einen Moment … das kann bis zu einer Minute dauern{sekunden > 0 ? ` (${sekunden} s)` : ''}</Text>
               </View>
             )}
           </>
@@ -233,6 +242,7 @@ export default function Anprobe() {
       {meldung && (
         <View style={styles.hinweis}>
           <Text style={styles.text}>{meldung}</Text>
+          {technik && <Text style={[styles.klein, { marginTop: 6 }]}>Technischer Hinweis: {technik}</Text>}
         </View>
       )}
 

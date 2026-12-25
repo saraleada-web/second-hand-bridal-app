@@ -16,7 +16,7 @@ const FASHN = 'https://api.fashn.ai/v1';
 const MAX_PRO_TAG = 20; // Sicherheitsgrenze pro Konto und 24 Stunden
 const MAX_FOTO_ZEICHEN = 8_000_000; // ca. 6 MB als Base64
 const WARTEN_MS = 2000;
-const MAX_WARTEN_MS = 110_000;
+const MAX_WARTEN_MS = 120_000; // danach Abbruch mit Rückbuchung (die App wartet etwas länger)
 
 const antwort = (status: number, daten: Record<string, unknown>) => Response.json(daten, { status });
 const schlafen = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -64,10 +64,11 @@ export default {
     const fertig = async (status: 'fertig' | 'fehler', fehler?: string) => {
       if (protokoll?.id) await admin.from('anproben').update({ status, fehler: fehler ?? null }).eq('id', protokoll.id);
     };
-    const zurueck = async (fehler: string, http = 502) => {
+    // Fehlgeschlagen: Anprobe zurückbuchen, Details ins Protokoll (Tabelle anproben, Spalte fehler)
+    const zurueck = async (code: string, detail = '', http = 502) => {
       const { data: neu } = await admin.rpc('anprobe_gutschreiben', { uid, anzahl: 1 });
-      await fertig('fehler', fehler);
-      return antwort(http, { fehler, guthaben: neu ?? rest + 1 });
+      await fertig('fehler', `${code}${detail ? ` | ${detail}` : ''}`.slice(0, 500));
+      return antwort(http, { fehler: code, guthaben: neu ?? rest + 1 });
     };
 
     try {
@@ -88,25 +89,28 @@ export default {
         }),
       });
       const startDaten = await start.json().catch(() => ({}));
-      if (!start.ok || !startDaten.id) return await zurueck(startDaten?.error?.name ?? startDaten?.error ?? `start_${start.status}`);
+      if (!start.ok || !startDaten.id) return await zurueck('start', `HTTP ${start.status} ${JSON.stringify(startDaten?.error ?? startDaten).slice(0, 300)}`);
 
       const bis = Date.now() + MAX_WARTEN_MS;
+      let letzterStatus = 'gestartet';
       while (Date.now() < bis) {
         await schlafen(WARTEN_MS);
         const s = await fetch(`${FASHN}/status/${startDaten.id}`, { headers: { Authorization: `Bearer ${schluessel}` } });
         const d = await s.json().catch(() => ({}));
+        letzterStatus = d.status ?? `http_${s.status}`;
         if (d.status === 'completed' && d.output?.[0]) {
           await fertig('fertig');
           return antwort(200, { bild: d.output[0], guthaben: rest });
         }
         if (d.status === 'failed' || d.status === 'canceled' || d.status === 'time_out') {
           const name = d.error?.name ?? 'fehlgeschlagen';
-          return await zurueck(name === 'ContentModerationError' ? 'moderation' : name);
+          if (name === 'ContentModerationError') return await zurueck('moderation');
+          return await zurueck('fashn', `${name}: ${d.error?.message ?? ''}`);
         }
       }
-      return await zurueck('zeit', 504);
+      return await zurueck('zeit', `letzter Status: ${letzterStatus}, FASHN-ID: ${startDaten.id}`, 504);
     } catch (e) {
-      return await zurueck(`ausnahme: ${e instanceof Error ? e.message : String(e)}`);
+      return await zurueck('ausnahme', e instanceof Error ? e.message : String(e));
     }
   }),
 };

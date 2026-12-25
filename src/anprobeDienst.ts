@@ -12,7 +12,7 @@ export async function anprobenGuthabenLaden(): Promise<number> {
 
 export type AnprobeErgebnis =
   | { ok: true; bild: string; guthaben: number }
-  | { ok: false; meldung: string; guthaben?: number };
+  | { ok: false; meldung: string; technik?: string; guthaben?: number };
 
 // Verständliche Meldungen zu den Fehlern der Server-Funktion
 const MELDUNGEN: Record<string, string> = {
@@ -24,6 +24,9 @@ const MELDUNGEN: Record<string, string> = {
   foto: 'Mit diesem Foto hat es nicht geklappt. Bitte probier ein anderes.',
   nicht_angemeldet: 'Bitte melde dich an, um die virtuelle Anprobe zu nutzen.',
   zeit: 'Das hat zu lange gedauert. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es noch einmal.',
+  start: 'Die Anprobe konnte gerade nicht starten. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es gleich noch einmal.',
+  fashn: 'Mit diesem Foto hat es diesmal nicht geklappt. Deine Anprobe wurde dir wieder gutgeschrieben. Am besten klappt ein Foto von vorne, auf dem du von Kopf bis Fuß zu sehen bist, bei gutem Licht.',
+  ausnahme: 'Die Anprobe hat gerade nicht geklappt. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es noch einmal.',
 };
 
 /** Foto verkleinern (längste Seite 1536 px) und als Base64-JPEG vorbereiten */
@@ -38,21 +41,35 @@ async function fotoVorbereiten(uri: string): Promise<string> {
 export async function anprobieren(artikelId: string, fotoUri: string): Promise<AnprobeErgebnis> {
   try {
     const foto = await fotoVorbereiten(fotoUri);
-    const { data, error } = await supabase.functions.invoke('anprobe', { body: { artikelId, foto } });
+    // Der Server bricht nach 2 Minuten selbst ab und bucht zurück; die App wartet etwas länger
+    const aufruf = supabase.functions.invoke('anprobe', { body: { artikelId, foto } });
+    const zuLange = new Promise<'zu_lange'>((r) => setTimeout(() => r('zu_lange'), 150_000));
+    const erg = await Promise.race([aufruf, zuLange]);
+    if (erg === 'zu_lange') {
+      return { ok: false, meldung: 'Das hat zu lange gedauert. Falls dir eine Anprobe abgezogen wurde, bekommst du sie automatisch zurück. Bitte probier es noch einmal.' };
+    }
+    const { data, error } = erg;
     if (!error && data?.bild) return { ok: true, bild: data.bild, guthaben: data.guthaben ?? 0 };
     let code = 'unbekannt';
     let guthaben: number | undefined;
+    // Technischer Hinweis (klein angezeigt), damit wir Fehler finden können
+    let technik = error ? `${error.name}: ${error.message}` : 'keine Antwort';
     if (error instanceof FunctionsHttpError) {
-      const inhalt = await error.context.json().catch(() => ({}));
+      const status = error.context.status;
+      const text = await error.context.text().catch(() => '');
+      let inhalt: { fehler?: string; guthaben?: number; message?: string; msg?: string; code?: string } = {};
+      try { inhalt = JSON.parse(text); } catch {}
       code = inhalt?.fehler ?? code;
       guthaben = inhalt?.guthaben;
+      technik = `HTTP ${status} ${inhalt?.fehler ?? inhalt?.code ?? ''} ${inhalt?.message ?? inhalt?.msg ?? text.slice(0, 120)}`.trim();
     }
     return {
       ok: false,
       meldung: MELDUNGEN[code] ?? 'Die Anprobe hat gerade nicht geklappt. Bitte probier es gleich noch einmal.',
+      technik,
       guthaben,
     };
-  } catch {
-    return { ok: false, meldung: 'Keine Verbindung. Bitte prüfe dein Internet und probier es noch einmal.' };
+  } catch (e) {
+    return { ok: false, meldung: 'Keine Verbindung. Bitte prüfe dein Internet und probier es noch einmal.', technik: e instanceof Error ? e.message : String(e) };
   }
 }
