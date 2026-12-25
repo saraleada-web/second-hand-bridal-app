@@ -24,6 +24,8 @@ const MELDUNGEN: Record<string, string> = {
   foto: 'Mit diesem Foto hat es nicht geklappt. Bitte probier ein anderes.',
   nicht_angemeldet: 'Bitte melde dich an, um die virtuelle Anprobe zu nutzen.',
   zeit: 'Das hat zu lange gedauert. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es noch einmal.',
+  nicht_eingerichtet: 'Die virtuelle Anprobe ist auf dem Server noch nicht fertig eingerichtet. Es wurde dir nichts abgezogen.',
+  server: 'Auf dem Server ist gerade ein Fehler passiert. Es wurde dir nichts abgezogen, bitte probier es gleich noch einmal.',
   start: 'Die Anprobe konnte gerade nicht starten. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es gleich noch einmal.',
   fashn: 'Mit diesem Foto hat es diesmal nicht geklappt. Deine Anprobe wurde dir wieder gutgeschrieben. Am besten klappt ein Foto von vorne, auf dem du von Kopf bis Fuß zu sehen bist, bei gutem Licht.',
   ausnahme: 'Die Anprobe hat gerade nicht geklappt. Deine Anprobe wurde dir wieder gutgeschrieben, bitte probier es noch einmal.',
