@@ -24,7 +24,7 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Wie funktioniert die virtuelle Anprobe?',
-    antwort: 'Lade ein Foto von dir hoch, am besten von vorne bei gutem Licht und ganz normal angezogen. Dann wählst du ein Brautkleid, Schuhe oder Schmuck aus und tippst auf „Anprobieren“. Nach etwa 15 Sekunden siehst du ein KI-Bild von dir mit dem Artikel. Jede Anprobe verbraucht eine aus deinem Guthaben. Klappt sie nicht, bekommst du sie zurück. Dein Foto wird nicht gespeichert und nirgends gezeigt. Unterwäsche und Lingerie kann man nicht anprobieren.',
+    antwort: 'Lade ein Foto von dir hoch, am besten von vorne bei gutem Licht und ganz normal angezogen. Dann wählst du ein Brautkleid, Schuhe oder Schmuck aus und tippst auf „Anprobieren“. Nach etwa 15 Sekunden siehst du ein KI-Bild von dir mit dem Artikel. Jede Anprobe verbraucht eine aus deinem Guthaben. Klappt sie nicht, bekommst du sie zurück. Dein Foto wird nicht gespeichert und nirgends gezeigt. Unterwäsche und Lingerie kann man nicht anprobieren. Erlaubt sind nur Fotos von dir selbst oder von Erwachsenen, die zugestimmt haben, und keine Nackt- oder Unterwäschefotos.',
   },
   {
     frage: 'Wie funktioniert die engere Auswahl?',
