@@ -39,11 +39,11 @@ async function fotoVorbereiten(uri: string): Promise<string> {
   return `data:image/jpeg;base64,${ergebnis.base64}`;
 }
 
-export async function anprobieren(artikelId: string, fotoUri: string): Promise<AnprobeErgebnis> {
+export async function anprobieren(artikelId: string, fotoUri: string, fotoNr = 0): Promise<AnprobeErgebnis> {
   try {
     const foto = await fotoVorbereiten(fotoUri);
     // Der Server bricht nach 2 Minuten selbst ab und bucht zurück; die App wartet etwas länger
-    const aufruf = supabase.functions.invoke('anprobe', { body: { artikelId, foto } });
+    const aufruf = supabase.functions.invoke('anprobe', { body: { artikelId, foto, fotoNr } });
     const zuLange = new Promise<'zu_lange'>((r) => setTimeout(() => r('zu_lange'), 150_000));
     const erg = await Promise.race([aufruf, zuLange]);
     if (erg === 'zu_lange') {

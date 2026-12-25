@@ -50,6 +50,8 @@ export default function Anprobe() {
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string | null>(vorauswahl ?? null);
+  // Welches Foto des Artikels soll anprobiert werden? (0 = Titelbild)
+  const [fotoNr, setFotoNr] = useState(0);
 
   // Zum Anprobieren: nur die engere Auswahl und die Favoriten (ohne Unterwäsche)
   const zuArtikeln = (ids: string[]) =>
@@ -116,7 +118,7 @@ export default function Anprobe() {
     if (anprobenGuthaben === 0) { setPaketeOffen(true); return; }
     setLaeuft(true);
     setMeldung(null);
-    const r = await anprobieren(artikel.id, foto);
+    const r = await anprobieren(artikel.id, foto, fotoNr);
     setLaeuft(false);
     if (r.ok) {
       setErgebnisBild(r.bild);
@@ -208,7 +210,7 @@ export default function Anprobe() {
             <Text style={styles.gruppe}>{g.titel}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
               {g.liste.map((a) => (
-                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setErgebnisBild(null); setMeldung(null); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
+                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setFotoNr(0); setErgebnisBild(null); setMeldung(null); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
                   <ArtikelMini artikel={a} groesse={88} rund={10} />
                   <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
                 </Pressable>
@@ -216,6 +218,21 @@ export default function Anprobe() {
             </ScrollView>
           </View>
         ))
+      )}
+
+      {/* Hat der Artikel mehrere Fotos, wählt die Käuferin selbst, welches anprobiert wird */}
+      {artikel && kannAnprobieren && (artikel.fotos?.length ?? 0) > 1 && (
+        <View style={{ gap: 6 }}>
+          <Text style={styles.gruppe}>Welches Foto vom Artikel?</Text>
+          <Text style={styles.klein}>Am besten eines, auf dem das ganze Teil von vorne zu sehen ist.</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {artikel.fotos!.map((uri, i) => (
+              <Pressable key={uri + i} onPress={() => { setFotoNr(i); setErgebnisBild(null); }} style={[styles.fotoWahl, fotoNr === i && styles.fotoWahlAktiv]}>
+                <Image source={{ uri }} style={styles.fotoWahlBild} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
       )}
 
       {artikel && !kannAnprobieren && (
@@ -282,6 +299,9 @@ const styles = StyleSheet.create({
   },
   ladeText: { color: farben.weiss, fontSize: 14, fontWeight: '600', marginTop: 10, textAlign: 'center', paddingHorizontal: 20 },
   fotoText: { fontSize: 15, color: farben.bordeaux, fontWeight: '600' },
+  fotoWahl: { padding: 3, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
+  fotoWahlAktiv: { borderColor: farben.bordeaux },
+  fotoWahlBild: { width: 66, height: 88, borderRadius: 9, backgroundColor: farben.flaeche },
   wahl: { width: 100, padding: 6, gap: 4, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent' },
   wahlAktiv: { borderColor: farben.bordeaux, backgroundColor: farben.weiss },
   wahlText: { fontSize: 12, color: farben.text },

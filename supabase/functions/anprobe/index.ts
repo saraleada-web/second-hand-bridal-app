@@ -79,10 +79,12 @@ async function bearbeiten(req: Request): Promise<Response> {
 
     let artikelId = '';
     let foto = '';
+    let fotoNr = 0;
     try {
       const body = await req.json();
       artikelId = String(body.artikelId ?? '');
       foto = String(body.foto ?? '');
+      fotoNr = Number.isInteger(body.fotoNr) ? body.fotoNr : 0;
     } catch {
       return antwort(400, { fehler: 'anfrage' });
     }
@@ -93,7 +95,8 @@ async function bearbeiten(req: Request): Promise<Response> {
     // Artikel prüfen: muss eine echte Anzeige mit Foto sein, keine Unterwäsche/Lingerie
     const { data: artikel, error: artikelFehler } = await admin.from('artikel').select('id, fotos, details').eq('id', artikelId).maybeSingle();
     if (artikelFehler) log('artikel', artikelFehler.message);
-    const produktFoto: string | undefined = artikel?.fotos?.[0];
+    // Welches Artikelfoto? Nur Fotos dieser Anzeige, gewählt über die Nummer (0 = Titelbild)
+    const produktFoto: string | undefined = artikel?.fotos?.[fotoNr >= 0 ? fotoNr : 0];
     if (!artikel || !produktFoto) return antwort(400, { fehler: 'kein_artikelfoto' });
     if (artikel.details?.schmuck?.art === 'Brautunterwäsche & Lingerie') return antwort(400, { fehler: 'nicht_erlaubt' });
 
