@@ -14,6 +14,14 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const FASHN = 'https://api.fashn.ai/v1';
 const MAX_FOTO_ZEICHEN = 8_000_000; // ca. 6 MB als Base64
+const MAX_TEILE = 4; // Look kombinieren: höchstens 4 Teile in einer Anprobe (kostet trotzdem nur 1 Anprobe)
+const TEIL_NAME: Record<string, string> = {
+  Brautkleid: 'wedding dress',
+  Brautschuhe: 'bridal shoes',
+  Schleier: 'bridal veil',
+  Schmuck: 'bridal jewelry',
+  Accessoires: 'bridal accessory',
+};
 const WARTEN_MS = 2000;
 const MAX_WARTEN_MS = 120_000; // danach Abbruch mit Rückbuchung (die App wartet etwas länger)
 
@@ -77,28 +85,51 @@ async function bearbeiten(req: Request): Promise<Response> {
       return antwort(401, { fehler: 'nicht_angemeldet' });
     }
 
-    let artikelId = '';
+    // Ein Teil: { artikelId, fotoNr }. Look (2–4 Teile): { teile: [{ artikelId, fotoNr }], produkt: Collage }
+    let teile: { artikelId: string; fotoNr: number }[] = [];
     let foto = '';
-    let fotoNr = 0;
+    let collage = '';
     try {
       const body = await req.json();
-      artikelId = String(body.artikelId ?? '');
       foto = String(body.foto ?? '');
-      fotoNr = Number.isInteger(body.fotoNr) ? body.fotoNr : 0;
+      collage = String(body.produkt ?? '');
+      const roh = Array.isArray(body.teile) ? body.teile : [{ artikelId: body.artikelId, fotoNr: body.fotoNr }];
+      teile = roh.map((t: { artikelId?: unknown; fotoNr?: unknown }) => ({
+        artikelId: String(t?.artikelId ?? ''),
+        fotoNr: Number.isInteger(t?.fotoNr) && (t.fotoNr as number) >= 0 ? (t.fotoNr as number) : 0,
+      }));
     } catch {
+      return antwort(400, { fehler: 'anfrage' });
+    }
+    if (teile.length < 1 || teile.length > MAX_TEILE || new Set(teile.map((t) => t.artikelId)).size !== teile.length) {
       return antwort(400, { fehler: 'anfrage' });
     }
     if (!/^data:image\/(jpeg|png);base64,/.test(foto) || foto.length > MAX_FOTO_ZEICHEN) {
       return antwort(400, { fehler: 'foto' });
     }
+    if (teile.length > 1 && (!/^data:image\/(jpeg|png);base64,/.test(collage) || collage.length > MAX_FOTO_ZEICHEN)) {
+      return antwort(400, { fehler: 'foto' });
+    }
 
-    // Artikel prüfen: muss eine echte Anzeige mit Foto sein, keine Unterwäsche/Lingerie
-    const { data: artikel, error: artikelFehler } = await admin.from('artikel').select('id, fotos, details').eq('id', artikelId).maybeSingle();
+    // Jeden Artikel prüfen: echte Anzeige, das gewählte Foto gehört zu ihr, keine Unterwäsche/Lingerie
+    const { data: zeilen, error: artikelFehler } = await admin.from('artikel').select('id, kategorie, fotos, details').in('id', teile.map((t) => t.artikelId));
     if (artikelFehler) log('artikel', artikelFehler.message);
-    // Welches Artikelfoto? Nur Fotos dieser Anzeige, gewählt über die Nummer (0 = Titelbild)
-    const produktFoto: string | undefined = artikel?.fotos?.[fotoNr >= 0 ? fotoNr : 0];
-    if (!artikel || !produktFoto) return antwort(400, { fehler: 'kein_artikelfoto' });
-    if (artikel.details?.schmuck?.art === 'Brautunterwäsche & Lingerie') return antwort(400, { fehler: 'nicht_erlaubt' });
+    const arten: string[] = [];
+    let produktFoto = '';
+    for (const t of teile) {
+      const a = zeilen?.find((z) => z.id === t.artikelId);
+      const bild: string | undefined = a?.fotos?.[t.fotoNr];
+      if (!a || !bild) return antwort(400, { fehler: 'kein_artikelfoto' });
+      if (a.details?.schmuck?.art === 'Brautunterwäsche & Lingerie') return antwort(400, { fehler: 'nicht_erlaubt' });
+      arten.push(TEIL_NAME[a.kategorie] ?? 'accessory');
+      if (!produktFoto) produktFoto = bild;
+    }
+    // Bei einem Look schickt die App die Collage aus genau diesen Artikelfotos mit
+    if (teile.length > 1) produktFoto = collage;
+    const artikelId = teile[0].artikelId;
+    const hinweis = teile.length > 1
+      ? `Complete bridal look: wear all items shown in the product image together as one outfit (${arten.join(', ')}).`
+      : '';
 
     // Keine Tagesgrenze: Wer Anproben hat, kann sie alle nutzen. Die einzige Grenze ist das Guthaben,
     // und das kann nur der Server ändern (siehe 04_anprobe.sql).
@@ -135,6 +166,7 @@ async function bearbeiten(req: Request): Promise<Response> {
             resolution: '1k',
             generation_mode: 'balanced',
             num_images: 1,
+            ...(hinweis ? { prompt: hinweis } : {}),
             output_format: 'jpeg',
             return_base64: true,
           },

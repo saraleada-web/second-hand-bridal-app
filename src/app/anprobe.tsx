@@ -4,9 +4,12 @@
 // Anzeigen mit Foto. Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { captureRef } from 'react-native-view-shot';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { anprobenGuthabenLaden, anprobieren } from '../anprobeDienst';
+
+const MAX_LOOK = 4; // Look kombinieren: bis zu 4 Teile, kostet trotzdem nur 1 Anprobe
 import { useKonto } from '../konto';
 import { useAppZustand } from '../appZustand';
 import { ArtikelMini } from '../components/ArtikelMini';
@@ -50,8 +53,13 @@ export default function Anprobe() {
   const { artikel: vorauswahl } = useLocalSearchParams<{ artikel?: string }>();
   const [foto, setFoto] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string | null>(vorauswahl ?? null);
-  // Welches Foto des Artikels soll anprobiert werden? (0 = Titelbild)
-  const [fotoNr, setFotoNr] = useState(0);
+  // Welches Foto je Artikel soll anprobiert werden? (0 = Titelbild)
+  const [fotoNrJe, setFotoNrJe] = useState<Record<string, number>>({});
+  // Look kombinieren: mehrere Teile (Kleid, Schuhe, Schmuck ...) in einer Anprobe
+  const [lookModus, setLookModus] = useState(false);
+  const [look, setLook] = useState<string[]>(vorauswahl ? [vorauswahl] : []);
+  const collageRef = useRef<ComponentRef<typeof View>>(null);
+  const [geladen, setGeladen] = useState<Record<string, boolean>>({});
 
   // Zum Anprobieren: nur die engere Auswahl und die Favoriten (ohne Unterwäsche)
   const zuArtikeln = (ids: string[]) =>
@@ -65,7 +73,23 @@ export default function Anprobe() {
   // Auch ein vorausgewählter Artikel (aus der Artikelseite oder einem Ordner) soll erscheinen
   const extra = vorauswahl && ![...engere, ...favs].some((a) => a.id === vorauswahl) ? zuArtikeln([vorauswahl]) : [];
   if (extra.length) gruppen.unshift({ titel: 'Ausgewählt', liste: extra });
-  const artikel = [...engere, ...favs, ...extra].find((a) => a.id === gewaehlt);
+  const alleWahl = [...engere, ...favs, ...extra];
+  const artikel = alleWahl.find((a) => a.id === gewaehlt);
+  // Die Teile, die anprobiert werden
+  const teile: Artikel[] = lookModus
+    ? look.map((id) => alleWahl.find((a) => a.id === id)).filter((a): a is Artikel => !!a)
+    : artikel ? [artikel] : [];
+  const fotoVon = (a: Artikel) => a.fotos?.[fotoNrJe[a.id] ?? 0] ?? a.fotos?.[0];
+
+  function antippen(a: Artikel) {
+    setGewaehlt(a.id);
+    setErgebnisBild(null);
+    setMeldung(null);
+    if (!lookModus) return;
+    if (look.includes(a.id)) setLook(look.filter((id) => id !== a.id));
+    else if (look.length >= MAX_LOOK) Alert.alert('Höchstens 4 Teile', 'Für einen Look kannst du bis zu 4 Teile kombinieren.');
+    else setLook([...look, a.id]);
+  }
 
   const fotoWaehlen = () =>
     Alert.alert('Foto von dir', 'Am besten ein Foto von vorne, auf dem du von Kopf bis Fuß zu sehen bist, bei gutem Licht. Das ganze Foto wird verwendet, nichts wird abgeschnitten.', [
@@ -111,14 +135,35 @@ export default function Anprobe() {
     return <View style={[styles.inhalt, { flex: 1, justifyContent: 'center' }]}><ActivityIndicator color={farben.bordeaux} /></View>;
   }
 
-  const kannAnprobieren = !!artikel && artikel.echt === true && (artikel.fotos?.length ?? 0) > 0;
+  const echtMitFoto = (a: Artikel) => a.echt === true && (a.fotos?.length ?? 0) > 0;
+  const kannAnprobieren = teile.length >= (lookModus ? 2 : 1) && teile.every(echtMitFoto);
+  const ohneFoto = teile.find((a) => !echtMitFoto(a));
+
+  /** Collage aus allen Artikelfotos (FASHN braucht den ganzen Look auf einem Bild) */
+  async function collageMachen(): Promise<string> {
+    const uris = teile.map((a) => fotoVon(a)!);
+    for (let i = 0; i < 50 && !uris.every((u) => geladen[u]); i++) await new Promise((r) => setTimeout(r, 100));
+    return captureRef(collageRef, { format: 'jpg', quality: 0.9, result: 'data-uri', width: 900, height: 1200 });
+  }
 
   async function los() {
-    if (!foto || !artikel) return;
+    if (!foto || !kannAnprobieren) return;
     if (anprobenGuthaben === 0) { setPaketeOffen(true); return; }
     setLaeuft(true);
     setMeldung(null);
-    const r = await anprobieren(artikel.id, foto, fotoNr);
+    setTechnik(null);
+    let collage: string | undefined;
+    if (teile.length > 1) {
+      try {
+        collage = await collageMachen();
+      } catch (e) {
+        setLaeuft(false);
+        setMeldung('Die Fotos für deinen Look konnten nicht vorbereitet werden. Bitte probier es noch einmal.');
+        setTechnik(e instanceof Error ? e.message : String(e));
+        return;
+      }
+    }
+    const r = await anprobieren(teile.map((a) => ({ artikelId: a.id, fotoNr: fotoNrJe[a.id] ?? 0 })), foto, collage);
     setLaeuft(false);
     if (r.ok) {
       setErgebnisBild(r.bild);
@@ -197,6 +242,22 @@ export default function Anprobe() {
       </Pressable>
 
       <Text style={styles.schritt}>2. Was möchtest du anprobieren?</Text>
+      <View style={styles.modusZeile}>
+        <Pressable onPress={() => { setLookModus(false); setErgebnisBild(null); }} style={[styles.modus, !lookModus && styles.modusAktiv]}>
+          <Text style={[styles.modusText, !lookModus && styles.modusTextAktiv]}>Ein Teil</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => { setLookModus(true); setErgebnisBild(null); if (look.length === 0 && gewaehlt) setLook([gewaehlt]); }}
+          style={[styles.modus, lookModus && styles.modusAktiv]}
+        >
+          <Text style={[styles.modusText, lookModus && styles.modusTextAktiv]}>✨ Look kombinieren</Text>
+        </Pressable>
+      </View>
+      {lookModus && (
+        <Text style={styles.klein}>
+          Wähle 2 bis {MAX_LOOK} Teile, zum Beispiel Kleid, Schuhe und Schmuck. Der ganze Look kostet nur eine Anprobe. Gewählt: {look.length} von {MAX_LOOK}.
+        </Text>
+      )}
       {gruppen.length === 0 ? (
         <View style={styles.leer}>
           <Text style={styles.text}>Speichere zuerst Lieblingsstücke mit dem Herz oder lege sie in deine engere Auswahl. Dann kannst du sie hier anprobieren.</Text>
@@ -210,7 +271,8 @@ export default function Anprobe() {
             <Text style={styles.gruppe}>{g.titel}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
               {g.liste.map((a) => (
-                <Pressable key={a.id} onPress={() => { setGewaehlt(a.id); setFotoNr(0); setErgebnisBild(null); setMeldung(null); }} style={[styles.wahl, gewaehlt === a.id && styles.wahlAktiv]}>
+                <Pressable key={a.id} onPress={() => antippen(a)} style={[styles.wahl, (lookModus ? look.includes(a.id) : gewaehlt === a.id) && styles.wahlAktiv]}>
+                  {lookModus && look.includes(a.id) && <Text style={styles.lookNr}>{look.indexOf(a.id) + 1}</Text>}
                   <ArtikelMini artikel={a} groesse={88} rund={10} />
                   <Text style={styles.wahlText} numberOfLines={1}>{a.titel}</Text>
                 </Pressable>
@@ -221,13 +283,13 @@ export default function Anprobe() {
       )}
 
       {/* Hat der Artikel mehrere Fotos, wählt die Käuferin selbst, welches anprobiert wird */}
-      {artikel && kannAnprobieren && (artikel.fotos?.length ?? 0) > 1 && (
+      {artikel && echtMitFoto(artikel) && (artikel.fotos?.length ?? 0) > 1 && (!lookModus || look.includes(artikel.id)) && (
         <View style={{ gap: 6 }}>
-          <Text style={styles.gruppe}>Welches Foto vom Artikel?</Text>
+          <Text style={styles.gruppe}>Welches Foto von „{artikel.titel}“?</Text>
           <Text style={styles.klein}>Am besten eines, auf dem das ganze Teil von vorne zu sehen ist.</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {artikel.fotos!.map((uri, i) => (
-              <Pressable key={uri + i} onPress={() => { setFotoNr(i); setErgebnisBild(null); }} style={[styles.fotoWahl, fotoNr === i && styles.fotoWahlAktiv]}>
+              <Pressable key={uri + i} onPress={() => { setFotoNrJe({ ...fotoNrJe, [artikel.id]: i }); setErgebnisBild(null); }} style={[styles.fotoWahl, (fotoNrJe[artikel.id] ?? 0) === i && styles.fotoWahlAktiv]}>
                 <Image source={{ uri }} style={styles.fotoWahlBild} />
               </Pressable>
             ))}
@@ -235,9 +297,26 @@ export default function Anprobe() {
         </View>
       )}
 
-      {artikel && !kannAnprobieren && (
+      {ohneFoto && (
         <View style={styles.hinweis}>
-          <Text style={styles.text}>Dieser Artikel ist ein Beispiel ohne echtes Foto. Die virtuelle Anprobe funktioniert mit echten Anzeigen, die Fotos haben.</Text>
+          <Text style={styles.text}>„{ohneFoto.titel}“ ist ein Beispiel ohne echtes Foto. Die virtuelle Anprobe funktioniert mit echten Anzeigen, die Fotos haben.</Text>
+        </View>
+      )}
+
+      {/* Collage für „Look kombinieren“: alle gewählten Artikelfotos auf einem Bild (geht so an die KI) */}
+      {lookModus && teile.length > 1 && teile.every(echtMitFoto) && (
+        <View style={{ alignItems: 'center', gap: 6 }}>
+        <Text style={styles.gruppe}>Dein Look</Text>
+        <View ref={collageRef} collapsable={false} style={styles.collage} pointerEvents="none">
+          {teile.map((a) => {
+            const uri = fotoVon(a)!;
+            return (
+              <View key={a.id} style={teile.length === 2 ? styles.collageHalb : styles.collageViertel}>
+                <Image source={{ uri }} style={styles.voll} resizeMode="contain" onLoadEnd={() => setGeladen((g) => ({ ...g, [uri]: true }))} />
+              </View>
+            );
+          })}
+        </View>
         </View>
       )}
 
@@ -247,7 +326,7 @@ export default function Anprobe() {
         disabled={!foto || !kannAnprobieren || laeuft}
         onPress={los}
       >
-        <Text style={styles.knopfText}>{laeuft ? 'Wird angeprobiert …' : ergebnisBild ? '✨ Noch einmal anprobieren' : '✨ Anprobieren'}</Text>
+        <Text style={styles.knopfText}>{laeuft ? 'Wird angeprobiert …' : ergebnisBild ? '✨ Noch einmal anprobieren' : lookModus ? '✨ Look anprobieren' : '✨ Anprobieren'}</Text>
       </Pressable>
 
       {ergebnisBild && (
@@ -299,6 +378,18 @@ const styles = StyleSheet.create({
   },
   ladeText: { color: farben.weiss, fontSize: 14, fontWeight: '600', marginTop: 10, textAlign: 'center', paddingHorizontal: 20 },
   fotoText: { fontSize: 15, color: farben.bordeaux, fontWeight: '600' },
+  modusZeile: { flexDirection: 'row', backgroundColor: farben.flaeche, borderRadius: 14, padding: 4 },
+  modus: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  modusAktiv: { backgroundColor: farben.weiss },
+  modusText: { fontSize: 14, color: farben.grau, fontWeight: '600' },
+  modusTextAktiv: { color: farben.bordeaux },
+  lookNr: {
+    position: 'absolute', top: 2, right: 2, zIndex: 2, width: 22, height: 22, borderRadius: 11, overflow: 'hidden',
+    backgroundColor: farben.bordeaux, color: farben.weiss, fontSize: 12, fontWeight: '700', textAlign: 'center', lineHeight: 22,
+  },
+  collage: { width: 240, height: 320, borderRadius: 4, borderWidth: 1, borderColor: farben.linie, backgroundColor: '#FFFFFF', flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' },
+  collageHalb: { width: '50%', height: '100%' },
+  collageViertel: { width: '50%', height: '50%' },
   fotoWahl: { padding: 3, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
   fotoWahlAktiv: { borderColor: farben.bordeaux },
   fotoWahlBild: { width: 66, height: 88, borderRadius: 9, backgroundColor: farben.flaeche },

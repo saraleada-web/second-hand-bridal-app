@@ -39,11 +39,17 @@ async function fotoVorbereiten(uri: string): Promise<string> {
   return `data:image/jpeg;base64,${ergebnis.base64}`;
 }
 
-export async function anprobieren(artikelId: string, fotoUri: string, fotoNr = 0): Promise<AnprobeErgebnis> {
+export type AnprobeTeil = { artikelId: string; fotoNr: number };
+
+/**
+ * Eine Anprobe starten. Ein Teil: teile hat 1 Eintrag. Look kombinieren: 2–4 Teile plus die Collage
+ * (ein Bild mit allen Artikelfotos), denn FASHN braucht den ganzen Look auf einem Bild. Kostet immer 1 Anprobe.
+ */
+export async function anprobieren(teile: AnprobeTeil[], fotoUri: string, collage?: string): Promise<AnprobeErgebnis> {
   try {
     const foto = await fotoVorbereiten(fotoUri);
     // Der Server bricht nach 2 Minuten selbst ab und bucht zurück; die App wartet etwas länger
-    const aufruf = supabase.functions.invoke('anprobe', { body: { artikelId, foto, fotoNr } });
+    const aufruf = supabase.functions.invoke('anprobe', { body: { teile, foto, ...(collage ? { produkt: collage } : {}) } });
     const zuLange = new Promise<'zu_lange'>((r) => setTimeout(() => r('zu_lange'), 150_000));
     const erg = await Promise.race([aufruf, zuLange]);
     if (erg === 'zu_lange') {
