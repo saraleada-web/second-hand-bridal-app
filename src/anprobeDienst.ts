@@ -19,7 +19,6 @@ const MELDUNGEN: Record<string, string> = {
   kein_guthaben: 'Deine Anproben sind aufgebraucht. Hol dir ein neues Paket.',
   kein_artikelfoto: 'Dieser Artikel hat noch kein Foto, deshalb geht die Anprobe hier nicht.',
   nicht_erlaubt: 'Diesen Artikel kann man nicht virtuell anprobieren.',
-  tagesgrenze: 'Für heute hast du die Höchstzahl an Anproben erreicht. Morgen geht es weiter.',
   moderation: 'Dieses Foto können wir leider nicht verwenden. Bitte nimm ein Foto, auf dem du ganz normal angezogen bist.',
   foto: 'Mit diesem Foto hat es nicht geklappt. Bitte probier ein anderes.',
   nicht_angemeldet: 'Bitte melde dich an, um die virtuelle Anprobe zu nutzen.',

@@ -13,7 +13,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const FASHN = 'https://api.fashn.ai/v1';
-const MAX_PRO_TAG = 20; // Sicherheitsgrenze pro Konto und 24 Stunden
 const MAX_FOTO_ZEICHEN = 8_000_000; // ca. 6 MB als Base64
 const WARTEN_MS = 2000;
 const MAX_WARTEN_MS = 120_000; // danach Abbruch mit Rückbuchung (die App wartet etwas länger)
@@ -98,11 +97,8 @@ async function bearbeiten(req: Request): Promise<Response> {
     if (!artikel || !produktFoto) return antwort(400, { fehler: 'kein_artikelfoto' });
     if (artikel.details?.schmuck?.art === 'Brautunterwäsche & Lingerie') return antwort(400, { fehler: 'nicht_erlaubt' });
 
-    // Tagesgrenze
-    const seit = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count } = await admin.from('anproben').select('id', { count: 'exact', head: true }).eq('nutzerin_id', uid).gte('erstellt_am', seit);
-    if ((count ?? 0) >= MAX_PRO_TAG) return antwort(429, { fehler: 'tagesgrenze' });
-
+    // Keine Tagesgrenze: Wer Anproben hat, kann sie alle nutzen. Die einzige Grenze ist das Guthaben,
+    // und das kann nur der Server ändern (siehe 04_anprobe.sql).
     // Eine Anprobe abbuchen
     const { data: rest, error: abbuchFehler } = await admin.rpc('anprobe_abbuchen', { uid });
     if (abbuchFehler) {
