@@ -94,9 +94,9 @@ export default function Profil() {
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={styles.anprobeTitel}>Virtuelle Anprobe</Text>
-              <Text style={styles.premiumEtikett}>PREMIUM</Text>
+              <Text style={styles.premiumEtikett}>PREMIUM & GOLD</Text>
             </View>
-            <Text style={styles.grau}>Probiere Kleider und Accessoires auf einem Foto von dir an.</Text>
+            <Text style={styles.grau}>Probiere Kleider, Schuhe und Schmuck auf einem Foto von dir an.</Text>
           </View>
           <Text style={styles.pfeil}>›</Text>
         </Pressable>

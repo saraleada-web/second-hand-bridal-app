@@ -17,9 +17,10 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben, personBlockieren } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben, personBlockieren, premium } = useAppZustand();
   const [meldenOffen, setMeldenOffen] = useState(false);
   const [premiumOffen, setPremiumOffen] = useState(false);
+  const [anprobePakete, setAnprobePakete] = useState(false);
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const [mappenOffen, setMappenOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
@@ -82,6 +83,15 @@ export default function ArtikelDetail() {
             {a.verkaeuferin !== 'Ich' && (
               <Pressable style={styles.mappeKnopf} onPress={() => setMappenOffen(true)}>
                 <Text style={styles.mappeKnopfText}>＋ Zu Mappe hinzufügen</Text>
+              </Pressable>
+            )}
+            {/* Virtuelle Anprobe: bei allem außer Unterwäsche & Lingerie. Ohne Paket erst die Pakete zeigen. */}
+            {a.verkaeuferin !== 'Ich' && a.schmuck?.art !== 'Brautunterwäsche & Lingerie' && (
+              <Pressable
+                style={[styles.mappeKnopf, styles.anprobeKnopf]}
+                onPress={() => (premium ? router.push({ pathname: '/anprobe', params: { artikel: a.id } }) : setAnprobePakete(true))}
+              >
+                <Text style={[styles.mappeKnopfText, { color: farben.weiss }]}>✨ Virtuell anprobieren</Text>
               </Pressable>
             )}
             <View style={styles.tags}>
@@ -302,6 +312,7 @@ export default function ArtikelDetail() {
       <MappenAuswahl artikelId={a.id} sichtbar={mappenOffen} schliessen={() => setMappenOffen(false)} />
       <MeldenFenster sichtbar={meldenOffen} schliessen={() => setMeldenOffen(false)} titel="Anzeige melden" artikelId={a.echt ? a.id : undefined} personId={a.verkaeuferinId} />
       <PremiumFenster sichtbar={premiumOffen} schliessen={() => setPremiumOffen(false)} grund="nachricht" />
+      <PremiumFenster sichtbar={anprobePakete} schliessen={() => setAnprobePakete(false)} grund="anprobe" />
       <PreisVorschlag
         artikel={a}
         sichtbar={vorschlagOffen}
@@ -388,6 +399,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
     borderWidth: 1, borderColor: farben.bordeaux, marginTop: 2,
   },
+  anprobeKnopf: { backgroundColor: farben.bordeaux },
   mappeKnopfText: { color: farben.bordeaux, fontSize: 13, fontWeight: '600' },
   knopfText: { color: farben.weiss, fontSize: 15, fontWeight: '600' },
 });

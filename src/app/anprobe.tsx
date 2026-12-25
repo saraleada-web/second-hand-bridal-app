@@ -40,9 +40,9 @@ export default function Anprobe() {
     { titel: 'Engere Auswahl', liste: engere },
     { titel: 'Favoriten', liste: favs },
   ].filter((g) => g.liste.length > 0);
-  // Auch ein vorausgewählter Artikel aus einem anderen Ordner soll erscheinen
+  // Auch ein vorausgewählter Artikel (aus der Artikelseite oder einem Ordner) soll erscheinen
   const extra = vorauswahl && ![...engere, ...favs].some((a) => a.id === vorauswahl) ? zuArtikeln([vorauswahl]) : [];
-  if (extra.length) gruppen.unshift({ titel: 'Aus deinem Ordner', liste: extra });
+  if (extra.length) gruppen.unshift({ titel: 'Ausgewählt', liste: extra });
   const artikel = [...engere, ...favs, ...extra].find((a) => a.id === gewaehlt);
 
   const fotoWaehlen = () =>
