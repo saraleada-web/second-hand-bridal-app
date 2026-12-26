@@ -112,6 +112,7 @@ function Inhalt() {
         <Stack.Screen name="filter" options={{ title: 'Filter', presentation: 'modal' }} />
         <Stack.Screen name="umkreis" options={{ title: 'Umkreis', presentation: 'modal' }} />
         <Stack.Screen name="artikel/[id]" options={{ title: '' }} />
+        <Stack.Screen name="bearbeiten/[id]" options={{ title: 'Anzeige bearbeiten' }} />
         <Stack.Screen name="set/[id]" options={{ title: 'Set', headerTintColor: farben.bordeaux }} />
         <Stack.Screen name="mappe/[id]" options={{ title: 'Mappe' }} />
         <Stack.Screen name="anprobe" options={{ title: 'Virtuelle Anprobe' }} />

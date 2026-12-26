@@ -3,7 +3,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState } from 'react-native';
-import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern, boostSpeichern } from './anzeigen';
+import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern, boostSpeichern, anzeigeAktualisieren, anzeigeLoeschen } from './anzeigen';
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
 import { standortHolen } from './standort';
@@ -210,6 +210,10 @@ type AppZustand = {
   gefilterteArtikel: Artikel[];
   /** Neue Anzeige einstellen. Mit Konto wird sie in Supabase gespeichert. Gibt eine Fehlermeldung oder null zurück. */
   artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Eigene Anzeige ändern. Gibt eine Fehlermeldung zurück oder null. */
+  artikelAendern: (id: string, a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Eigene Anzeige löschen. Gibt eine Fehlermeldung zurück oder null. */
+  artikelLoeschen: (id: string) => Promise<string | null>;
   /** Echte Anzeigen neu aus Supabase laden (z. B. beim Herunterziehen) */
   anzeigenNeuLaden: () => Promise<void>;
   /** true, solange Anzeigen geladen werden */
@@ -578,6 +582,26 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
         // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
+        return null;
+      },
+      artikelAendern: async (id, a) => {
+        const vorher = alleArtikel.find((x) => x.id === id);
+        if (!vorher) return 'Die Anzeige wurde nicht gefunden.';
+        if (vorher.echt && meineId) {
+          const fehler = await anzeigeAktualisieren(id, a, vorher, meineId);
+          if (!fehler) await anzeigenNeuLaden();
+          return fehler;
+        }
+        setAlleArtikel((alt) => alt.map((x) => (x.id === id ? { ...x, ...a, id } : x)));
+        return null;
+      },
+      artikelLoeschen: async (id) => {
+        const vorher = alleArtikel.find((x) => x.id === id);
+        if (vorher?.echt && meineId) {
+          const fehler = await anzeigeLoeschen(id, meineId);
+          if (fehler) return fehler;
+        }
+        setAlleArtikel((alt) => alt.filter((x) => x.id !== id));
         return null;
       },
       favoriten,

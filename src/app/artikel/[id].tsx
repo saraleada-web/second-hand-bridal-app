@@ -302,6 +302,9 @@ export default function ArtikelDetail() {
           <Text style={[styles.grau, { textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Verkauft. Nur du siehst diese Anzeige noch.' : a.status === 'reserviert' ? 'Diese Anzeige ist reserviert.' : 'Das ist deine eigene Anzeige.'}
           </Text>
+          <Pressable style={styles.reservieren} onPress={() => router.push(`/bearbeiten/${a.id}`)}>
+            <Text style={styles.reservierenText}>Anzeige bearbeiten oder löschen</Text>
+          </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {a.status === 'reserviert' && (
               <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => artikelStatusSetzen(a.id, 'verfuegbar')}>

@@ -1,6 +1,7 @@
-// Artikel einstellen: das Formular für Verkäuferinnen.
+// Artikel einstellen: das Formular für Verkäuferinnen. Dasselbe Formular dient zum Bearbeiten einer eigenen Anzeige
+// (Seite bearbeiten/[id]), dann mit allen Angaben vorausgefüllt.
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppZustand } from '../../appZustand';
@@ -26,7 +27,13 @@ import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme'
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
 export default function Verkaufen() {
-  const { artikelHinzufuegen, eigeneMarken, standort } = useAppZustand();
+  return <AnzeigeFormular />;
+}
+
+/** bearbeitenId gesetzt: eigene Anzeige bearbeiten statt neu einstellen */
+export function AnzeigeFormular({ bearbeitenId }: { bearbeitenId?: string }) {
+  const { artikelHinzufuegen, artikelAendern, artikelLoeschen, alleArtikel, eigeneMarken, standort } = useAppZustand();
+  const bearbeiten = bearbeitenId ? alleArtikel.find((a) => a.id === bearbeitenId && a.verkaeuferin === 'Ich') : undefined;
   const { session, setGast } = useKonto();
   // Wo kann man den Artikel ansehen/anprobieren? (Stadt, keine genaue Adresse)
   // Vorschlag: die Stadt aus unserer Liste, die dem eigenen Standort am nächsten liegt
@@ -90,6 +97,46 @@ export default function Verkaufen() {
   const mitAnprobeVorOrt = !(kategorie === 'Accessoires' && schmuck.art === 'Brautunterwäsche & Lingerie');
   const summe = material.reduce((s, m) => s + (Number(m.anteil) || 0), 0);
 
+  // Beim Bearbeiten: einmal alle Felder mit den gespeicherten Angaben füllen
+  const vorausgefuellt = useRef(false);
+  useEffect(() => {
+    if (!bearbeiten || vorausgefuellt.current) return;
+    vorausgefuellt.current = true;
+    const a = bearbeiten;
+    const text = (z?: number | null) => (z ? String(z) : '');
+    setKategorie(a.kategorie);
+    setTitel(a.titel);
+    setMarke(a.marke);
+    setDeGroesse(a.deGroesse);
+    setPreis(String(a.preis));
+    setZustand(a.zustand);
+    setGereinigt(a.gereinigt ?? null);
+    setKollektion(text(a.kollektion));
+    setBeschreibung(a.beschreibung ?? '');
+    setFotos(a.fotos ?? []);
+    setHintergruende((a.fotoHintergruende ?? {}) as Record<string, Hintergrund>);
+    setAnprobeVorOrt(!!a.anprobeVorOrt);
+    setFarbton(a.farbton ?? null);
+    if (a.kleid) {
+      setUmfang(a.kleid.umfang);
+      setSchnitt(a.kleid.schnitt);
+      setStile(a.kleid.stile ?? []);
+      setExtras(a.kleid.extras ?? []);
+    }
+    if (a.setTeile) setSetTeile(a.setTeile);
+    if (a.masse) setMasse({ brust: text(a.masse.brust), taille: text(a.masse.taille), huefte: text(a.masse.huefte), laenge: text(a.masse.laenge) });
+    if (a.schuh) setSchuh(a.schuh);
+    if (a.schmuck) setSchmuck(a.schmuck);
+    if (a.schleier) {
+      setSchleier(a.schleier);
+      setSchleierCm(text(a.schleier.laengeCm));
+    }
+    const freieMaterialien = (a.material ?? []).filter((m) => m.anteil > 0);
+    if (freieMaterialien.length) setMaterial(freieMaterialien.map((m) => ({ name: m.name, anteil: String(m.anteil) })));
+    setOrt(ALLE_ORTE.find((o) => o.name === a.ort) ?? (a.breite !== undefined && a.laenge !== undefined ? { name: a.ort, breite: a.breite, laenge: a.laenge } : null));
+    setOrtAngefasst(true);
+  }, [bearbeiten]);
+
   async function einstellen() {
     const fehler: string[] = [];
     // Pflichtfelder für alle Kategorien: Marke, Größe (wo es eine gibt), Stil, Farbe, Zustand,
@@ -143,7 +190,7 @@ export default function Verkaufen() {
     setVersucht(false);
     const zahl = (t: string) => Number(t) || 0;
     setSpeichert(true);
-    const fehlerBeimSpeichern = await artikelHinzufuegen({
+    const daten = {
       kategorie,
       titel: titel.trim(),
       marke: marke.trim(),
@@ -182,9 +229,19 @@ export default function Verkaufen() {
       verkaeuferin: 'Ich',
       fotos,
       fotoHintergruende: hintergruende,
-      boostBis: booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
-      bildFarbe: FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
-    });
+      boostBis: bearbeiten ? bearbeiten.boostBis : booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
+      bildFarbe: bearbeiten?.bildFarbe ?? FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
+    };
+    if (bearbeiten) {
+      // Änderungen speichern: Status, Herzen und Boost bleiben, wie sie sind
+      const f = await artikelAendern(bearbeiten.id, { ...daten, status: bearbeiten.status });
+      setSpeichert(false);
+      if (f) return Alert.alert('Das hat leider nicht geklappt', f);
+      Alert.alert('Gespeichert', 'Deine Änderungen sind jetzt für alle zu sehen.');
+      router.back();
+      return;
+    }
+    const fehlerBeimSpeichern = await artikelHinzufuegen(daten);
     setSpeichert(false);
     if (fehlerBeimSpeichern) {
       Alert.alert('Das hat leider nicht geklappt', fehlerBeimSpeichern);
@@ -224,6 +281,14 @@ export default function Verkaufen() {
   );
 
   // Verkaufen nur mit Konto: freundlich zur Anmeldung einladen
+  if (bearbeitenId && !bearbeiten) {
+    return (
+      <View style={styles.anmeldenBox}>
+        <Text style={styles.anmeldenText}>Diese Anzeige gibt es nicht mehr.</Text>
+      </View>
+    );
+  }
+
   if (!session) {
     return (
       <SafeAreaView style={styles.seite} edges={['top']}>
@@ -242,9 +307,9 @@ export default function Verkaufen() {
   }
 
   return (
-    <SafeAreaView style={styles.seite} edges={['top']}>
+    <SafeAreaView style={styles.seite} edges={bearbeiten ? [] : ['top']}>
       <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
-        <Text style={styles.ueberschrift}>Artikel einstellen</Text>
+        {!bearbeiten && <Text style={styles.ueberschrift}>Artikel einstellen</Text>}
         <Text style={styles.klein}>Felder mit * sind Pflicht.</Text>
 
         <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'} fehlt={rot(fotos.length === 0)}>
@@ -516,6 +581,7 @@ export default function Verkaufen() {
           <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
         </Feld>
 
+        {!bearbeiten && (
         <Pressable
           style={[styles.booster, booster && styles.boosterAktiv]}
           onPress={() => setBooster(!booster)}
@@ -532,6 +598,7 @@ export default function Verkaufen() {
             <View style={[styles.schalterKnopf, booster && { alignSelf: 'flex-end' }]} />
           </View>
         </Pressable>
+        )}
 
         {fehlerListe.length > 0 && (
           <View style={styles.fehler}>
@@ -543,12 +610,37 @@ export default function Verkaufen() {
           {speichert ? (
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <ActivityIndicator color={farben.weiss} />
-              <Text style={styles.knopfText}>Fotos werden hochgeladen …</Text>
+              <Text style={styles.knopfText}>{bearbeiten ? 'Wird gespeichert …' : 'Fotos werden hochgeladen …'}</Text>
             </View>
           ) : (
-            <Text style={styles.knopfText}>Artikel einstellen</Text>
+            <Text style={styles.knopfText}>{bearbeiten ? 'Änderungen speichern' : 'Artikel einstellen'}</Text>
           )}
         </Pressable>
+        {bearbeiten && (
+          <Pressable
+            style={styles.loeschen}
+            disabled={speichert}
+            onPress={() =>
+              Alert.alert('Anzeige wirklich löschen?', 'Die Anzeige und ihre Fotos werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.', [
+                { text: 'Abbrechen', style: 'cancel' },
+                {
+                  text: 'Löschen',
+                  style: 'destructive',
+                  onPress: async () => {
+                    setSpeichert(true);
+                    const f = await artikelLoeschen(bearbeiten.id);
+                    setSpeichert(false);
+                    if (f) return Alert.alert('Das hat leider nicht geklappt', f);
+                    router.dismissAll();
+                    router.navigate('/profil');
+                  },
+                },
+              ])
+            }
+          >
+            <Text style={styles.loeschenText}>Anzeige löschen</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -612,6 +704,8 @@ function Eingabe(props: { wert: string; aendern: (t: string) => void; platzhalte
 }
 
 const styles = StyleSheet.create({
+  loeschen: { alignItems: 'center', paddingVertical: 14 },
+  loeschenText: { color: farben.warnung, fontSize: 15, fontFamily: schrift.textMittel },
   anmeldenBox: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14, paddingBottom: PLATZ_FUER_LEISTE },
   anmeldenTitel: { fontFamily: schrift.titel, fontSize: 27, lineHeight: 32, color: farben.bordeaux, textAlign: 'center' },
   anmeldenText: { fontFamily: schrift.text, fontSize: 15, lineHeight: 22, color: farben.text, textAlign: 'center', marginBottom: 6 },
