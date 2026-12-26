@@ -16,6 +16,8 @@ import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
 import { ProfilbildFrage } from '../components/ProfilbildFrage';
 import { Rolle, Rollenwahl } from '../components/Rollenwahl';
+import { BildRechner } from '../fotosuche/BildRechner';
+import { EigeneFotosBeschreiben } from '../fotosuche/EigeneFotosBeschreiben';
 import { KontoProvider, useKonto } from '../konto';
 import { farben, schrift } from '../theme';
 
@@ -116,6 +118,7 @@ function Inhalt() {
         <Stack.Screen name="set/[id]" options={{ title: 'Set', headerTintColor: farben.bordeaux }} />
         <Stack.Screen name="mappe/[id]" options={{ title: 'Mappe' }} />
         <Stack.Screen name="anprobe" options={{ title: 'Virtuelle Anprobe' }} />
+        <Stack.Screen name="traumfinder" options={{ title: 'Traumfinder' }} />
         <Stack.Screen name="faq" options={{ title: 'Häufige Fragen' }} />
         <Stack.Screen name="support" options={{ title: 'Support' }} />
         <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
@@ -162,6 +165,9 @@ function Inhalt() {
       />
       {/* Danach (oder gleich beim Start) einmal nach dem Standort fragen */}
       <StandortStart bereit={!ablaufLaeuft && (!brauchtAblauf || ablaufGezeigt) && (!session || !!profil)} />
+      {/* Fotosuche: rechnet unsichtbar auf dem Handy */}
+      <BildRechner />
+      <EigeneFotosBeschreiben />
     </AppZustandProvider>
   );
 }
