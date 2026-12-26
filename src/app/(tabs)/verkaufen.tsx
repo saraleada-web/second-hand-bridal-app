@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppZustand } from '../../appZustand';
+import { istGeboostet, useAppZustand } from '../../appZustand';
 import { Chip } from '../../components/Chip';
 import { FotoAuswahl, Hintergrund } from '../../components/FotoAuswahl';
 import { MarkenAuswahl } from '../../components/MarkenAuswahl';
@@ -229,7 +229,7 @@ export function AnzeigeFormular({ bearbeitenId }: { bearbeitenId?: string }) {
       verkaeuferin: 'Ich',
       fotos,
       fotoHintergruende: hintergruende,
-      boostBis: bearbeiten ? bearbeiten.boostBis : booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
+      boostBis: bearbeiten && istGeboostet(bearbeiten) ? bearbeiten.boostBis : booster ? Date.now() + BOOSTER_TAGE * 24 * 60 * 60 * 1000 : undefined,
       bildFarbe: bearbeiten?.bildFarbe ?? FARBEN_FUER_BILD[Math.floor(Math.random() * FARBEN_FUER_BILD.length)],
     };
     if (bearbeiten) {
@@ -581,7 +581,16 @@ export function AnzeigeFormular({ bearbeitenId }: { bearbeitenId?: string }) {
           <Eingabe wert={preis} aendern={setPreis} platzhalter="z. B. 890" zahl />
         </Feld>
 
-        {!bearbeiten && (
+        {bearbeiten && istGeboostet(bearbeiten) ? (
+          <View style={[styles.booster, styles.boosterAktiv]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.boosterTitel}>🚀 Boost läuft</Text>
+              <Text style={styles.boosterText}>
+                Bis {new Date(bearbeiten.boostBis!).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} steht dein Artikel ganz oben bei den Käuferinnen.
+              </Text>
+            </View>
+          </View>
+        ) : (
         <Pressable
           style={[styles.booster, booster && styles.boosterAktiv]}
           onPress={() => setBooster(!booster)}
@@ -591,7 +600,7 @@ export function AnzeigeFormular({ bearbeitenId }: { bearbeitenId?: string }) {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.boosterTitel}>✨ Booster (optional)</Text>
             <Text style={styles.boosterText}>
-              Das Einstellen deines Artikels ist kostenlos. Wenn du möchtest, kannst du ihn zusätzlich boosten: {preisZahl > 0 ? `Für ${euro(boosterPreis(preisZahl))}` : 'Gegen eine kleine Gebühr'} erscheint er {BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“.
+              {bearbeiten ? 'Dein Artikel bleibt kostenlos online.' : 'Das Einstellen deines Artikels ist kostenlos.'} Wenn du möchtest, kannst du ihn zusätzlich boosten: {preisZahl > 0 ? `Für ${euro(boosterPreis(preisZahl))}` : 'Gegen eine kleine Gebühr'} erscheint er {BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“.
             </Text>
           </View>
           <View style={[styles.schalter, booster && styles.schalterAn]}>

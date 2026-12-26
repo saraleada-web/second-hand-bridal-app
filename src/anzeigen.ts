@@ -240,6 +240,7 @@ export async function anzeigeAktualisieren(
         ort: a.ort,
         breite: a.breite ?? null,
         laenge: a.laenge ?? null,
+        boost_bis: a.boostBis ? new Date(a.boostBis).toISOString() : null,
         fotos,
       })
       .eq('id', id);

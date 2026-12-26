@@ -276,29 +276,12 @@ export default function ArtikelDetail() {
       {a.verkaeuferin === 'Ich' ? (
         // Eigene Anzeige: Status ändern (verkauft bleibt im Profil ausgegraut sichtbar)
         <View style={[styles.fuss, { flexDirection: 'column' }]}>
-          {/* Boost: nachträglich buchen oder sehen, bis wann er läuft */}
-          {a.status !== 'verkauft' &&
-            (istGeboostet(a) ? (
-              <Text style={styles.boostLaeuft}>
-                🚀 Boost läuft bis {new Date(a.boostBis!).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}. Dein Artikel steht so lange ganz oben.
-              </Text>
-            ) : (
-              <Pressable
-                style={styles.reservieren}
-                onPress={() =>
-                  Alert.alert(
-                    `Artikel boosten für ${euro(boosterPreis(a.preis))}?`,
-                    `Dein Artikel steht ${BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“. Laufen mehrere Boosts gleichzeitig, wechseln sie sich oben ab.\n\nIn der Testversion ist der Boost noch kostenlos.`,
-                    [
-                      { text: 'Abbrechen', style: 'cancel' },
-                      { text: 'Boosten', onPress: () => artikelBoosten(a.id) },
-                    ],
-                  )
-                }
-              >
-                <Text style={styles.reservierenText}>🚀 Boosten · {euro(boosterPreis(a.preis))} für {BOOSTER_TAGE} Tage</Text>
-              </Pressable>
-            ))}
+          {/* Läuft ein Boost? Gebucht wird er beim Einstellen oder unter „Anzeige bearbeiten“. */}
+          {a.status !== 'verkauft' && istGeboostet(a) && (
+            <Text style={styles.boostLaeuft}>
+              🚀 Boost läuft bis {new Date(a.boostBis!).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}. Dein Artikel steht so lange ganz oben.
+            </Text>
+          )}
           <Text style={[styles.grau, { textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Verkauft. Nur du siehst diese Anzeige noch.' : a.status === 'reserviert' ? 'Diese Anzeige ist reserviert.' : 'Das ist deine eigene Anzeige.'}
           </Text>
