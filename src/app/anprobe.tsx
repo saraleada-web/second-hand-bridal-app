@@ -203,8 +203,7 @@ export default function Anprobe() {
       <Text style={styles.text}>
         Probiere Kleider, Schuhe, Schmuck und Accessoires virtuell an: Lade ein Foto von dir hoch und wähle einen Artikel.
       </Text>
-      <Text style={styles.klein}>👚 Bitte nutze ein Foto von dir selbst, auf dem du ganz normal angezogen bist (zum Beispiel T-Shirt und Jeans). Fotos anderer Personen nur mit ihrer Einwilligung, und nur von Erwachsenen ab 18. Nackt- und Unterwäschefotos sowie freizügige Fotos sind nicht erlaubt.</Text>
-      <Text style={styles.klein}>🔒 Dein Foto bleibt privat. Es wird nur für deine Anprobe an unseren Dienstleister FASHN geschickt, nirgends gezeigt und danach gelöscht. Mehr dazu im Datenschutz.</Text>
+      <Text style={styles.klein}>Nur eigene Fotos oder mit Einwilligung, ab 18 und normal angezogen. Keine Nackt- oder Unterwäschefotos.</Text>
 
       {/* Guthaben: wie viele Anproben sind noch übrig? */}
       {anprobenGuthaben > 0 ? (
@@ -240,6 +239,8 @@ export default function Anprobe() {
           <Text style={styles.fotoText}>＋ Foto von dir hinzufügen</Text>
         )}
       </Pressable>
+
+      <Text style={styles.klein}>Dein Foto bleibt privat. Es wird nur für deine Anprobe an unseren Dienstleister FASHN geschickt, nirgends gezeigt und danach gelöscht. Mehr dazu im Datenschutz.</Text>
 
       <Text style={styles.schritt}>2. Was möchtest du anprobieren?</Text>
       <View style={styles.modusZeile}>
