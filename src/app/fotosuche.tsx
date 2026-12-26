@@ -4,7 +4,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { Link } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
@@ -12,17 +11,15 @@ import { ArtikelKarte } from '../components/ArtikelKarte';
 import { BuegelRing } from '../components/BuegelRing';
 import { Chip } from '../components/Chip';
 import { ArtikelZeichnung } from '../components/Icons';
-import { LikePille } from '../components/LikePille';
 import { UmkreisBubble } from '../components/UmkreisBubble';
-import { Artikel, Kategorie, KATEGORIEN, preisText } from '../daten';
+import { Kategorie, KATEGORIEN } from '../daten';
 import { fotoMerkmale } from '../fotosuche/auftraege';
 import { aehnlichste, anzeigeBeschreiben, FotoMerkmale, hatMerkmale, kategorieErkennen, MODELL_VERSION, passtNoch } from '../fotosuche/merkmale';
 import { farben, schrift } from '../theme';
 
 const SPEICHER = `fotomerkmale-${MODELL_VERSION}`;
 const NACHHOLEN = 30; // so viele Anzeigen ohne Merkmale beschreibt dieses Handy höchstens je Suche selbst
-const VORNE = 5; // so viele stehen groß in der ersten Reihe
-const MEHR = 20;
+const MAX_TREFFER = 30;
 
 export default function Fotosuche() {
   const { alleArtikel, filter } = useAppZustand();
@@ -47,7 +44,7 @@ export default function Fotosuche() {
   const treffer = useMemo(() => {
     if (!merkmale) return [];
     const mitMerkmalen = imUmkreis.map((a) => (hatMerkmale(a) ? a : { ...a, fotoMerkmale: selbst[a.id] }));
-    return aehnlichste(merkmale, kategorie, mitMerkmalen).slice(0, VORNE + MEHR).map((t) => t.artikel);
+    return aehnlichste(merkmale, kategorie, mitMerkmalen).slice(0, MAX_TREFFER).map((t) => t.artikel);
   }, [merkmale, imUmkreis, kategorie, selbst]);
 
   // Anzeigen ohne Merkmale nach und nach selbst beschreiben, die Treffer füllen sich dabei auf
@@ -107,8 +104,6 @@ export default function Fotosuche() {
   }
 
   const laeuft = !!foto && !merkmale && !meldung;
-  const vorne = treffer.slice(0, VORNE);
-  const rest = treffer.slice(VORNE);
 
   return (
     <ScrollView style={styles.seite} contentContainerStyle={styles.inhalt}>
@@ -156,22 +151,14 @@ export default function Fotosuche() {
             ))}
           </ScrollView>
 
-          {vorne.length > 0 && (
+          {treffer.length > 0 && (
             <View style={styles.abschnitt}>
               <View style={styles.zeile}>
                 <Text style={styles.zwischen}>Ähnliche Artikel</Text>
                 <UmkreisBubble />
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rand} contentContainerStyle={styles.reihe}>
-                {vorne.map((a) => <GrosseKarte key={a.id} artikel={a} />)}
-              </ScrollView>
-            </View>
-          )}
-          {rest.length > 0 && (
-            <View style={styles.abschnitt}>
-              <Text style={styles.zwischen}>Weitere Artikel</Text>
               <View style={styles.raster}>
-                {rest.map((a) => <View key={a.id} style={styles.haelfte}><ArtikelKarte artikel={a} /></View>)}
+                {treffer.map((a) => <View key={a.id} style={styles.haelfte}><ArtikelKarte artikel={a} /></View>)}
               </View>
             </View>
           )}
@@ -190,25 +177,6 @@ export default function Fotosuche() {
         </>
       )}
     </ScrollView>
-  );
-}
-
-/** Große Karte im Hochformat für die besten Treffer */
-function GrosseKarte({ artikel }: { artikel: Artikel }) {
-  return (
-    <Link href={`/artikel/${artikel.id}`} asChild>
-      <Pressable style={styles.gross} accessibilityLabel={`${artikel.titel}, ${preisText(artikel.preis)}`}>
-        <Image source={{ uri: artikel.fotos![0] }} style={styles.grossBild} />
-        <LikePille artikel={artikel} />
-        <View style={styles.grossText}>
-          <Text style={styles.grossTitel} numberOfLines={1}>{artikel.titel}</Text>
-          <View style={styles.zeile}>
-            <Text style={styles.preis}>{preisText(artikel.preis)}</Text>
-            <Text style={styles.hinweis}>{artikel.km} km</Text>
-          </View>
-        </View>
-      </Pressable>
-    </Link>
   );
 }
 
@@ -234,12 +202,6 @@ const styles = StyleSheet.create({
   abschnitt: { gap: 12 },
   zeile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   zwischen: { flexShrink: 1, fontFamily: schrift.titel, fontSize: 24, lineHeight: 28, color: farben.text },
-  reihe: { gap: 14, paddingHorizontal: 20 },
-  gross: { width: 230, borderRadius: 22, backgroundColor: farben.weiss, borderWidth: 1, borderColor: farben.linie, overflow: 'hidden' },
-  grossBild: { width: '100%', height: 300 },
-  grossText: { padding: 14, gap: 4 },
-  grossTitel: { fontFamily: schrift.titel, fontSize: 19, color: farben.text },
-  preis: { fontSize: 16, fontWeight: '600', color: farben.bordeaux },
   raster: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18 },
   haelfte: { width: '48%' },
   nachholen: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
