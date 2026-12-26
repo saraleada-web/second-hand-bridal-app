@@ -14,6 +14,7 @@ import { StandortStart } from '../components/StandortFrage';
 import { AppZustandProvider } from '../appZustand';
 import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
+import { ProfilbildFrage } from '../components/ProfilbildFrage';
 import { Rolle, Rollenwahl } from '../components/Rollenwahl';
 import { KontoProvider, useKonto } from '../konto';
 import { farben, schrift } from '../theme';
@@ -64,7 +65,7 @@ export default function RootLayout() {
 
 // Ablauf nach dem Logo:
 // nicht angemeldet → Anmelden/Registrieren (oder "ohne Konto umsehen")
-// neues Konto (noch keine Wahl gespeichert) → Kaufen oder Verkaufen? → Sektgläser → kurze Anleitung
+// neues Konto (noch keine Wahl gespeichert) → Kaufen oder Verkaufen? → Sektgläser → Profilbild (optional) → kurze Anleitung
 // schon bekanntes Konto → direkt in die App
 function Inhalt() {
   const { laedt, session, profil, gast, rolleSpeichern, passwortNeuNoetig } = useKonto();
@@ -72,6 +73,7 @@ function Inhalt() {
   const [rolle, setRolle] = useState<Rolle>('kaufen');
   const [begruessung, setBegruessung] = useState(false);
   const [anleitung, setAnleitung] = useState(false);
+  const [bildFrage, setBildFrage] = useState(false);
   const [ablaufGezeigt, setAblaufGezeigt] = useState(false);
   // läuft gerade Kaufen/Verkaufen → Sektgläser → Anleitung?
   const [ablaufLaeuft, setAblaufLaeuft] = useState(false);
@@ -137,7 +139,15 @@ function Inhalt() {
         rolle={rolle}
         schliessen={() => {
           setBegruessung(false);
-          // kurz warten, bis das Begrüßungsfenster zu ist (iOS öffnet sonst kein zweites Fenster)
+          // kurz warten, bis das Begrüßungsfenster zu ist (iOS öffnet sonst kein zweites Fenster).
+          // Mit Konto kommt erst die Frage nach dem Profilbild, dann die Anleitung.
+          setTimeout(() => (session ? setBildFrage(true) : setAnleitung(true)), 450);
+        }}
+      />
+      <ProfilbildFrage
+        sichtbar={bildFrage}
+        fertig={() => {
+          setBildFrage(false);
           setTimeout(() => setAnleitung(true), 450);
         }}
       />

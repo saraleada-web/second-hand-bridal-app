@@ -152,6 +152,8 @@ export type Gespraech = {
   id: string;
   artikelId: string;
   mit: string;
+  /** Profilbild der anderen Person, falls vorhanden */
+  mitBild?: string | null;
   nachrichten: Nachricht[];
   /** true = echter Chat in Supabase (sonst Beispiel im Prototyp) */
   echt?: boolean;

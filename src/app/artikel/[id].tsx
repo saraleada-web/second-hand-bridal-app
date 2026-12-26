@@ -1,4 +1,5 @@
 // Artikel-Detail: alle Infos zu einem Kleid, Schuh oder Accessoire.
+import { ProfilBild } from '../../components/ProfilBild';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -27,7 +28,7 @@ export default function ArtikelDetail() {
   const [fotoSeite, setFotoSeite] = useState(0);
   const a = alleArtikel.find((x) => x.id === id);
   // Ohne Premium: pro Woche nur zu einem neuen Artikel schreiben (siehe preise.ts)
-  const { session, setGast } = useKonto();
+  const { session, setGast, profil } = useKonto();
   // Chat öffnen, sobald er angelegt ist (bei echten Anzeigen dauert das einen Moment)
   const zumChat = (id: Promise<string>) =>
     id
@@ -232,9 +233,7 @@ export default function ArtikelDetail() {
           </Abschnitt>
 
           <View style={styles.verkaeuferin}>
-            <View style={styles.avatar}>
-              <Text style={{ color: farben.weiss, fontWeight: '600' }}>{a.verkaeuferin.slice(0, 2).toUpperCase()}</Text>
-            </View>
+            <ProfilBild url={a.verkaeuferin === 'Ich' ? profil?.bild_url : a.verkaeuferinBild} name={a.verkaeuferin} groesse={48} />
             <View>
               <Text style={styles.fett}>{a.verkaeuferin}</Text>
               <Text style={styles.grau}>Verkäuferin aus {a.ort}</Text>
@@ -401,7 +400,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
     backgroundColor: farben.weiss, borderRadius: 16, borderWidth: 1, borderColor: farben.linie,
   },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
   fuss: {
     flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 32,
     backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie,

@@ -32,7 +32,7 @@ type Zeile = {
   status: ArtikelStatus;
   boost_bis: string | null;
   erstellt_am: string;
-  profile: { name: string } | null;
+  profile: { name: string; bild_url?: string | null } | null;
   likes: { nutzerin_id: string; erstellt_am: string; profile: { name: string } | null }[] | null;
 };
 
@@ -73,6 +73,7 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
     verkaeuferinId: z.verkaeuferin_id,
     // Eigene Anzeigen heißen in der App "Ich" (so erkennen Profil und Detailansicht sie)
     verkaeuferin: z.verkaeuferin_id === meineId ? 'Ich' : z.profile?.name || 'Verkäuferin',
+    verkaeuferinBild: z.profile?.bild_url ?? null,
     // Herzen der anderen (mein eigenes zählt die App extra dazu)
     likes: (z.likes ?? []).filter((l) => l.nutzerin_id !== meineId).length,
   };
@@ -83,13 +84,17 @@ export async function anzeigenLaden(
   meineId: string | null,
   mitte: { breite: number; laenge: number },
 ): Promise<{ artikel: Artikel[]; meineHerzen: string[]; herzenFuerMich: HerzMitteilung[] }> {
-  const { data, error } = await supabase
-    .from('artikel')
-    // "!verkaeuferin_id" sagt Supabase, welche Verbindung gemeint ist: Profil und Artikel hängen
-    // auch über Herzen und Chats zusammen, ohne Hinweis wäre die Abfrage nicht eindeutig.
-    .select('*, profile!verkaeuferin_id(name), likes(nutzerin_id, erstellt_am, profile!nutzerin_id(name))')
-    .order('erstellt_am', { ascending: false })
-    .limit(500);
+  // "!verkaeuferin_id" sagt Supabase, welche Verbindung gemeint ist: Profil und Artikel hängen
+  // auch über Herzen und Chats zusammen, ohne Hinweis wäre die Abfrage nicht eindeutig.
+  const abfrage = (profilSpalten: string) =>
+    supabase
+      .from('artikel')
+      .select(`*, profile!verkaeuferin_id(${profilSpalten}), likes(nutzerin_id, erstellt_am, profile!nutzerin_id(name))`)
+      .order('erstellt_am', { ascending: false })
+      .limit(500);
+  let { data, error } = await abfrage('name, bild_url');
+  // Falls die Spalte bild_url (05_profilbild.sql) noch fehlt: ohne Profilbilder laden
+  if (error) ({ data, error } = await abfrage('name'));
   if (error || !data) {
     console.log('Anzeigen laden fehlgeschlagen:', error?.message);
     return { artikel: [], meineHerzen: [], herzenFuerMich: [] };
@@ -192,4 +197,14 @@ export async function anzeigeSpeichern(
 export async function statusSpeichern(artikelId: string, status: ArtikelStatus): Promise<void> {
   const { error } = await supabase.from('artikel').update({ status }).eq('id', artikelId);
   if (error) console.log('Status speichern fehlgeschlagen:', error.message);
+}
+
+/** Beim Löschen des Kontos: alle eigenen Artikelfotos aus dem Foto-Speicher entfernen (Ordner = Konto-ID / Artikel-ID) */
+export async function alleArtikelFotosLoeschen(meineId: string): Promise<void> {
+  const { data: ordner } = await supabase.storage.from(BUCKET).list(meineId, { limit: 1000 });
+  for (const o of ordner ?? []) {
+    const { data: dateien } = await supabase.storage.from(BUCKET).list(`${meineId}/${o.name}`, { limit: 1000 });
+    const pfade = (dateien ?? []).map((d) => `${meineId}/${o.name}/${d.name}`);
+    if (pfade.length) await supabase.storage.from(BUCKET).remove(pfade);
+  }
 }

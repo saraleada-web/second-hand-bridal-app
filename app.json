@@ -44,7 +44,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Happily Reloved braucht Zugriff auf deine Fotos, damit du Bilder zu deinem Artikel hinzufügen kannst.",
+          "photosPermission": "Happily Reloved braucht Zugriff auf deine Fotos, damit du Bilder zu deinem Artikel hinzufügen, ein Profilbild wählen und die virtuelle Anprobe nutzen kannst.",
           "cameraPermission": "Happily Reloved braucht die Kamera, damit du deinen Artikel direkt fotografieren kannst.",
           "microphonePermission": false
         }

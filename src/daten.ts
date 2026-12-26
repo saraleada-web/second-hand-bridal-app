@@ -254,6 +254,8 @@ export type Artikel = {
   farbton?: Farbton;
   beschreibung: string;
   verkaeuferin: string;
+  /** Profilbild der Verkäuferin (Adresse), falls sie eines gewählt hat */
+  verkaeuferinBild?: string | null;
   /** Booster gebucht: Artikel steht bei Käuferinnen weiter oben (bis zu diesem Zeitpunkt, ms) */
   boostBis?: number;
   /** nur bei Brautkleidern als „Ganzes Set“: die weiteren Teile mit eigenen Fotos */

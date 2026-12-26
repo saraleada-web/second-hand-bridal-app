@@ -30,8 +30,8 @@ type GespraechZeile = {
   kaeuferin_id: string;
   verkaeuferin_id: string;
   erstellt_am: string;
-  kaeuferin: { name: string } | null;
-  verkaeuferin: { name: string } | null;
+  kaeuferin: { name: string; bild_url?: string | null } | null;
+  verkaeuferin: { name: string; bild_url?: string | null } | null;
   nachrichten: NachrichtZeile[];
 };
 
@@ -44,12 +44,16 @@ function zuNachricht(n: NachrichtZeile, meineId: string): Nachricht {
 
 /** Alle meine Chats (als Käuferin und als Verkäuferin), neueste Nachricht zuerst */
 export async function gespraecheLaden(meineId: string): Promise<Gespraech[]> {
-  const { data, error } = await supabase
-    .from('gespraeche')
-    .select(
-      'id, artikel_id, kaeuferin_id, verkaeuferin_id, erstellt_am, kaeuferin:profile!kaeuferin_id(name), verkaeuferin:profile!verkaeuferin_id(name), nachrichten(id, absender_id, art, text, betrag, status, erstellt_am)',
-    )
-    .order('erstellt_am', { ascending: false });
+  const abfrage = (p: string) =>
+    supabase
+      .from('gespraeche')
+      .select(
+        `id, artikel_id, kaeuferin_id, verkaeuferin_id, erstellt_am, kaeuferin:profile!kaeuferin_id(${p}), verkaeuferin:profile!verkaeuferin_id(${p}), nachrichten(id, absender_id, art, text, betrag, status, erstellt_am)`,
+      )
+      .order('erstellt_am', { ascending: false });
+  let { data, error } = await abfrage('name, bild_url');
+  // Falls die Spalte bild_url (05_profilbild.sql) noch fehlt: ohne Profilbilder laden
+  if (error) ({ data, error } = await abfrage('name'));
   if (error || !data) {
     console.log('Chats laden fehlgeschlagen:', error?.message);
     return [];
@@ -63,6 +67,7 @@ export async function gespraecheLaden(meineId: string): Promise<Gespraech[]> {
       id: g.id,
       artikelId: g.artikel_id,
       mit: (ichVerkaufe ? g.kaeuferin?.name : g.verkaeuferin?.name) || (ichVerkaufe ? 'Käuferin' : 'Verkäuferin'),
+      mitBild: (ichVerkaufe ? g.kaeuferin?.bild_url : g.verkaeuferin?.bild_url) ?? null,
       nachrichten,
       echt: true,
       ichVerkaufe,

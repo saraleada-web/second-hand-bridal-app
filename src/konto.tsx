@@ -3,9 +3,12 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import type { Rolle } from './components/Rollenwahl';
+import { Alert } from 'react-native';
+import { alleArtikelFotosLoeschen } from './anzeigen';
+import { profilbildAusGalerie, profilbilderLoeschen, profilbildEntfernen, profilbildHochladen } from './profilbild';
 import { supabase } from './supabase';
 
-export type Profil = { id: string; name: string; ort: string | null; rolle: Rolle | null };
+export type Profil = { id: string; name: string; ort: string | null; rolle: Rolle | null; bild_url?: string | null };
 
 type KontoWert = {
   /** true, solange beim Start noch geprüft wird, ob jemand angemeldet ist */
@@ -26,6 +29,9 @@ type KontoWert = {
   passwortNeuSetzen: (passwort: string) => Promise<string | null>;
   rolleSpeichern: (rolle: Rolle) => Promise<void>;
   kontoLoeschen: () => Promise<string | null>;
+  /** Galerie öffnen und das gewählte Foto als Profilbild speichern. true = hat geklappt */
+  profilbildWaehlen: () => Promise<boolean>;
+  profilbildLoeschen: () => Promise<void>;
   /** "Ohne Konto umsehen": die App mit Beispieldaten ansehen, ohne Anmeldung */
   gast: boolean;
   setGast: (g: boolean) => void;
@@ -55,7 +61,9 @@ export function KontoProvider({ children }: { children: ReactNode }) {
   const [passwortNeuNoetig, setPasswortNeuNoetig] = useState(false);
 
   const profilLaden = useCallback(async (id: string) => {
-    const { data } = await supabase.from('profile').select('id, name, ort, rolle').eq('id', id).maybeSingle();
+    let { data, error } = await supabase.from('profile').select('id, name, ort, rolle, bild_url').eq('id', id).maybeSingle();
+    // Falls die Spalte bild_url (05_profilbild.sql) noch fehlt: ohne Bild laden
+    if (error) ({ data } = await supabase.from('profile').select('id, name, ort, rolle').eq('id', id).maybeSingle());
     setProfil(data ? (data as Profil) : null);
   }, []);
 
@@ -128,7 +136,33 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     setProfil((p) => (p ? { ...p, rolle } : p));
   };
 
+  const profilbildWaehlen = async () => {
+    if (!session) return false;
+    const uri = await profilbildAusGalerie();
+    if (!uri) return false;
+    try {
+      const url = await profilbildHochladen(session.user.id, uri);
+      setProfil((p) => (p ? { ...p, bild_url: url } : p));
+      return true;
+    } catch (e) {
+      console.log('Profilbild hochladen fehlgeschlagen:', e instanceof Error ? e.message : e);
+      Alert.alert('Das hat leider nicht geklappt', 'Dein Profilbild konnte nicht gespeichert werden. Bitte probiere es später noch einmal.');
+      return false;
+    }
+  };
+
+  const profilbildLoeschen = async () => {
+    if (!session) return;
+    await profilbildEntfernen(session.user.id);
+    setProfil((p) => (p ? { ...p, bild_url: null } : p));
+  };
+
   const kontoLoeschen = async () => {
+    // Profilbild und Artikelfotos zuerst aus dem Foto-Speicher löschen (das geht nur, solange das Konto noch besteht)
+    if (session) {
+      await profilbilderLoeschen(session.user.id).catch(() => {});
+      await alleArtikelFotosLoeschen(session.user.id).catch(() => {});
+    }
     const { error } = await supabase.rpc('konto_loeschen');
     if (error) return aufDeutsch(error.message);
     await supabase.auth.signOut();
@@ -137,7 +171,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
 
   return (
     <KontoKontext.Provider
-      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, gast, setGast }}
+      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, profilbildWaehlen, profilbildLoeschen, gast, setGast }}
     >
       {children}
     </KontoKontext.Provider>

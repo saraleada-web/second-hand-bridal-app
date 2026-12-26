@@ -9,13 +9,14 @@ import { ArtikelKarte } from '../../components/ArtikelKarte';
 import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { NeueMappe } from '../../components/NeueMappe';
+import { ProfilBild } from '../../components/ProfilBild';
 import { ALLE_DIENSTLEISTER } from '../../dienstleister';
 import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, favoritenDienstleister, mappen, plan } = useAppZustand();
-  const { session, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
+  const { session, profil, profilbildWaehlen, profilbildLoeschen, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [anleitungOffen, setAnleitungOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
@@ -63,13 +64,40 @@ export default function Profil() {
   const reihen: (typeof liste)[] = [];
   for (let i = 0; i < liste.length; i += 2) reihen.push(liste.slice(i, i + 2));
 
+  const [bildLaedt, setBildLaedt] = useState(false);
+  async function bildWaehlen() {
+    setBildLaedt(true);
+    await profilbildWaehlen();
+    setBildLaedt(false);
+  }
+  function bildMenue() {
+    if (!profil?.bild_url) return bildWaehlen();
+    Alert.alert('Profilbild', undefined, [
+      { text: 'Neues Bild wählen', onPress: bildWaehlen },
+      {
+        text: 'Bild entfernen',
+        style: 'destructive',
+        onPress: async () => {
+          setBildLaedt(true);
+          await profilbildLoeschen();
+          setBildLaedt(false);
+        },
+      },
+      { text: 'Abbrechen', style: 'cancel' },
+    ]);
+  }
+
   return (
     <SafeAreaView style={styles.seite} edges={['top']}>
       <ScrollView contentContainerStyle={styles.inhalt}>
         <View style={styles.kopf}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{profil?.name ? profil.name.charAt(0).toUpperCase() : 'Ich'}</Text>
-          </View>
+          {/* Profilbild: antippen zum Wählen, Ändern oder Entfernen */}
+          <Pressable onPress={bildMenue} disabled={!session || bildLaedt} style={{ alignItems: 'center', gap: 4 }}>
+            <View style={{ opacity: bildLaedt ? 0.5 : 1 }}>
+              <ProfilBild url={profil?.bild_url} name={profil?.name ?? ''} groesse={72} buchstaben={1} />
+            </View>
+            {!!session && <Text style={styles.bildAendern}>{profil?.bild_url ? 'Ändern' : 'Bild wählen'}</Text>}
+          </Pressable>
           <View style={{ gap: 4, flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={styles.name}>{profil?.name || 'Mein Profil'}</Text>
@@ -217,8 +245,7 @@ const styles = StyleSheet.create({
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   inhalt: { padding: 20, gap: 20, paddingBottom: PLATZ_FUER_LEISTE },
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: farben.weiss, fontSize: 22, fontWeight: '600' },
+  bildAendern: { fontSize: 12, color: farben.bordeaux, fontFamily: schrift.textMittel },
   name: { fontSize: 26, fontWeight: '600', color: farben.text, fontFamily: schrift.titel },
   grau: { fontSize: 13, color: farben.grau },
   tabs: { flexDirection: 'row', backgroundColor: farben.flaeche, borderRadius: 12, padding: 4, gap: 4 },

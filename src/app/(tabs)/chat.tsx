@@ -1,4 +1,5 @@
 // Chat: Mitteilungen (wer hat meine Artikel gemerkt) und Gespräche mit Preisvorschlägen.
+import { ProfilBild } from '../../components/ProfilBild';
 import { useFocusEffect, router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -89,9 +90,7 @@ export default function Chat() {
                 : letzte.text;
               return (
                 <Pressable key={g.id} style={[styles.karte, neu && styles.karteNeu]} onPress={() => router.push(`/chat/${g.id}`)}>
-                  <View style={styles.avatar}>
-                    <Text style={{ color: farben.weiss, fontWeight: '600' }}>{g.mit.slice(0, 2).toUpperCase()}</Text>
-                  </View>
+                  <ProfilBild url={g.mitBild} name={g.mit} groesse={44} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <Text style={[styles.name, neu && styles.fett]} numberOfLines={1}>{g.mit}</Text>
@@ -168,7 +167,6 @@ const styles = StyleSheet.create({
     backgroundColor: farben.weiss, borderRadius: 16, borderWidth: 1, borderColor: farben.linie,
   },
   punkt: { width: 8, height: 8, borderRadius: 4, backgroundColor: farben.bordeaux },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: farben.salbei, alignItems: 'center', justifyContent: 'center' },
   text: { fontSize: 14, color: farben.text },
   grau: { fontSize: 12, color: farben.grau },
   fett: { fontWeight: '700', color: farben.text },
