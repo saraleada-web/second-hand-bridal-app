@@ -222,6 +222,7 @@ export default function Profil() {
             ['Datenschutz (DSGVO)', '/datenschutz'],
             ['Nutzungsbedingungen (AGB)', '/agb'],
             ['Impressum', '/impressum'],
+            ['Lizenzen', '/lizenzen'],
           ] as const).map(([text, ziel]) => (
             <Pressable key={ziel} style={styles.listenZeile} onPress={() => router.push(ziel)}>
               <Text style={styles.listenText}>{text}</Text>
