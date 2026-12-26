@@ -78,7 +78,7 @@ export const LIZENZEN: Abschnitt[] = [
   },
   {
     titel: 'Logo, Symbole und Zeichnungen',
-    text: 'Das Logo, das App-Symbol, die Strich-Symbole und die Artikel-Zeichnungen wurden eigens für Happily Reloved gestaltet. Einzelne Standard-Symbole stammen aus @expo/vector-icons (MIT-Lizenz) und den darin enthaltenen freien Symbol-Sammlungen.',
+    text: 'Das Logo, das App-Symbol, die Strich-Symbole und die Artikel-Zeichnungen wurden eigens für Happily Reloved gestaltet.',
   },
   {
     titel: 'Bilder',
