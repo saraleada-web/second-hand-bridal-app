@@ -22,7 +22,7 @@ export default function Umkreis() {
     <View style={styles.seite}>
       <ScrollView contentContainerStyle={styles.inhalt} keyboardShouldPersistTaps="handled">
         <Text style={styles.titel}>Wie weit würdest du für dein Traumkleid fahren?</Text>
-        <Text style={styles.untertitel}>Zur Anprobe und zum Abholen. Du siehst nur Artikel in diesem Umkreis.</Text>
+        <Text style={styles.untertitel}>Beispielsweise für eine mögliche Anprobe und zum Abholen. Du siehst nur Artikel in diesem Umkreis.</Text>
 
         <StandortFreigabe />
 
