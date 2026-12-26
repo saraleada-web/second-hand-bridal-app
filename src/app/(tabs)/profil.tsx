@@ -51,8 +51,15 @@ export default function Profil() {
         { text: 'Abbrechen', style: 'cancel' },
         { text: 'Konto löschen', style: 'destructive', onPress: async () => {
             if (!session) return Alert.alert('Kein Konto', 'Du siehst dich gerade ohne Konto um.');
+            const mitApple = session.user.app_metadata?.provider === 'apple' || (session.user.app_metadata?.providers ?? []).includes('apple');
             const f = await kontoWirklichLoeschen();
-            if (f) Alert.alert('Das hat nicht geklappt', f);
+            if (f) return Alert.alert('Das hat nicht geklappt', f);
+            // Bei „Mit Apple anmelden“ zusätzlich die Verbindung bei Apple trennen (so verlangt es Apple)
+            if (mitApple)
+              Alert.alert(
+                'Dein Konto ist gelöscht',
+                'Du hast dich mit Apple angemeldet. Um die Verbindung auch bei Apple zu trennen, öffne auf deinem iPhone Einstellungen, tippe oben auf deinen Namen, dann auf „Anmelden mit Apple“ bzw. „Passwörter & Sicherheit“, wähle Happily Reloved und tippe auf „Nicht mehr verwenden“.',
+              );
           } },
       ],
     );

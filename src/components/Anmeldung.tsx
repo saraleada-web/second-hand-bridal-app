@@ -1,7 +1,9 @@
 // Anmelden oder Registrieren (mit E-Mail und Passwort), direkt nach dem Logo.
-import { useState } from 'react';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { appleVerfuegbar } from '../appleAnmeldung';
 import { useKonto } from '../konto';
 import { farben, schrift } from '../theme';
 import { LogoZeichen } from './Logo';
@@ -9,7 +11,18 @@ import { AGB, DATENSCHUTZ } from '../rechtliches';
 import { Rechtstext } from './Rechtstext';
 
 export function Anmeldung() {
-  const { anmelden, registrieren, setGast, passwortVergessen } = useKonto();
+  const { anmelden, registrieren, setGast, passwortVergessen, appleAnmelden } = useKonto();
+  const [apple, setApple] = useState(false);
+  useEffect(() => {
+    appleVerfuegbar().then(setApple);
+  }, []);
+
+  async function mitApple() {
+    setFehler(null);
+    setHinweis(null);
+    const f = await appleAnmelden();
+    if (f && f !== 'abgebrochen') setFehler(f);
+  }
   const [modus, setModus] = useState<'registrieren' | 'anmelden' | 'vergessen'>('registrieren');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -169,9 +182,26 @@ export function Anmeldung() {
             {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{neu ? 'Konto erstellen' : 'Anmelden'}</Text>}
           </Pressable>
 
+          {apple && (
+            <>
+              <View style={styles.oderZeile}>
+                <View style={styles.oderLinie} />
+                <Text style={styles.oderText}>oder</Text>
+                <View style={styles.oderLinie} />
+              </View>
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={neu ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                cornerRadius={14}
+                style={{ height: 52 }}
+                onPress={mitApple}
+              />
+            </>
+          )}
+
           {neu && (
             <Text style={styles.rechtlich}>
-              Mit „Konto erstellen“ akzeptierst du unsere{' '}
+              Mit „Konto erstellen“ oder der Anmeldung mit Apple akzeptierst du unsere{' '}
               <Text style={styles.link} onPress={() => setRechtstext('agb')}>Nutzungsbedingungen (AGB)</Text> und hast die{' '}
               <Text style={styles.link} onPress={() => setRechtstext('datenschutz')}>Datenschutzerklärung</Text> gelesen.
             </Text>
@@ -231,6 +261,9 @@ const styles = StyleSheet.create({
   rechtlich: { fontSize: 12, lineHeight: 17, color: farben.grau, textAlign: 'center', fontFamily: schrift.text },
   modalKopf: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: farben.linie },
   modalTitel: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
+  oderZeile: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
+  oderLinie: { flex: 1, height: 1, backgroundColor: farben.linie },
+  oderText: { fontSize: 13, color: farben.grau, fontFamily: schrift.text },
   trenner: { height: 1, backgroundColor: farben.linie, marginVertical: 6 },
   gast: { fontSize: 14, color: farben.grau, fontFamily: schrift.text, textDecorationLine: 'underline' },
 });

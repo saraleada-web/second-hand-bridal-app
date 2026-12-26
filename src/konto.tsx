@@ -5,6 +5,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import type { Rolle } from './components/Rollenwahl';
 import { Alert } from 'react-native';
 import { alleArtikelFotosLoeschen } from './anzeigen';
+import { mitAppleAnmelden } from './appleAnmeldung';
 import { profilbildAusGalerie, profilbilderLoeschen, profilbildEntfernen, profilbildHochladen } from './profilbild';
 import { supabase } from './supabase';
 
@@ -21,6 +22,8 @@ type KontoWert = {
   /** bestaetigen = true heißt: Supabase hat eine Bestätigungs-Mail geschickt */
   registrieren: (name: string, email: string, passwort: string) => Promise<{ fehler: string | null; bestaetigen: boolean }>;
   abmelden: () => Promise<void>;
+  /** „Mit Apple anmelden“: Fehlermeldung, 'abgebrochen' oder null bei Erfolg */
+  appleAnmelden: () => Promise<string | null>;
   /** Passwort vergessen: schickt eine E-Mail mit Link, der die App öffnet. Gibt eine Fehlermeldung oder null zurück. */
   passwortVergessen: (email: string) => Promise<string | null>;
   /** true, wenn die App über den Link aus der Mail geöffnet wurde: jetzt ein neues Passwort wählen */
@@ -126,6 +129,16 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     return () => abo.remove();
   }, []);
 
+  const appleAnmelden = async () => {
+    const f = await mitAppleAnmelden();
+    if (!f) {
+      // Profil neu laden, damit der Vorname von Apple gleich zu sehen ist
+      const { data } = await supabase.auth.getUser();
+      if (data.user) await profilLaden(data.user.id);
+    }
+    return f;
+  };
+
   const abmelden = async () => {
     await supabase.auth.signOut();
   };
@@ -171,7 +184,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
 
   return (
     <KontoKontext.Provider
-      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, profilbildWaehlen, profilbildLoeschen, gast, setGast }}
+      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, appleAnmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, profilbildWaehlen, profilbildLoeschen, gast, setGast }}
     >
       {children}
     </KontoKontext.Provider>

@@ -10,7 +10,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.happilyreloved.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "de"
       }
     },
     "android": {
