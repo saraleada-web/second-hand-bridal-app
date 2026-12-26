@@ -627,6 +627,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         }
         const id = String(Date.now());
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
+        if (!BEISPIELE_ZEIGEN) return { fehler: null };
         // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
         return { fehler: null };
@@ -837,6 +838,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         ),
       stimmeUmschalten: (mappeId, artikelId) => mappeAendern(mappeId, (m) => stimmeSetzen(m, artikelId, ICH)),
       mappeGeteilt: (mappeId) => {
+        if (!BEISPIELE_ZEIGEN) return; // nie erfundene Stimmen in der echten App
         // DEMO: Ein paar Sekunden nach dem Teilen stimmen zwei Personen über den Link ab.
         const demo: [string, number][] = [['Anna (Brautjungfer)', 5000], ['Mama', 9000]];
         demo.forEach(([wer, ms], i) =>
@@ -854,6 +856,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         );
       },
       freundinEingeladen: (mappeId) => {
+        if (!BEISPIELE_ZEIGEN) return; // nie erfundene Mitglieder in der echten App
         // DEMO: Julia nimmt die Einladung an und legt ein Kleid in die Mappe.
         setTimeout(
           () =>

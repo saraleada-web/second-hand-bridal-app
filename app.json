@@ -46,14 +46,18 @@
         "expo-image-picker",
         {
           "photosPermission": "Happily Reloved braucht Zugriff auf deine Fotos, damit du Bilder zu deinem Artikel hinzufügen, ein Profilbild wählen, die virtuelle Anprobe nutzen und mit einem Foto nach ähnlichen Artikeln suchen kannst.",
-          "cameraPermission": "Happily Reloved braucht die Kamera, damit du deinen Artikel direkt fotografieren oder mit einem Foto nach ähnlichen Artikeln suchen kannst.",
+          "cameraPermission": "Happily Reloved braucht die Kamera, damit du deinen Artikel direkt fotografieren, für die virtuelle Anprobe ein Foto von dir aufnehmen oder mit einem Foto nach ähnlichen Artikeln suchen kannst.",
           "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Happily Reloved nutzt deinen Standort, um dir nur Artikel in deiner Nähe zu zeigen."
+          "locationWhenInUsePermission": "Happily Reloved nutzt deinen Standort, um dir nur Artikel in deiner Nähe zu zeigen.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ]
     ],

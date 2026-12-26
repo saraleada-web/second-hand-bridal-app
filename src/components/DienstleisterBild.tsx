@@ -95,7 +95,7 @@ export function DienstleisterBild({ art, uri, weitere, groesse }: { art: Dienstl
             <Zeichnung art={art} />
           </Svg>
           {/* Deutlich machen, dass das kein echtes Foto des Betriebs ist */}
-          {!klein && <Text style={styles.platzhalter}>Platzhalter</Text>}
+          {!klein && <Text style={styles.platzhalter}>Symbolbild</Text>}
         </>
       )}
     </View>
