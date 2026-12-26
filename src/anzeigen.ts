@@ -199,6 +199,12 @@ export async function statusSpeichern(artikelId: string, status: ArtikelStatus):
   if (error) console.log('Status speichern fehlgeschlagen:', error.message);
 }
 
+/** Boost bis zu diesem Zeitpunkt (ms) speichern (nur bei eigenen Anzeigen erlaubt) */
+export async function boostSpeichern(artikelId: string, bis: number): Promise<void> {
+  const { error } = await supabase.from('artikel').update({ boost_bis: new Date(bis).toISOString() }).eq('id', artikelId);
+  if (error) console.log('Boost speichern fehlgeschlagen:', error.message);
+}
+
 /** Beim Löschen des Kontos: alle eigenen Artikelfotos aus dem Foto-Speicher entfernen (Ordner = Konto-ID / Artikel-ID) */
 export async function alleArtikelFotosLoeschen(meineId: string): Promise<void> {
   const { data: ordner } = await supabase.storage.from(BUCKET).list(meineId, { limit: 1000 });
