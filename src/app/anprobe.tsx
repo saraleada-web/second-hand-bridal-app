@@ -205,21 +205,6 @@ export default function Anprobe() {
       </Text>
       <Text style={styles.klein}>Nur eigene Fotos oder mit Einwilligung, ab 18 und normal angezogen. Keine Nackt- oder Unterwäschefotos.</Text>
 
-      {/* Guthaben: wie viele Anproben sind noch übrig? */}
-      {anprobenGuthaben > 0 ? (
-        <Pressable style={styles.guthaben} onPress={() => setPaketeOffen(true)}>
-          <Text style={styles.guthabenText}>✨ Noch {anprobenGuthaben} {anprobenGuthaben === 1 ? 'Anprobe' : 'Anproben'}</Text>
-          <Text style={styles.link}>Mehr holen ›</Text>
-        </Pressable>
-      ) : (
-        <View style={styles.leerBox}>
-          <Text style={styles.leerTitel}>Deine Anproben sind aufgebraucht 💍</Text>
-          <Text style={[styles.text, { textAlign: 'center' }]}>Hol dir neue und probier weiter, bis es Klick macht.</Text>
-          <Pressable style={styles.premiumKnopf} onPress={() => setPaketeOffen(true)}>
-            <Text style={styles.premiumKnopfText}>Anproben-Paket holen</Text>
-          </Pressable>
-        </View>
-      )}
       <AnprobenPakete sichtbar={paketeOffen} schliessen={() => setPaketeOffen(false)} />
 
       <Text style={styles.schritt}>1. Dein Foto</Text>
@@ -321,6 +306,21 @@ export default function Anprobe() {
         </View>
       )}
 
+      {/* Guthaben: wie viele Anproben sind noch übrig? */}
+      {anprobenGuthaben > 0 ? (
+        <Pressable style={styles.guthaben} onPress={() => setPaketeOffen(true)}>
+          <Text style={styles.guthabenText}>✨ Noch {anprobenGuthaben} {anprobenGuthaben === 1 ? 'Anprobe' : 'Anproben'}</Text>
+          <Text style={styles.link}>Mehr holen ›</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.leerBox}>
+          <Text style={styles.leerTitel}>Deine Anproben sind aufgebraucht 💍</Text>
+          <Text style={[styles.text, { textAlign: 'center' }]}>Hol dir neue und probier weiter, bis es Klick macht.</Text>
+          <Pressable style={styles.premiumKnopf} onPress={() => setPaketeOffen(true)}>
+            <Text style={styles.premiumKnopfText}>Anproben-Paket holen</Text>
+          </Pressable>
+        </View>
+      )}
       {/* Jede Anprobe verbraucht eine aus dem Guthaben; ist keine mehr da, kommen die Pakete */}
       <Pressable
         style={[styles.knopf, (!foto || !kannAnprobieren || laeuft) && { opacity: 0.4 }]}
