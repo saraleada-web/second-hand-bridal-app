@@ -1,4 +1,4 @@
-// Traumfinder: Foto vom Traumkleid zeigen, ähnliche Artikel aus der App sehen.
+// Fotosuche: Foto zeigen, ähnliche Artikel aus der App sehen.
 // Alles wird auf dem Handy gerechnet (src/fotosuche). Das Foto wird weder hochgeladen noch gespeichert,
 // und eine Suche kostet nichts. Der Umkreis gilt wie überall in der App.
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,7 +24,7 @@ const NACHHOLEN = 30; // so viele Anzeigen ohne Merkmale beschreibt dieses Handy
 const VORNE = 5; // so viele stehen groß in der ersten Reihe
 const MEHR = 20;
 
-export default function Traumfinder() {
+export default function Fotosuche() {
   const { alleArtikel, filter } = useAppZustand();
   const [foto, setFoto] = useState<string | null>(null);
   const [merkmale, setMerkmale] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export default function Traumfinder() {
 
         {!foto && (
           <>
-            <Text style={styles.titel}>Wie sieht dein Traum aus?</Text>
+            <Text style={styles.titel}>Mit einem Foto suchen</Text>
             <Text style={styles.text}>Zeig uns ein Foto von einem Kleid, Schuhen, einem Schleier oder Schmuck. Wir suchen Stücke, die ähnlich aussehen. Am besten klappt es, wenn nur eine Person oder nur der Artikel zu sehen ist.</Text>
           </>
         )}
@@ -159,7 +159,7 @@ export default function Traumfinder() {
           {vorne.length > 0 && (
             <View style={styles.abschnitt}>
               <View style={styles.zeile}>
-                <Text style={styles.zwischen}>Deinem Traum am nächsten</Text>
+                <Text style={styles.zwischen}>Ähnliche Artikel</Text>
                 <UmkreisBubble />
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rand} contentContainerStyle={styles.reihe}>
@@ -169,7 +169,7 @@ export default function Traumfinder() {
           )}
           {rest.length > 0 && (
             <View style={styles.abschnitt}>
-              <Text style={styles.zwischen}>Könnte dir auch gefallen</Text>
+              <Text style={styles.zwischen}>Weitere Artikel</Text>
               <View style={styles.raster}>
                 {rest.map((a) => <View key={a.id} style={styles.haelfte}><ArtikelKarte artikel={a} /></View>)}
               </View>

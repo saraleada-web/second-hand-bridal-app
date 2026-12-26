@@ -1,4 +1,4 @@
-// Goldener Ring mit Kleiderhaken wie im Logo. Darin liegt das Foto der Traumfinder-Suche.
+// Goldener Ring mit Kleiderhaken wie im Logo. Darin liegt das Foto der Fotosuche.
 import { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
