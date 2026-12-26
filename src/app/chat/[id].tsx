@@ -62,7 +62,7 @@ export default function ChatVerlauf() {
         )}
         {angebot.status === 'angenommen' && (
           <Text style={styles.grau}>
-            {n.von === 'ich' ? 'Dein Preisvorschlag wurde angenommen.' : 'Du hast den Preisvorschlag angenommen.'} Vereinbart am besten gleich einen Termin zur Anprobe.
+            {n.von === 'ich' ? 'Dein Preisvorschlag wurde angenommen.' : 'Du hast den Preisvorschlag angenommen.'}
           </Text>
         )}
       </View>
