@@ -266,6 +266,8 @@ export type Artikel = {
   fotoHintergruende?: Record<string, string>;
   /** Fotos (Adressen der Bilder), das erste ist das Titelbild */
   fotos?: string[];
+  /** Beschreibung der ersten Fotos für die Fotosuche (src/fotosuche/merkmale.ts) */
+  fotoMerkmale?: { v: number; fotos: string[]; m: string[] };
   /** Hintergrund der Zeichnung, wenn es keine Fotos gibt */
   bildFarbe: string;
   /** true = echte Anzeige aus Supabase (sonst Beispiel aus dem Prototyp) */

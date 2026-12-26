@@ -271,6 +271,14 @@ export async function statusSpeichern(artikelId: string, status: ArtikelStatus):
   if (error) console.log('Status speichern fehlgeschlagen:', error.message);
 }
 
+/** Merkmale der Fotos (für die Fotosuche) bei einer eigenen Anzeige dazuspeichern, alle anderen Details bleiben */
+export async function fotoMerkmaleSpeichern(artikelId: string, fotoMerkmale: NonNullable<Artikel['fotoMerkmale']>): Promise<void> {
+  const { data } = await supabase.from('artikel').select('details').eq('id', artikelId).maybeSingle();
+  if (!data) return;
+  const { error } = await supabase.from('artikel').update({ details: { ...(data.details ?? {}), fotoMerkmale } }).eq('id', artikelId);
+  if (error) console.log('Fotomerkmale speichern fehlgeschlagen:', error.message);
+}
+
 /** Boost bis zu diesem Zeitpunkt (ms) speichern (nur bei eigenen Anzeigen erlaubt) */
 export async function boostSpeichern(artikelId: string, bis: number): Promise<void> {
   const { error } = await supabase.from('artikel').update({ boost_bis: new Date(bis).toISOString() }).eq('id', artikelId);
