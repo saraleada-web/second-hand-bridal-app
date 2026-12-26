@@ -492,8 +492,8 @@ export default function Verkaufen() {
             onChangeText={setBeschreibung}
             placeholder={
               istKleid
-                ? 'Erwähne Besonderheiten: Hat das Kleid eingenähte Cups? Wurde etwas verändert oder hinzugefügt? Ergänze auch gerne Fotos vom Hochzeitstag.'
-                : 'Erwähne Besonderheiten: Wurde etwas verändert oder hinzugefügt? Ergänze auch gerne Fotos vom Hochzeitstag.'
+                ? 'Erwähne Besonderheiten: Hat das Kleid eingenähte Cups? Wurde etwas verändert oder hinzugefügt?'
+                : 'Erwähne Besonderheiten: Wurde etwas verändert oder hinzugefügt?'
             }
             placeholderTextColor={farben.grau}
             multiline
