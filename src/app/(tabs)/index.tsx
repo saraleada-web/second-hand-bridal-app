@@ -6,6 +6,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { istGeboostet, STANDARD_FILTER, useAppZustand } from '../../appZustand';
 import { ArtikelKarte } from '../../components/ArtikelKarte';
+import { TraumfinderBanner } from '../../components/TraumfinderBanner';
 import { UmkreisBubble } from '../../components/UmkreisBubble';
 import { Chip } from '../../components/Chip';
 import { Glas } from '../../components/Glas';
@@ -66,6 +67,8 @@ export default function Entdecken() {
           </Pressable>
         </Link>
       </View>
+
+      <TraumfinderBanner />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {(['Alle', ...KATEGORIEN] as const).map((k) => (

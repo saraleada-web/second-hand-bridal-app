@@ -199,6 +199,14 @@ export async function statusSpeichern(artikelId: string, status: ArtikelStatus):
   if (error) console.log('Status speichern fehlgeschlagen:', error.message);
 }
 
+/** Merkmale der Fotos (für die Fotosuche) bei einer eigenen Anzeige dazuspeichern, alle anderen Details bleiben */
+export async function fotoMerkmaleSpeichern(artikelId: string, fotoMerkmale: NonNullable<Artikel['fotoMerkmale']>): Promise<void> {
+  const { data } = await supabase.from('artikel').select('details').eq('id', artikelId).maybeSingle();
+  if (!data) return;
+  const { error } = await supabase.from('artikel').update({ details: { ...(data.details ?? {}), fotoMerkmale } }).eq('id', artikelId);
+  if (error) console.log('Fotomerkmale speichern fehlgeschlagen:', error.message);
+}
+
 /** Beim Löschen des Kontos: alle eigenen Artikelfotos aus dem Foto-Speicher entfernen (Ordner = Konto-ID / Artikel-ID) */
 export async function alleArtikelFotosLoeschen(meineId: string): Promise<void> {
   const { data: ordner } = await supabase.storage.from(BUCKET).list(meineId, { limit: 1000 });

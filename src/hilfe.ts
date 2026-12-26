@@ -27,6 +27,10 @@ export const FAQ: { frage: string; antwort: string }[] = [
     antwort: 'Lade ein Foto von dir hoch, am besten von vorne bei gutem Licht und ganz normal angezogen. Dann wählst du ein Brautkleid, Schuhe oder Schmuck aus und tippst auf „Anprobieren“. Nach etwa einer halben bis ganzen Minute siehst du ein KI-Bild von dir mit dem Artikel. Jede Anprobe verbraucht eine aus deinem Guthaben. Klappt sie nicht, bekommst du sie zurück. Dein Foto wird nicht gespeichert und nirgends gezeigt. Unterwäsche und Lingerie kann man nicht anprobieren. Erlaubt sind nur Fotos von dir selbst oder von Erwachsenen, die zugestimmt haben, und keine Nackt- oder Unterwäschefotos.',
   },
   {
+    frage: 'Was ist der Traumfinder?',
+    antwort: 'Damit suchst du mit einem Foto statt mit Wörtern. Tippe auf der Startseite auf „Traumfinder“ und wähle ein Foto von einem Kleid, Schuhen, einem Schleier oder Schmuck, wie du es dir vorstellst. Du siehst dann Artikel in deinem Umkreis, die ähnlich aussehen. Das ist kostenlos, und dein Foto bleibt auf deinem Handy.',
+  },
+  {
     frage: 'Wie funktioniert die engere Auswahl?',
     antwort: 'Lege deine Lieblingskleider in die Mappe „Engere Auswahl“ und teile den Link mit deinen Brautjungfern, deiner Familie und deinen Freunden. Sie können abstimmen, auch ohne die App.',
   },
