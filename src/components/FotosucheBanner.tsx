@@ -5,16 +5,16 @@ import { farben, schrift } from '../theme';
 import { BuegelRing } from './BuegelRing';
 import { ArtikelZeichnung } from './Icons';
 
-export function TraumfinderBanner() {
+export function FotosucheBanner() {
   return (
-    <Link href="/traumfinder" asChild>
-      <Pressable style={styles.streifen} accessibilityRole="button" accessibilityLabel="Traumfinder: mit einem Foto ähnliche Artikel finden">
+    <Link href="/fotosuche" asChild>
+      <Pressable style={styles.streifen} accessibilityRole="button" accessibilityLabel="Fotosuche: mit einem Foto ähnliche Artikel finden">
         <BuegelRing groesse={46}>
           <ArtikelZeichnung kategorie="Brautkleid" farbe={farben.gold} groesse={32} />
         </BuegelRing>
         <View style={{ flex: 1, gap: 1 }}>
-          <Text style={styles.titel}>Traumfinder</Text>
-          <Text style={styles.text}>Zeig uns ein Foto, wir finden Ähnliches</Text>
+          <Text style={styles.titel}>Fotosuche</Text>
+          <Text style={styles.text}>Mit einem Foto ähnliche Artikel finden</Text>
         </View>
         <Text style={styles.pfeil}>›</Text>
       </Pressable>

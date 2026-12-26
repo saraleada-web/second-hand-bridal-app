@@ -118,7 +118,7 @@ function Inhalt() {
         <Stack.Screen name="set/[id]" options={{ title: 'Set', headerTintColor: farben.bordeaux }} />
         <Stack.Screen name="mappe/[id]" options={{ title: 'Mappe' }} />
         <Stack.Screen name="anprobe" options={{ title: 'Virtuelle Anprobe' }} />
-        <Stack.Screen name="traumfinder" options={{ title: 'Traumfinder' }} />
+        <Stack.Screen name="fotosuche" options={{ title: 'Fotosuche' }} />
         <Stack.Screen name="faq" options={{ title: 'Häufige Fragen' }} />
         <Stack.Screen name="support" options={{ title: 'Support' }} />
         <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
