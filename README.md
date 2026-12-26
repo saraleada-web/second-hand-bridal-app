@@ -45,7 +45,7 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
   - `(tabs)/_layout.tsx`: die Leiste unten (Entdecken, Tipps, Verkaufen, Chat, Profil)
   - `(tabs)/index.tsx`: Startseite „Entdecken“ (bunt gemischt, Suche, Filter, km-Bubble)
   - `(tabs)/tipps.tsx`: Anzeigen von Hochzeits-Dienstleistern (Arten in `src/dienstleister.ts`, Einträge in `src/dienstleisterSalzburg.ts` und `src/dienstleisterOesterreich.ts`, Texte dort änderbar)
-  - `partner.tsx`: Partnerbereich (Vorschau) für Dienstleister
+  - `partner.tsx`: Info für Dienstleister mit Link zum Partnerbereich auf der Webseite
   - `mappe/[id].tsx`: Mappe mit Abstimmung, Teilen und Freundinnen einladen
   - `anprobe.tsx`: Virtuelle Anprobe (Vorschau, KI kommt mit dem Server)
   - `faq.tsx`, `support.tsx`, `datenschutz.tsx`: Hilfe & Konto (Fragen und Support-Adresse in `src/hilfe.ts`)
@@ -68,4 +68,13 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
 - `src/supabase.ts`: Verbindung (Projekt-Adresse + publishable key, beide öffentlich gedacht)
 - `src/konto.tsx`: Anmelden, Registrieren, Abmelden, Konto löschen, Profil
 - `src/components/Anmeldung.tsx`: Anmelde-/Registrier-Bildschirm nach dem Logo
+- `src/dienstleisterDienst.ts`: lädt die Dienstleister für „Tipps“ aus Supabase (in Bildschirmen `useDienstleister()` benutzen)
 - `supabase/01_grundlage.sql`: Tabellen, Regeln und Foto-Speicher, im Supabase SQL Editor ausführen
+
+## Partnerbereich für Dienstleister
+
+- `supabase/06_partnerbereich.sql`: Tabellen, Regeln und Funktionen (Zugangscodes, Freigabe, Fotos)
+- `supabase/07a_…` bis `07d_dienstleister.sql`: die Einträge selbst, erzeugt aus `src/dienstleister*.ts` mit `node skripte/dienstleister-sql.mjs`. Nach neuen Einträgen in den Listen neu erzeugen und in Supabase ausführen. Was ein Betrieb selbst pflegt, wird dabei nie überschrieben.
+- `web/partner.html`: Seite für die Betriebe, kommt unverändert auf die Webseite
+- `web/partner-freigabe.html`: nur für Sara, auf dem Mac doppelklicken (Freigaben, Codes, Messekarten, Briefe)
+- `web/partner-quelle/`: Quelle der beiden Seiten. Nach Änderungen `node skripte/partnerseiten-bauen.mjs`

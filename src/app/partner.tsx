@@ -1,28 +1,33 @@
-// Partnerbereich (Vorschau). Hier können Dienstleister später ihren Eintrag übernehmen,
-// ändern oder löschen lassen. Der echte, eigene Zugang kommt mit der Datenbank (Supabase).
+// Für Dienstleister: kurze Erklärung und der Weg zum Partnerbereich auf der Webseite.
+// Dort übernimmt der Betrieb seinen Eintrag und lädt Fotos und Texte hoch (web/partner.html).
 import { useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ALLE_DIENSTLEISTER } from '../dienstleister';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useDienstleister } from '../dienstleisterDienst';
+import { SUPPORT_EMAIL } from '../hilfe';
 import { farben, schrift } from '../theme';
 
+const PARTNER_SEITE = 'https://www.happily-reloved.com/partner.html';
+
 const VORTEILE = [
-  'Eigene Texte, Preise und echte Fotos hochladen',
-  'Sehen, wie oft dein Eintrag favorisiert wurde',
-  'Eintrag jederzeit ändern oder löschen lassen',
+  'Eigene Fotos, Beschreibung und Preisinfo zeigen',
+  'Am Handy oder Computer bearbeiten, ohne App',
+  'Eintrag jederzeit ändern oder entfernen',
 ];
+
+const oeffnen = (adresse: string) =>
+  Linking.openURL(adresse).catch(() => Alert.alert('Das hat leider nicht geklappt', `Schreib uns gern an ${SUPPORT_EMAIL}.`));
 
 export default function Partnerbereich() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const eintrag = ALLE_DIENSTLEISTER.find((d) => d.id === id);
-
-  const kommtBald = () =>
-    Alert.alert('Kommt bald', 'Der Partnerbereich mit eigenem Zugang kommt im nächsten großen Schritt zusammen mit der Anmeldung.');
+  const eintrag = useDienstleister().find((d) => d.id === id);
+  const seite = eintrag ? `${PARTNER_SEITE}?id=${encodeURIComponent(eintrag.id)}` : PARTNER_SEITE;
+  const mail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Eintrag ändern oder entfernen${eintrag ? `: ${eintrag.name}, ${eintrag.ort}` : ''}`)}`;
 
   return (
     <ScrollView contentContainerStyle={styles.seite}>
       <Text style={styles.titel}>Für Dienstleister</Text>
       <Text style={styles.text}>
-        Du bietest Leistungen rund um die Hochzeit an? Registriere dich im Partnerbereich und pflege deinen Eintrag selbst.
+        Du bietest Leistungen rund um die Hochzeit an? Im Partnerbereich auf unserer Webseite pflegst du deinen Eintrag selbst. Das ist kostenlos.
       </Text>
 
       {eintrag && (
@@ -44,11 +49,11 @@ export default function Partnerbereich() {
         ))}
       </View>
 
-      <Pressable style={styles.knopf} onPress={kommtBald}>
-        <Text style={styles.knopfText}>Als Partner registrieren</Text>
+      <Pressable style={styles.knopf} onPress={() => oeffnen(seite)}>
+        <Text style={styles.knopfText}>Zum Partnerbereich</Text>
       </Pressable>
-      <Pressable style={styles.knopfHell} onPress={kommtBald}>
-        <Text style={styles.knopfHellText}>Eintrag ändern oder löschen lassen</Text>
+      <Pressable style={styles.knopfHell} onPress={() => oeffnen(mail)}>
+        <Text style={styles.knopfHellText}>Fehler melden oder Eintrag entfernen lassen</Text>
       </Pressable>
     </ScrollView>
   );

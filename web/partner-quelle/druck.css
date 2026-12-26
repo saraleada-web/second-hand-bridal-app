@@ -1,0 +1,38 @@
+.vergleich { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.vergleich > div { display: grid; gap: 10px; align-content: start; }
+.vergleich p { overflow-wrap: anywhere; white-space: pre-line; }
+.vergleich .foto { aspect-ratio: auto; }
+.vergleich .foto img { height: auto; max-height: 340px; object-fit: contain; }
+.filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.liste { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 10px 10px 0; border-top: 1px solid var(--linie); vertical-align: top; }
+th { font-weight: 500; color: var(--grau); }
+td.mono { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+#druck { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  header.kopf, main { display: none !important; }
+  #druck { display: block; color: #2A2326; }
+  .blatt { width: 210mm; height: 296mm; break-after: page; position: relative; overflow: hidden; }
+  .blatt:last-child { break-after: auto; }
+  .kartenblatt { display: grid; grid-template: repeat(5, 55mm) / repeat(2, 85mm); justify-content: center; align-content: center; }
+  .visitenkarte { border: .2mm dashed #cfc4c8; padding: 5mm; display: grid; grid-template-columns: 1fr 27mm; gap: 3mm; align-items: center; overflow: hidden; }
+  .visitenkarte b { font: 600 12pt/1.15 var(--titel); display: block; margin: 1mm 0; }
+  .visitenkarte p { font-size: 7.5pt; line-height: 1.35; }
+  .marke { font: 500 8pt/1 var(--titel); letter-spacing: .18em; color: var(--pink); }
+  .qr { width: 27mm; height: 27mm; display: block; }
+  .druckcode { font: 600 9pt/1.2 ui-monospace, Menlo, monospace; text-align: center; margin-top: 1mm; white-space: nowrap; }
+  .brief { font-size: 11pt; line-height: 1.5; }
+  .brief .marke { position: absolute; top: 18mm; left: 25mm; font-size: 15pt; }
+  .brief .absender { position: absolute; top: 47mm; left: 25mm; font-size: 7.5pt; color: var(--grau); }
+  .brief .adresse { position: absolute; top: 53mm; left: 25mm; width: 80mm; white-space: pre-line; }
+  .brief .datum { position: absolute; top: 85mm; right: 20mm; }
+  .brief .brieftext { position: absolute; top: 98mm; left: 25mm; right: 20mm; display: grid; gap: 3.5mm; }
+  .brief h2 { font-size: 17pt; }
+  .brief .zugang { display: grid; grid-template-columns: 34mm 1fr; gap: 7mm; align-items: center; margin: 2mm 0; }
+  .brief .qr { width: 34mm; height: 34mm; }
+  .brief .druckcode { font-size: 17pt; text-align: left; }
+  .brief .fuss { position: absolute; bottom: 12mm; left: 25mm; right: 20mm; font-size: 7.5pt; color: var(--grau); }
+}

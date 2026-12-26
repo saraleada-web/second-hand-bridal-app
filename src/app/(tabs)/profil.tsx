@@ -10,11 +10,12 @@ import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { NeueMappe } from '../../components/NeueMappe';
 import { ProfilBild } from '../../components/ProfilBild';
-import { ALLE_DIENSTLEISTER } from '../../dienstleister';
+import { useDienstleister } from '../../dienstleisterDienst';
 import { useKonto } from '../../konto';
 import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
+  const alleDienstleister = useDienstleister();
   const { alleArtikel, favoriten, favoritenDienstleister, mappen, plan } = useAppZustand();
   const { session, profil, profilbildWaehlen, profilbildLoeschen, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
@@ -173,7 +174,7 @@ export default function Profil() {
                   <Pressable key={k.id} style={{ flex: 1, gap: 6 }} onPress={() => router.push(`/mappe/${k.id}`)}>
                     <View style={styles.collage}>
                       {[0, 1, 2, 3].map((n) => {
-                        const d = k.dienstleister ? ALLE_DIENSTLEISTER.find((x) => x.id === k.ids[n]) : undefined;
+                        const d = k.dienstleister ? alleDienstleister.find((x) => x.id === k.ids[n]) : undefined;
                         return d ? (
                           <DienstleisterBild key={n} art={d.art} uri={d.titelbild} groesse={74} />
                         ) : (

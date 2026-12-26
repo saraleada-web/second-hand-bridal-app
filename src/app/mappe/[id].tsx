@@ -7,7 +7,7 @@ import { ICH, useAppZustand } from '../../appZustand';
 import { ArtikelMini } from '../../components/ArtikelMini';
 import { DienstleisterBild } from '../../components/DienstleisterBild';
 import { MappenAuswahl } from '../../components/MappenAuswahl';
-import { ALLE_DIENSTLEISTER } from '../../dienstleister';
+import { useDienstleister } from '../../dienstleisterDienst';
 import { preisText } from '../../daten';
 import { farben, schrift } from '../../theme';
 
@@ -17,6 +17,7 @@ const APP_LINK = 'https://happily-reloved.com';
 
 export default function MappeSeite() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const alleDienstleister = useDienstleister();
   const { alleArtikel, favoriten, favoritUmschalten, favoritenDienstleister, dienstleisterFavoritUmschalten, mappen, inEngereVerschieben, mappenEintragUmschalten, stimmeUmschalten, mappeGeteilt, freundinEingeladen, mappeLoeschen } = useAppZustand();
 
   const [ablegen, setAblegen] = useState<string | null>(null); // Eintrag, der in eine andere Mappe soll
@@ -131,7 +132,7 @@ export default function MappeSeite() {
         ) : (
           liste.map(({ artikelId, von }) => {
             if (inhalt === 'dienstleister') {
-              const d = ALLE_DIENSTLEISTER.find((x) => x.id === artikelId);
+              const d = alleDienstleister.find((x) => x.id === artikelId);
               if (!d) return null;
               return (
                 <View key={artikelId} style={styles.zeile}>

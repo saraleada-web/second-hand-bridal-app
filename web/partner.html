@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<!-- Partnerbereich von Happily Reloved. Fertige Datei, bitte nicht von Hand ändern (Quelle: web/partner-quelle im App-Projekt). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data: https://pqelsnhecnnvzuzyfzho.supabase.co; connect-src https://pqelsnhecnnvzuzyfzho.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Partnerbereich | Happily Reloved</title>
+<style>:root { --pink: #B94C72; --pink-hell: #F9E9EF; --gold: #A8844F; --gold-dunkel: #866738; --gold-hell: #F5EFE6; --grund: #FBF8F4; --text: #2A2326; --grau: #6B5F63; --linie: #E8E0E2; --titel: "Cormorant Garamond", "Hoefler Text", Garamond, Georgia, serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--grund); color: var(--text); font: 16px/1.55 Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+header.kopf { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--linie); }
+header.kopf a { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--pink); margin-right: auto; }
+header.kopf svg { width: 38px; height: 46px; }
+header.kopf b { display: block; font: 500 17px/1.2 var(--titel); letter-spacing: .2em; }
+header.kopf small { display: block; font-size: 11px; letter-spacing: .12em; color: var(--grau); }
+main { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 20px; }
+main.breit { max-width: 1040px; }
+main > *, .karte > * { min-width: 0; }
+h1 { font: 500 36px/1.15 var(--titel); color: var(--pink); margin: 0; text-wrap: balance; }
+h2 { font: 500 25px/1.2 var(--titel); margin: 0; }
+p { margin: 0; }
+a { color: var(--pink); }
+.grau, small { color: var(--grau); font-size: 14px; }
+.karte { background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: 20px; display: grid; gap: 14px; }
+.karte.rosa { background: var(--pink-hell); border-color: transparent; }
+.formular, .feld { display: grid; gap: 14px; }
+.feld { gap: 6px; }
+.feld > span { font-weight: 500; font-size: 15px; }
+input:not([type=checkbox]):not([type=file]), textarea, select { width: 100%; font: inherit; color: inherit; padding: 12px 14px; border: 1px solid #CDBFC4; border-radius: 12px; background: #fff; }
+textarea { min-height: 130px; resize: vertical; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.code { font: 600 24px/1.3 ui-monospace, Menlo, Consolas, monospace !important; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.knopf { font-family: inherit; font-size: 16px; font-weight: 500; line-height: 1.2; padding: 15px 22px; border: 1.5px solid var(--pink); border-radius: 14px; background: var(--pink); color: #fff; cursor: pointer; }
+.knopf.hell { background: #fff; color: var(--pink); }
+.knopf.klein { padding: 9px 14px; font-size: 14px; border-radius: 10px; }
+.knopf:disabled { opacity: .55; cursor: default; }
+.textknopf { font: inherit; font-size: 14px; background: none; border: 0; padding: 8px 0; color: var(--pink); text-decoration: underline; cursor: pointer; text-align: left; }
+.reiter, .reihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reiter button { font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--linie); background: #fff; color: var(--text); cursor: pointer; }
+.reiter button[aria-pressed=true] { background: var(--pink); border-color: var(--pink); color: #fff; }
+.meldung { padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+.meldung.fehler { background: #FBEBE7; color: #8A2F1A; }
+.meldung.gut { background: #EAF0EC; color: #3E5649; }
+.meldung.info { background: var(--gold-hell); }
+.haken { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 14px; }
+.haken input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--pink); }
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.foto { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: var(--gold-hell); }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(42,35,38,.75); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.fotowahl { display: grid; place-items: center; text-align: center; min-height: 82px; border: 1.5px dashed var(--pink); border-radius: 12px; color: var(--pink); font-size: 14px; font-weight: 500; padding: 8px; cursor: pointer; }
+.fotowahl:focus-within { outline: 3px solid var(--pink); outline-offset: 2px; }
+.fotowahl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vorschau { max-width: 380px; width: 100%; justify-self: center; background: #fff; border: 1px solid var(--linie); border-radius: 18px; overflow: hidden; }
+.vorschau .bild { height: 180px; background: var(--gold-hell); display: grid; place-items: center; color: var(--gold-dunkel); font-size: 14px; }
+.vorschau .bild img { width: 100%; height: 180px; object-fit: cover; }
+.vorschau .text { padding: 16px; display: grid; gap: 6px; overflow-wrap: anywhere; white-space: pre-line; }
+.vorschau .art { font-size: 12px; letter-spacing: .05em; color: var(--gold-dunkel); font-weight: 500; }
+.vorschau .name { font: 600 21px/1.2 var(--titel); }
+.ganz { white-space: nowrap; }
+footer { text-align: center; padding: 0 20px 40px; font-size: 14px; color: var(--grau); }
+footer a { margin: 0 8px; }</style>
+</head>
+<body>
+<header class="kopf"><a href="/"><svg viewBox="16 10 158 172" aria-hidden="true"><circle cx="95" cy="103" r="74.5" fill="none" stroke="#A8844F" stroke-width="3"></circle><g transform="translate(84 13) scale(1)"><path d="M11 17 C 11 12, 16 11, 16 6.5 C 16 3, 13.5 1, 11 1 C 8.5 1, 6.5 2.6, 6.5 5" fill="none" stroke="#A8844F" stroke-width="3" stroke-linecap="round"></path></g><g transform="translate(55 43) scale(1)" fill="none" stroke="#A8844F" stroke-linejoin="round" stroke-linecap="round"><path d="M29 15 C 31 11.5, 37.5 11.5, 40 17 C 42.5 11.5, 49 11.5, 51 15 C 50 24, 47.5 30, 47 36 C 60 44, 72 70, 77 111 Q 71 107 65 111.5 Q 59 107 53 112 Q 47 107.5 40 112 Q 33 107.5 27 112 Q 21 107 15 111.5 Q 9 107 3 111 C 8 70, 20 44, 33 36 C 32.5 30, 30 24, 29 15 Z" stroke-width="3" fill="#A8844F" fill-opacity="0.07"></path><path d="M33 36 Q40 38.5 47 36" stroke-width="1.6" opacity="0.6"></path><path d="M14 64 Q 20.5 69 27 64.5 Q 33.5 69.5 40 65 Q 46.5 69.5 53 64.5 Q 59.5 69 66 64" stroke-width="1.6" opacity="0.6"></path><path d="M7 88 Q 13.5 93 20 88.5 Q 26.5 93.5 33 89 Q 40 94 47 89 Q 53.5 93.5 60 88.5 Q 66.5 93 73 88" stroke-width="1.6" opacity="0.6"></path><path d="M37 38 Q 33 70, 26 111 M43 38 Q 47 70, 54 111" stroke-width="1.6" opacity="0.6"></path></g></svg><span><b>HAPPILY RELOVED</b><small>Partnerbereich</small></span></a><span id="konto"></span></header>
+<main id="inhalt"><p>Einen Moment …</p><noscript>Bitte schalte JavaScript ein, damit der Partnerbereich funktioniert.</noscript></main>
+<footer><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/agb">AGB</a><a href="mailto:info@happily-reloved.com">Kontakt</a></footer>
+<script>
+// Gemeinsamer Teil von partner.html und partner-freigabe.html: Verbindung zu Supabase und kleine Helfer.
+// Adresse und Schlüssel sind öffentlich gedacht (wie in der App). Was jemand darf, prüft die Datenbank (06_partnerbereich.sql).
+const SUPABASE = 'https://pqelsnhecnnvzuzyfzho.supabase.co';
+const SCHLUESSEL = 'sb_publishable_O0LxHYd4odfNHx9yPILZNQ_d1Pe-5hF';
+const SEITE = 'https://www.happily-reloved.com/partner.html';
+const BUCKET = 'partner-fotos';
+
+/** Baut ein HTML-Element. Texte landen immer als reiner Text auf der Seite, nie als HTML. */
+function h(name, werte = {}, ...kinder) {
+  const e = document.createElement(name);
+  for (const [k, w] of Object.entries(werte)) {
+    if (w === undefined || w === null || w === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), w);
+    else if (k in e && k !== 'list') e[k] = w;
+    else e.setAttribute(k, w);
+  }
+  e.append(...kinder.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const $ = (id) => document.getElementById(id);
+const zeigen = (...inhalt) => { $('inhalt').replaceChildren(...inhalt.flat().filter(Boolean)); window.scrollTo(0, 0); };
+
+const FEHLER = {
+  'invalid login credentials': 'E-Mail oder Passwort stimmt nicht.',
+  'email not confirmed': 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in unserer Mail.',
+  'already registered': 'Mit dieser E-Mail gibt es schon ein Konto. Bitte melde dich an.',
+  'password should': 'Das Passwort ist zu einfach. Bitte nimm mindestens 8 Zeichen.',
+  'weak': 'Das Passwort ist zu einfach. Bitte nimm mindestens 8 Zeichen.',
+  'should be different': 'Bitte wähle ein anderes Passwort als bisher.',
+  'rate limit': 'Gerade gab es zu viele Versuche. Bitte probiere es später noch einmal.',
+  'security purposes': 'Bitte warte eine Minute und probiere es dann noch einmal.',
+  'sending confirmation': 'Die Bestätigungs-Mail konnte nicht verschickt werden. Bitte schreib uns an info@happily-reloved.com.',
+  'not authorized': 'Die Mail konnte nicht verschickt werden. Bitte schreib uns an info@happily-reloved.com.',
+  'validate email': 'Bitte prüfe deine E-Mail-Adresse.',
+  text_laenge: 'Die Beschreibung braucht 10 bis 600 Zeichen.',
+  preis_laenge: 'Die Preisinfo darf höchstens 80 Zeichen haben.',
+  website_falsch: 'Bitte prüfe die Website-Adresse, zum Beispiel www.dein-betrieb.at.',
+  rechte_fehlen: 'Bitte bestätige noch die Rechte an Fotos und Texten.',
+  foto_fehlt: 'Ein Foto ist nicht angekommen. Bitte schicke das Formular noch einmal ab.',
+  zu_viele_anfragen: 'Du hast schon drei offene Anfragen. Wir melden uns bald.',
+  betrieb_fehlt: 'Bitte gib den Namen deines Betriebs an.',
+  angaben_fehlen: 'Bitte gib Kategorie und Ort an.',
+  schon_vergeben: 'Dieser Eintrag gehört schon zu einem anderen Konto.',
+  nicht_mehr_offen: 'Das wurde inzwischen geändert oder schon entschieden. Bitte lade die Seite neu.',
+  kein_zugriff: 'Dieses Konto hat dafür keine Berechtigung.',
+  'failed to fetch': 'Keine Verbindung. Bitte prüfe dein Internet.',
+  'load failed': 'Keine Verbindung. Bitte prüfe dein Internet.',
+};
+function aufDeutsch(meldung) {
+  const m = String(meldung ?? '').toLowerCase();
+  for (const [teil, text] of Object.entries(FEHLER)) if (m.includes(teil)) return text;
+  return 'Das hat leider nicht geklappt. Bitte probiere es noch einmal oder schreib uns an info@happily-reloved.com.';
+}
+
+// --- Anmeldung ---
+let sitzung = JSON.parse(localStorage.getItem('hr_sitzung') ?? 'null');
+function sitzungMerken(s) {
+  sitzung = s ? { access_token: s.access_token, refresh_token: s.refresh_token, bis: Date.now() + (Number(s.expires_in) || 3600) * 1000 } : null;
+  if (sitzung) localStorage.setItem('hr_sitzung', JSON.stringify(sitzung));
+  else localStorage.removeItem('hr_sitzung');
+}
+/** Wer ist angemeldet? Steht im Zugangs-Token. */
+function ich() {
+  if (!sitzung) return null;
+  const teil = sitzung.access_token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/');
+  const daten = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(teil), (c) => c.charCodeAt(0))));
+  return { id: daten.sub, email: daten.email };
+}
+
+async function anfrage(pfad, { methode = 'GET', daten, kopf = {}, ohneKonto = false } = {}) {
+  if (!ohneKonto && sitzung && sitzung.bis < Date.now() + 60000) await erneuern();
+  const antwort = await fetch(SUPABASE + pfad, {
+    method: methode,
+    headers: {
+      apikey: SCHLUESSEL,
+      ...(sitzung && !ohneKonto ? { Authorization: `Bearer ${sitzung.access_token}` } : {}),
+      ...(daten !== undefined && !(daten instanceof Blob) ? { 'Content-Type': 'application/json' } : {}),
+      ...kopf,
+    },
+    body: daten === undefined ? undefined : daten instanceof Blob ? daten : JSON.stringify(daten),
+  });
+  const text = await antwort.text();
+  let inhalt = null;
+  try { inhalt = text ? JSON.parse(text) : null; } catch { /* keine JSON-Antwort */ }
+  if (!antwort.ok) throw new Error(inhalt?.msg ?? inhalt?.message ?? inhalt?.error_description ?? `Fehler ${antwort.status}`);
+  return inhalt;
+}
+let erneuerung = null;
+function erneuern() {
+  erneuerung ??= anfrage('/auth/v1/token?grant_type=refresh_token', { methode: 'POST', daten: { refresh_token: sitzung.refresh_token }, ohneKonto: true })
+    .then(sitzungMerken, () => { sitzungMerken(null); location.reload(); return new Promise(() => {}); })
+    .finally(() => { erneuerung = null; });
+  return erneuerung;
+}
+const anmelden = async (email, password) => sitzungMerken(await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password }, ohneKonto: true }));
+const abmelden = async () => { await anfrage('/auth/v1/logout?scope=local', { methode: 'POST' }).catch(() => {}); sitzungMerken(null); location.reload(); };
+
+// --- Datenbank und Fotos ---
+const lesen = (tabelle, suche, kopf) => anfrage(`/rest/v1/${tabelle}?${suche}`, { kopf });
+const rufen = (funktion, daten = {}) => anfrage(`/rest/v1/rpc/${funktion}`, { methode: 'POST', daten });
+/** Supabase gibt höchstens 1000 Zeilen auf einmal zurück, darum in Portionen holen */
+async function alleLesen(tabelle, suche) {
+  const alle = [];
+  for (let ab = 0; ; ab += 1000) {
+    const teil = await lesen(tabelle, `${suche}&offset=${ab}&limit=1000`);
+    alle.push(...teil);
+    if (teil.length < 1000) return alle;
+  }
+}
+const fotoAdresse = (pfad) => `${SUPABASE}/storage/v1/object/public/${BUCKET}/${pfad.split('/').map(encodeURIComponent).join('/')}`;
+/** Alte Fotos eines Eintrags löschen. Was gezeigt wird oder auf Freigabe wartet, schützt die Datenbank. */
+async function aufraeumen(id) {
+  const dateien = await anfrage(`/storage/v1/object/list/${BUCKET}`, { methode: 'POST', daten: { prefix: `${id}/`, limit: 1000 } });
+  if (dateien.length) await anfrage(`/storage/v1/object/${BUCKET}`, { methode: 'DELETE', daten: { prefixes: dateien.map((d) => `${id}/${d.name}`) } });
+}
+
+// --- Bausteine ---
+const meldung = (text, art = 'fehler') => h('p', { className: `meldung ${art}`, role: art === 'fehler' ? 'alert' : 'status' }, text);
+const feld = (beschriftung, eingabe, hinweis) => h('label', { className: 'feld' }, h('span', {}, beschriftung), eingabe, hinweis && h('small', {}, hinweis));
+/** Formular mit Knopf: sperrt beim Senden und zeigt Fehler direkt über dem Knopf */
+function formular(knopfText, senden, ...inhalt) {
+  const platz = h('div');
+  const knopf = h('button', { className: 'knopf', type: 'submit' }, knopfText);
+  return h('form', {
+    className: 'formular',
+    onsubmit: async (e) => {
+      e.preventDefault();
+      platz.replaceChildren();
+      knopf.disabled = true;
+      knopf.textContent = 'Einen Moment …';
+      try {
+        const m = await senden();
+        if (m) platz.replaceChildren(m);
+      } catch (f) {
+        platz.replaceChildren(meldung(aufDeutsch(f.message)));
+      }
+      knopf.disabled = false;
+      knopf.textContent = knopfText;
+    },
+  }, inhalt, platz, knopf);
+}
+function anmeldeFormular(danach) {
+  const email = h('input', { type: 'email', required: true, autocomplete: 'email' });
+  const passwort = h('input', { type: 'password', required: true, autocomplete: 'current-password' });
+  return [
+    formular('Anmelden', async () => { await anmelden(email.value.trim(), passwort.value); await danach(); }, feld('E-Mail', email), feld('Passwort', passwort)),
+    h('button', {
+      className: 'textknopf', type: 'button',
+      onclick: async (e) => {
+        if (!email.reportValidity()) return;
+        const knopf = e.currentTarget;
+        try {
+          await anfrage(`/auth/v1/recover?redirect_to=${encodeURIComponent(SEITE)}`, { methode: 'POST', daten: { email: email.value.trim() }, ohneKonto: true });
+          knopf.replaceWith(meldung('Wenn es zu dieser E-Mail ein Konto gibt, ist jetzt eine Mail mit einem Link unterwegs.', 'gut'));
+        } catch (f) { knopf.after(meldung(aufDeutsch(f.message))); }
+      },
+    }, 'Passwort vergessen? E-Mail oben eintragen und hier tippen'),
+  ];
+}
+// Seite für die Betriebe: Code eingeben, Konto anlegen, Eintrag pflegen.
+const ARTEN = ['Locations', 'Trauung', 'Brautstyling', 'Schneiderei', 'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band', 'Diverses'];
+const MAX_FOTOS = 9;
+
+const suche = new URLSearchParams(location.search);
+const anker = new URLSearchParams(location.hash.slice(1));
+// Den Code aus dem QR-Code merken, bis er eingelöst ist (auch über die Bestätigungs-Mail hinweg)
+if (anker.get('code')) localStorage.setItem('hr_code', anker.get('code').slice(0, 20));
+if (suche.get('id')) localStorage.setItem('hr_eintrag', suche.get('id').slice(0, 60));
+const gemerkterCode = () => localStorage.getItem('hr_code') ?? '';
+
+function kopfzeile() {
+  $('konto').replaceChildren(...(sitzung ? [h('button', { className: 'textknopf', type: 'button', onclick: abmelden }, 'Abmelden')] : []));
+}
+
+// --- Ohne Anmeldung ---
+function codeFeld() {
+  return h('input', { className: 'code', value: gemerkterCode(), placeholder: 'XXXXX-XXXXX', maxLength: 14, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false });
+}
+async function startSeite(modus = 'neu') {
+  const code = gemerkterCode();
+  const betrieb = code ? await rufen('partner_code_ansehen', { p_code: code }).catch(() => null) : null;
+  const reiter = (m, text) => h('button', { type: 'button', 'aria-pressed': String(modus === m), onclick: () => startSeite(m) }, text);
+
+  const eingabe = codeFeld();
+  const codeKarte = betrieb
+    ? h('section', { className: 'karte rosa' },
+        h('p', { className: 'grau' }, 'Dein Eintrag'),
+        h('h2', {}, betrieb.name),
+        h('p', {}, `${betrieb.art} · ${betrieb.ort}`),
+        betrieb.vergeben && meldung('Dieser Code wurde schon eingelöst. Melde dich mit dem Konto an, das du damals angelegt hast. Du warst das nicht? Schreib uns bitte an info@happily-reloved.com.', 'info'),
+        h('button', { className: 'textknopf', type: 'button', onclick: () => { localStorage.removeItem('hr_code'); startSeite(modus); } }, 'Das ist nicht mein Betrieb'))
+    : h('section', { className: 'karte' },
+        h('h2', {}, 'Hast du einen Zugangscode?'),
+        h('p', { className: 'grau' }, 'Er steht in unserem Brief oder auf der Karte, die du bekommen hast.'),
+        formular('Code prüfen', async () => {
+          const b = await rufen('partner_code_ansehen', { p_code: eingabe.value });
+          if (!b) return meldung('Diesen Code kennen wir nicht. Bitte prüfe, ob du dich vertippt hast.');
+          localStorage.setItem('hr_code', eingabe.value.trim());
+          await startSeite(modus);
+        }, feld('Zugangscode', eingabe)),
+        h('p', { className: 'grau' }, 'Kein Code? Leg unten ein Konto an und schick uns eine kurze Anfrage.'));
+
+  zeigen(
+    h('h1', {}, 'Zeig Bräuten, was du kannst.'),
+    h('p', {}, 'In der App Happily Reloved finden Bräute Dienstleister in der Nähe ihres Hochzeitsorts. Hier pflegst du deinen Eintrag selbst, mit eigenen Fotos und eigenem Text. Der Eintrag ist kostenlos.'),
+    codeKarte,
+    h('section', { className: 'karte' },
+      h('div', { className: 'reiter' }, reiter('neu', 'Konto anlegen'), reiter('alt', 'Anmelden')),
+      modus === 'neu' ? registrieren(betrieb) : anmeldeFormular(start)),
+  );
+}
+function registrieren(betrieb) {
+  const email = h('input', { type: 'email', required: true, autocomplete: 'email' });
+  const passwort = h('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
+  const agb = h('input', { type: 'checkbox', required: true });
+  return formular('Konto anlegen', async () => {
+    const adresse = email.value.trim();
+    const r = await anfrage(`/auth/v1/signup?redirect_to=${encodeURIComponent(SEITE)}`, {
+      methode: 'POST', ohneKonto: true, daten: { email: adresse, password: passwort.value, data: { name: betrieb?.name ?? 'Dienstleister' } },
+    });
+    if (r.access_token) { sitzungMerken(r); return start(); }
+    zeigen(h('h1', {}, 'Fast geschafft'), h('section', { className: 'karte' },
+      h('p', {}, `Wir haben eine Mail an ${adresse} geschickt. Tippe dort auf den Link, dann geht es hier weiter.`),
+      h('p', { className: 'grau' }, 'Nichts da? Schau bitte auch im Spam-Ordner nach. Falls es mit dieser E-Mail schon ein Konto gibt, melde dich einfach an.'),
+      h('button', { className: 'knopf hell', type: 'button', onclick: () => startSeite('alt') }, 'Zur Anmeldung')));
+  },
+    feld('E-Mail', email), feld('Passwort', passwort, 'Mindestens 8 Zeichen'),
+    h('label', { className: 'haken' }, agb, h('span', {}, 'Ich handle für den Betrieb und bin mit den ', h('a', { href: '/agb', target: '_blank' }, 'Nutzungsbedingungen'), ' einverstanden. Wie wir Daten verarbeiten, steht im ', h('a', { href: '/datenschutz', target: '_blank' }, 'Datenschutz'), '.')));
+}
+
+function neuesPasswort() {
+  const passwort = h('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
+  zeigen(h('h1', {}, 'Neues Passwort'), h('section', { className: 'karte' },
+    formular('Speichern', async () => {
+      await anfrage('/auth/v1/user', { methode: 'PUT', daten: { password: passwort.value } });
+      await start();
+    }, feld('Neues Passwort', passwort, 'Mindestens 8 Zeichen'))));
+}
+
+// --- Angemeldet ---
+const GRUENDE = {
+  falsch: 'Diesen Code kennen wir nicht. Bitte prüfe, ob du dich vertippt hast.',
+  vergeben: 'Dieser Code wurde schon eingelöst. Du warst das nicht? Schreib uns bitte an info@happily-reloved.com.',
+  zu_viele: 'Zu viele falsche Codes. Bitte probiere es in einer Stunde noch einmal.',
+};
+async function einloesen(code) {
+  const r = await rufen('partner_code_einloesen', { p_code: code });
+  if (r.ok || r.grund !== 'zu_viele') localStorage.removeItem('hr_code');
+  return r;
+}
+
+async function start(auswahl) {
+  kopfzeile();
+  if (!sitzung) return startSeite();
+  let hinweis = null;
+  if (gemerkterCode()) {
+    const r = await einloesen(gemerkterCode());
+    if (r.ok) auswahl = r.id;
+    else hinweis = meldung(GRUENDE[r.grund] ?? aufDeutsch());
+  }
+  const meine = await lesen('dienstleister_partner', `select=dienstleister_id&nutzer_id=eq.${ich().id}`);
+  if (!meine.length || auswahl === 'neu') return ohneEintrag(hinweis, meine.length > 0);
+  const eintraege = await lesen('dienstleister', `select=*&id=in.(${meine.map((m) => m.dienstleister_id).join(',')})&order=name`);
+  const e = eintraege.find((x) => x.id === auswahl) ?? eintraege[0];
+  const [letzte] = await lesen('dienstleister_aenderungen', `select=*&dienstleister_id=eq.${e.id}&nutzer_id=eq.${ich().id}&order=erstellt_am.desc&limit=1`);
+  eintragSeite(e, letzte, eintraege, hinweis);
+}
+
+async function ohneEintrag(hinweis, hatSchon) {
+  const anfragen = await lesen('partner_anfragen', `select=*&nutzer_id=eq.${ich().id}&order=erstellt_am.desc`);
+  const code = codeFeld();
+  const STATUS = { offen: 'wird geprüft', freigegeben: 'freigegeben', abgelehnt: 'abgelehnt' };
+  zeigen(
+    h('h1', {}, hatSchon ? 'Weiteren Betrieb hinzufügen' : 'Willkommen!'),
+    hinweis,
+    hatSchon && h('button', { className: 'textknopf', type: 'button', onclick: () => start() }, 'Zurück zu meinem Eintrag'),
+    anfragen.length > 0 && h('section', { className: 'karte rosa' }, h('h2', {}, 'Deine Anfragen'),
+      anfragen.map((a) => h('p', {}, h('b', {}, a.betrieb), `: ${STATUS[a.status]}${a.grund ? `. ${a.grund}` : ''}`)),
+      h('p', { className: 'grau' }, 'Sobald eine Anfrage freigegeben ist, kannst du den Eintrag hier bearbeiten.')),
+    h('section', { className: 'karte' }, h('h2', {}, 'Mit Zugangscode'),
+      formular('Eintrag übernehmen', async () => {
+        const r = await einloesen(code.value);
+        if (!r.ok) return meldung(GRUENDE[r.grund] ?? aufDeutsch());
+        await start(r.id);
+      }, feld('Zugangscode aus dem Brief oder von der Karte', code))),
+    await anfrageKarte(),
+  );
+}
+
+async function anfrageKarte() {
+  let gewaehlt = null;
+  const name = h('input', { required: true, maxLength: 120, autocomplete: 'organization' });
+  const treffer = h('div', { className: 'reihe' });
+  const art = h('select', {}, ARTEN.map((a) => h('option', {}, a)));
+  const ort = h('input', { required: true, maxLength: 80 });
+  const land = h('select', {}, ['Österreich', 'Deutschland', 'Schweiz'].map((l) => h('option', {}, l)));
+  const website = h('input', { maxLength: 200, placeholder: 'www.dein-betrieb.at', inputMode: 'url', autocapitalize: 'none' });
+  const nachricht = h('textarea', { maxLength: 1000 });
+  const nurNeu = h('div', { className: 'formular' }, feld('Kategorie', art), feld('Ort', ort), feld('Land', land), feld('Website (freiwillig)', website));
+  const waehlen = (d) => {
+    gewaehlt = d;
+    nurNeu.hidden = !!d;
+    ort.required = !d;
+    if (d) name.value = d.name;
+    treffer.replaceChildren(...(d ? [meldung(`Ausgewählt: ${d.name}, ${d.ort}`, 'gut'), h('button', { className: 'textknopf', type: 'button', onclick: () => waehlen(null) }, 'Doch nicht mein Eintrag')] : []));
+  };
+  // Beim Tippen nach vorhandenen Einträgen suchen, damit kein Betrieb doppelt angelegt wird
+  let warten;
+  name.addEventListener('input', () => {
+    if (gewaehlt) waehlen(null);
+    clearTimeout(warten);
+    warten = setTimeout(async () => {
+      const text = name.value.replace(/[^\p{L}\p{N} ]/gu, ' ').trim();
+      if (text.length < 3) return treffer.replaceChildren();
+      const liste = await lesen('dienstleister', `select=id,name,ort&status=eq.sichtbar&name=ilike.${encodeURIComponent(`*${text.replace(/\s+/g, '*')}*`)}&limit=5`).catch(() => []);
+      if (gewaehlt) return;
+      treffer.replaceChildren(...(liste.length ? [h('small', {}, 'Ist einer davon dein Betrieb?'), ...liste.map((d) => h('button', { className: 'knopf hell klein', type: 'button', onclick: () => waehlen(d) }, `${d.name}, ${d.ort}`))] : []));
+    }, 350);
+  });
+  // Aus der App kommt man mit ?id=… direkt zu seinem Eintrag
+  const vorwahl = localStorage.getItem('hr_eintrag');
+  if (vorwahl) {
+    const [d] = await lesen('dienstleister', `select=id,name,ort&status=eq.sichtbar&id=eq.${encodeURIComponent(vorwahl)}`).catch(() => []);
+    if (d) waehlen(d);
+  }
+  return h('section', { className: 'karte' }, h('h2', {}, 'Ohne Zugangscode'),
+    h('p', { className: 'grau' }, 'Schick uns eine Anfrage. Wir prüfen, ob du zu dem Betrieb gehörst, und schalten dich dann frei.'),
+    formular('Anfrage senden', async () => {
+      await rufen('partner_anfrage_stellen', {
+        p_dienstleister_id: gewaehlt?.id ?? null, p_betrieb: name.value, p_art: gewaehlt ? null : art.value, p_ort: gewaehlt ? null : ort.value,
+        p_land: gewaehlt ? null : land.value, p_website: gewaehlt ? null : website.value, p_nachricht: nachricht.value.trim() || null,
+      });
+      localStorage.removeItem('hr_eintrag');
+      await ohneEintrag(meldung('Danke! Deine Anfrage ist da, wir prüfen sie so schnell wie möglich.', 'gut'));
+    }, feld('Name deines Betriebs', name), treffer, nurNeu,
+      feld('Woran erkennen wir, dass du zum Betrieb gehörst?', nachricht, 'Zum Beispiel deine Funktion. Am schnellsten geht es, wenn du dich mit der E-Mail-Adresse des Betriebs registriert hast.')));
+}
+
+/** Foto verkleinern. Dabei fallen auch versteckte Angaben wie der Aufnahmeort weg. */
+async function verkleinern(datei) {
+  const bild = await createImageBitmap(datei, { imageOrientation: 'from-image' });
+  const f = Math.min(1, 1600 / Math.max(bild.width, bild.height));
+  const flaeche = h('canvas', { width: Math.round(bild.width * f), height: Math.round(bild.height * f) });
+  const stift = flaeche.getContext('2d');
+  stift.fillStyle = '#fff'; // durchsichtige PNGs bekommen einen weißen Hintergrund
+  stift.fillRect(0, 0, flaeche.width, flaeche.height);
+  stift.drawImage(bild, 0, 0, flaeche.width, flaeche.height);
+  return new Promise((ok, f2) => flaeche.toBlob((b) => (b ? ok(b) : f2(new Error('foto'))), 'image/jpeg', 0.85));
+}
+
+function eintragSeite(e, letzte, eintraege, hinweis) {
+  // Wartet eine Änderung oder wurde sie abgelehnt, dort weiterschreiben, sonst mit dem, was in der App steht.
+  // Abgelehnte Fotos sind schon gelöscht, darum dann nur die Texte übernehmen.
+  const weiter = letzte?.status === 'offen' ? letzte
+    : letzte?.status === 'abgelehnt' ? { ...e, text: letzte.text, website: letzte.website, preis_info: letzte.preis_info } : e;
+  // Fotos: entweder schon hochgeladen (pfad) oder neu gewählt (blob)
+  const alsFoto = (pfad) => ({ pfad, url: fotoAdresse(pfad) });
+  let titel = weiter.titelbild ? alsFoto(weiter.titelbild) : null;
+  let fotos = weiter.bilder.map(alsFoto);
+
+  const text = h('textarea', { required: true, minLength: 10, maxLength: 600, value: weiter.text });
+  const zaehler = h('small');
+  const website = h('input', { maxLength: 200, value: weiter.website ?? '', placeholder: 'www.dein-betrieb.at', inputMode: 'url', autocapitalize: 'none' });
+  const preis = h('input', { maxLength: 80, value: weiter.preis_info ?? '', placeholder: 'z. B. ab 1.200 €' });
+  const rechte = h('input', { type: 'checkbox', required: true });
+  const titelPlatz = h('div', { className: 'fotos' });
+  const fotoPlatz = h('div', { className: 'fotos' });
+  const fotoFehler = h('div');
+  const vorschau = h('div', { className: 'vorschau' });
+
+  const waehler = (beschriftung, mehrere, nehmen) => h('label', { className: 'fotowahl' }, beschriftung, h('input', {
+    type: 'file', accept: 'image/jpeg,image/png,image/webp,image/heic', multiple: mehrere,
+    onchange: async (ev) => {
+      fotoFehler.replaceChildren();
+      for (const datei of [...ev.target.files]) {
+        try {
+          const blob = await verkleinern(datei);
+          nehmen({ blob, url: URL.createObjectURL(blob) });
+        } catch {
+          fotoFehler.replaceChildren(meldung(`„${datei.name}“ konnte nicht gelesen werden. Bitte nimm ein JPG- oder PNG-Bild.`));
+        }
+      }
+      malen();
+    },
+  }));
+  const kachel = (f, beschreibung, weg) => h('div', { className: 'foto' }, h('img', { src: f.url, alt: beschreibung }), h('button', { type: 'button', 'aria-label': `${beschreibung} entfernen`, onclick: () => { weg(); malen(); } }, '×'));
+  function malen() {
+    titelPlatz.replaceChildren(...(titel ? [kachel(titel, 'Titelbild', () => { titel = null; })] : [waehler('Titelbild wählen', false, (f) => { titel = f; })]));
+    fotoPlatz.replaceChildren(
+      ...fotos.map((f, i) => kachel(f, `Foto ${i + 1}`, () => { fotos = fotos.filter((x) => x !== f); })),
+      ...(fotos.length < MAX_FOTOS ? [waehler('Fotos hinzufügen', true, (f) => { if (fotos.length < MAX_FOTOS) fotos.push(f); })] : []));
+    vorschauMalen();
+  }
+  function vorschauMalen() {
+    zaehler.textContent = `${text.value.length} von 600 Zeichen`;
+    const zusatz = [preis.value.trim(), website.value.trim() && 'Website ›'].filter(Boolean).join(' · ');
+    vorschau.replaceChildren(
+      h('div', { className: 'bild' }, titel ? h('img', { src: titel.url, alt: '' }) : 'Ohne Titelbild zeigen wir eine Zeichnung'),
+      h('div', { className: 'text' }, h('span', { className: 'art' }, e.unterart ?? e.art), h('span', { className: 'name' }, e.name), h('span', { className: 'grau' }, e.ort), h('span', {}, text.value), zusatz && h('span', { className: 'grau' }, zusatz)));
+  }
+  for (const f of [text, website, preis]) f.addEventListener('input', vorschauMalen);
+
+  async function hochladen(f) {
+    if (!f.pfad) {
+      const pfad = `${e.id}/${crypto.randomUUID()}.jpg`;
+      await anfrage(`/storage/v1/object/${BUCKET}/${pfad}`, { methode: 'POST', daten: f.blob, kopf: { 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000' } });
+      f.pfad = pfad;
+    }
+    return f.pfad;
+  }
+
+  const stand = letzte?.status === 'offen' ? meldung('Deine Änderung wird gerade geprüft. Danach erscheint sie automatisch in der App. Du kannst sie bis dahin noch anpassen.', 'info')
+    : letzte?.status === 'abgelehnt' ? meldung(`Deine letzte Änderung konnten wir nicht freigeben.${letzte.grund ? ` Grund: ${letzte.grund}` : ''} Bitte passe sie an und schick sie noch einmal.`)
+    : e.status === 'entfernt' ? meldung('Dein Eintrag ist nicht mehr in der App. Schickst du eine neue Version und wir geben sie frei, erscheint er wieder.', 'info')
+    : e.status === 'versteckt' ? meldung('Dein Eintrag ist gerade ausgeblendet. Fragen? Schreib uns an info@happily-reloved.com.', 'info')
+    : e.oeffentlich ? meldung('In der App steht noch unser kurzer Text aus öffentlichen Quellen. Ergänze jetzt deine Fotos und deine Beschreibung.', 'info')
+    : meldung('Dein Eintrag ist in der App sichtbar.', 'gut');
+
+  zeigen(
+    h('div', {}, h('p', { className: 'grau' }, `${e.unterart ?? e.art} · ${e.ort}`), h('h1', {}, e.name)),
+    hinweis,
+    h('div', { className: 'reiter' },
+      eintraege.length > 1 && eintraege.map((x) => h('button', { type: 'button', 'aria-pressed': String(x.id === e.id), onclick: () => start(x.id) }, x.name)),
+      h('button', { className: 'textknopf', type: 'button', style: 'padding:0;border:0;background:none;color:var(--pink)', onclick: () => start('neu') }, 'Weiteren Betrieb hinzufügen')),
+    stand,
+    h('section', { className: 'karte' }, h('h2', {}, 'Eintrag bearbeiten'),
+      formular('Zur Freigabe schicken', async () => {
+        const pfadTitel = titel ? await hochladen(titel) : null;
+        const pfade = [];
+        for (const f of fotos) pfade.push(await hochladen(f));
+        await rufen('partner_aenderung_einreichen', {
+          p_id: e.id, p_text: text.value, p_website: website.value, p_preis_info: preis.value, p_titelbild: pfadTitel, p_bilder: pfade, p_rechte: rechte.checked,
+        });
+        await aufraeumen(e.id).catch(() => {});
+        await start(e.id);
+      },
+        h('div', { className: 'feld' }, h('span', { style: 'font-weight:500' }, 'Titelbild'), titelPlatz, h('small', {}, 'Am besten im Querformat. Dieses Bild sehen Bräute zuerst.')),
+        h('div', { className: 'feld' }, h('span', { style: 'font-weight:500' }, `Weitere Fotos (bis zu ${MAX_FOTOS})`), fotoPlatz),
+        fotoFehler,
+        feld('Beschreibung', text, zaehler),
+        feld('Website', website),
+        feld('Preisinfo (freiwillig)', preis),
+        h('label', { className: 'haken' }, rechte, h('span', {}, 'Ich habe die Rechte an diesen Fotos und Texten, und erkennbare Personen sind einverstanden. Happily Reloved darf sie kostenlos in der App und auf der Webseite zeigen, solange mein Eintrag besteht.')))),
+    h('section', { className: 'karte' }, h('h2', {}, 'So sieht es in der App aus'), vorschau,
+      h('p', { className: 'grau' }, `Name, Kategorie oder Ort stimmt nicht? Schreib uns an info@happily-reloved.com, wir ändern das.`)),
+    h('section', { className: 'karte' }, h('h2', {}, 'Eintrag oder Konto löschen'),
+      e.status !== 'entfernt' && bestaetigen('Eintrag aus der App entfernen', 'Dein Eintrag verschwindet aus der App, Fotos und Texte werden gelöscht. Dein Konto bleibt bestehen.', async () => {
+        await rufen('partner_eintrag_entfernen', { p_id: e.id });
+        await aufraeumen(e.id);
+        await start(e.id);
+      }),
+      bestaetigen('Konto löschen', `Dein Konto ${ich().email} wird endgültig gelöscht. ${eintraege.length > 1 ? 'Alle deine Einträge verschwinden' : 'Dein Eintrag verschwindet'} aus der App. Nutzt du dieselbe E-Mail auch als Braut in der App, werden dort ebenfalls Profil, Anzeigen und Chats gelöscht.`, async () => {
+        for (const x of eintraege) {
+          await rufen('partner_eintrag_entfernen', { p_id: x.id });
+          await aufraeumen(x.id);
+        }
+        await rufen('konto_loeschen');
+        sitzungMerken(null);
+        kopfzeile();
+        zeigen(h('h1', {}, 'Dein Konto ist gelöscht'), h('p', {}, 'Danke, dass du dabei warst.'));
+      })),
+  );
+  malen();
+}
+
+/** Knopf, der vor dem Löschen noch einmal nachfragt */
+function bestaetigen(beschriftung, warnung, tun) {
+  const platz = h('div');
+  const zu = () => platz.replaceChildren(h('button', { className: 'textknopf', type: 'button', onclick: auf }, beschriftung));
+  const auf = () => platz.replaceChildren(h('div', { className: 'formular' }, h('p', {}, warnung), formular(`Ja, ${beschriftung}`, tun), h('button', { className: 'knopf hell', type: 'button', onclick: zu }, 'Abbrechen')));
+  zu();
+  return platz;
+}
+
+// --- Los geht's ---
+(async () => {
+  // Zurück aus einer Mail (Bestätigung oder Passwort vergessen): Supabase hängt die Anmeldung hinten an
+  const art = anker.get('type');
+  if (anker.get('access_token')) sitzungMerken(Object.fromEntries(anker));
+  const mailFehler = anker.get('error_description');
+  history.replaceState(null, '', location.pathname);
+  try {
+    if (sitzung && art === 'recovery') { kopfzeile(); return neuesPasswort(); }
+    await start();
+    if (mailFehler) $('inhalt').prepend(meldung('Der Link aus der Mail ist abgelaufen oder wurde schon benutzt. Bitte melde dich an oder fordere einen neuen an.'));
+  } catch (f) {
+    zeigen(h('h1', {}, 'Partnerbereich'), meldung(aufDeutsch(f.message)), h('button', { className: 'knopf hell', type: 'button', onclick: () => location.reload() }, 'Noch einmal versuchen'));
+  }
+})();
+</script>
+</body>
+</html>

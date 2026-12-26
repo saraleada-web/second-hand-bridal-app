@@ -5,6 +5,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import type { Rolle } from './components/Rollenwahl';
 import { Alert } from 'react-native';
 import { alleArtikelFotosLoeschen } from './anzeigen';
+import { partnerEintraegeEntfernen } from './dienstleisterDienst';
 import { mitAppleAnmelden } from './appleAnmeldung';
 import { profilbildAusGalerie, profilbilderLoeschen, profilbildEntfernen, profilbildHochladen } from './profilbild';
 import { supabase } from './supabase';
@@ -175,6 +176,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     if (session) {
       await profilbilderLoeschen(session.user.id).catch(() => {});
       await alleArtikelFotosLoeschen(session.user.id).catch(() => {});
+      await partnerEintraegeEntfernen(session.user.id).catch(() => {});
     }
     const { error } = await supabase.rpc('konto_loeschen');
     if (error) return aufDeutsch(error.message);
