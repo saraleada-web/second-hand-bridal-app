@@ -1,5 +1,6 @@
 // Titelbild für eine Dienstleister-Anzeige. Mit echtem Foto, sonst eine Zeichnung passend zur Art.
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { DienstleisterArt } from '../dienstleister';
 import { farben, schrift } from '../theme';
@@ -53,13 +54,41 @@ function Zeichnung({ art }: { art: DienstleisterArt }) {
   }
 }
 
-/** groesse: für kleine quadratische Vorschaubilder (z. B. in Mappen), sonst volle Breite */
-export function DienstleisterBild({ art, uri, groesse }: { art: DienstleisterArt; uri?: string; groesse?: number }) {
+/** Mehrere Fotos zum Wischen, mit Fotozähler */
+function FotoStreifen({ fotos }: { fotos: string[] }) {
+  const [breite, setBreite] = useState(0);
+  const [seite, setSeite] = useState(0);
+  return (
+    <View style={StyleSheet.absoluteFill} onLayout={(e) => setBreite(e.nativeEvent.layout.width)}>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => breite > 0 && setSeite(Math.round(e.nativeEvent.contentOffset.x / breite))}
+      >
+        {fotos.map((uri, i) => (
+          // Erst laden, wenn das Foto gleich an der Reihe ist
+          <View key={uri} style={{ width: breite, height: '100%' }}>
+            {i <= seite + 1 && <Image source={{ uri }} style={StyleSheet.absoluteFill} />}
+          </View>
+        ))}
+      </ScrollView>
+      <Text style={styles.platzhalter}>{seite + 1} / {fotos.length}</Text>
+    </View>
+  );
+}
+
+/** groesse: für kleine quadratische Vorschaubilder (z. B. in Mappen), sonst volle Breite. weitere: Fotos zum Weiterwischen */
+export function DienstleisterBild({ art, uri, weitere, groesse }: { art: DienstleisterArt; uri?: string; weitere?: string[]; groesse?: number }) {
   const klein = groesse !== undefined;
+  const fotos = [uri, ...(weitere ?? [])].filter((f): f is string => !!f);
   return (
     <View style={[styles.bild, { backgroundColor: HINTERGRUND[art] }, klein && { width: groesse, height: groesse, borderRadius: 10 }]}>
-      {uri ? (
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} />
+      {fotos.length > 1 && !klein ? (
+        <FotoStreifen fotos={fotos} />
+      ) : fotos.length > 0 ? (
+        <Image source={{ uri: fotos[0] }} style={StyleSheet.absoluteFill} />
       ) : (
         <>
           <Svg width={klein ? groesse * 0.7 : 120} height={klein ? groesse * 0.65 : 110} viewBox="0 0 120 110">

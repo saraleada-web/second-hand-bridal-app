@@ -1,5 +1,6 @@
 // Tipps: Hochzeits-Dienstleister. Am Anfang trägt Sara die Einträge selbst ein (keine bezahlten Anzeigen).
-// Partnerinnen und Partner können ihren Eintrag später im Partnerbereich selbst pflegen.
+// Betriebe pflegen ihren Eintrag im Partnerbereich auf der Webseite. Die App lädt den aktuellen Stand aus Supabase
+// (src/dienstleisterDienst.ts, useDienstleister). Die Listen hier sind der Startbestand und die Reserve ohne Internet.
 
 export const DIENSTLEISTER_ARTEN = [
   'Locations', 'Trauung', 'Brautstyling', 'Schneiderei', 'Foto & Video', 'Juweliere', 'Hochzeitsplanung', 'Floristik', 'Dekoration', 'Catering', 'Hochzeitstorte', 'Musik/DJ/Band',
@@ -29,6 +30,8 @@ export type Dienstleister = {
   preisInfo?: string;
   /** Titelbild (Foto der Location, eines Brautstraußes usw.). Ohne Foto zeigt die App eine Zeichnung. */
   titelbild?: string;
+  /** weitere Fotos, vom Betrieb selbst hochgeladen */
+  bilder?: string[];
   /** wie oft andere den Dienstleister favorisiert haben (ohne mich) */
   likes?: number;
   /** true = Eintrag stammt aus öffentlichen Quellen (noch nicht vom Betrieb selbst gepflegt) */
@@ -43,4 +46,5 @@ import { DIENSTLEISTER_DEUTSCHLAND } from './dienstleisterDeutschland';
 import { DIENSTLEISTER_OESTERREICH } from './dienstleisterOesterreich';
 import { DIENSTLEISTER_SALZBURG } from './dienstleisterSalzburg';
 import { DIENSTLEISTER_SCHNEIDEREI } from './dienstleisterSchneiderei';
+// In Bildschirmen immer useDienstleister() benutzen, nicht diese Liste direkt.
 export const ALLE_DIENSTLEISTER: Dienstleister[] = [...DIENSTLEISTER_SALZBURG, ...DIENSTLEISTER_OESTERREICH, ...DIENSTLEISTER_AUTOS, ...DIENSTLEISTER_SCHNEIDEREI, ...DIENSTLEISTER_DEUTSCHLAND];

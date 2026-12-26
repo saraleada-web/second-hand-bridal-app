@@ -1,5 +1,5 @@
 // Tipps: Anzeigen von Fotografen, Juwelieren, Planern, Floristen usw. in der Nähe.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,10 +12,8 @@ import { MappenAuswahl } from '../../components/MappenAuswahl';
 import { KmRegler } from '../../components/KmRegler';
 import { OrtAuswahl } from '../../components/OrtAuswahl';
 import { entfernungKm, LAENDER, Land, Ort, ORTE } from '../../orte';
-import { ALLE_DIENSTLEISTER, DIENSTLEISTER_ARTEN, DienstleisterArt, DIVERSES_UNTERARTEN, DiversesUnterart } from '../../dienstleister';
-
-// Nur Kategorien zeigen, in denen es auch Einträge gibt
-const ARTEN_MIT_EINTRAG = DIENSTLEISTER_ARTEN.filter((a) => ALLE_DIENSTLEISTER.some((d) => d.art === a));
+import { DIENSTLEISTER_ARTEN, DienstleisterArt, DIVERSES_UNTERARTEN, DiversesUnterart } from '../../dienstleister';
+import { useDienstleister } from '../../dienstleisterDienst';
 import { farben, PLATZ_FUER_LEISTE, schrift } from '../../theme';
 
 const MAX_KM_TIPPS = 300; // Annahme: weiter fährt für Dienstleister kaum jemand
@@ -25,6 +23,9 @@ const BEISPIELSTADT: Record<Land, string> = { Österreich: 'Linz', Deutschland: 
 
 export default function Tipps() {
   const { favoritenDienstleister, dienstleisterFavoritUmschalten } = useAppZustand();
+  const alleDienstleister = useDienstleister();
+  // Nur Kategorien zeigen, in denen es auch Einträge gibt
+  const artenMitEintrag = useMemo(() => DIENSTLEISTER_ARTEN.filter((a) => alleDienstleister.some((d) => d.art === a)), [alleDienstleister]);
   const [art, setArt] = useState<DienstleisterArt | 'Alle'>('Alle');
   const [unterart, setUnterart] = useState<DiversesUnterart | 'Alle'>('Alle');
   const [land, setLand] = useState<Land>('Österreich');
@@ -35,7 +36,7 @@ export default function Tipps() {
 
   // Entfernung jedes Dienstleisters zum Hochzeitsort. Ohne Ort: alle aus dem gewählten Land.
   // Mit Ort zählt nur die Entfernung, also auch Betriebe von jenseits der Grenze.
-  const liste = ALLE_DIENSTLEISTER
+  const liste = alleDienstleister
     .map((d) => ({ ...d, km: hochzeitsort ? entfernungKm(hochzeitsort, d) : null }))
     .filter((d) => (d.km === null ? (d.land ?? 'Österreich') === land : d.km <= km))
     .filter((d) => art === 'Alle' || d.art === art)
@@ -81,7 +82,7 @@ export default function Tipps() {
               )}
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {(['Alle', ...ARTEN_MIT_EINTRAG] as const).map((a) => (
+              {(['Alle', ...artenMitEintrag] as const).map((a) => (
                 <Chip key={a} text={a} aktiv={art === a} onPress={() => { setArt(a); setUnterart('Alle'); }} />
               ))}
             </ScrollView>
@@ -97,7 +98,7 @@ export default function Tipps() {
         renderItem={({ item }) => (
           <Pressable style={styles.karte} onLongPress={() => setAblegen({ id: item.id, name: item.name })} delayLongPress={350}>
             <View>
-              <DienstleisterBild art={item.art} uri={item.titelbild} />
+              <DienstleisterBild art={item.art} uri={item.titelbild} weitere={item.bilder} />
               <HerzPille
                 anzahl={(item.likes ?? 0) + (favoritenDienstleister.includes(item.id) ? 1 : 0)}
                 gemerkt={favoritenDienstleister.includes(item.id)}
@@ -123,6 +124,7 @@ export default function Tipps() {
             </View>
             <Text style={styles.text}>{item.text}</Text>
             {item.oeffentlich && <Text style={styles.quelle}>ⓘ Eintrag aus öffentlichen Quellen, ohne Gewähr</Text>}
+            {item.website && item.preisInfo && <Text style={styles.preis}>{item.preisInfo}</Text>}
             <View style={styles.fuss}>
               {item.website ? (
                 <Pressable onPress={() => Linking.openURL(`https://${item.website}`)} hitSlop={8}>
