@@ -15,7 +15,7 @@ import { farben, schrift, PLATZ_FUER_LEISTE } from '../../theme';
 
 export default function Profil() {
   const { alleArtikel, favoriten, favoritenDienstleister, mappen, plan } = useAppZustand();
-  const { session, email, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
+  const { session, profil, abmelden, kontoLoeschen: kontoWirklichLoeschen, setGast } = useKonto();
   const [neueMappeOffen, setNeueMappeOffen] = useState(false);
   const [anleitungOffen, setAnleitungOffen] = useState(false);
   const [tab, setTab] = useState<'anzeigen' | 'mappen'>('anzeigen');
@@ -76,7 +76,7 @@ export default function Profil() {
               {/* Abzeichen nach dem Kauf von Premium */}
               {plan !== 'basis' && <Text style={styles.premiumEtikett}>{plan === 'gold' ? '👑 GOLD' : '✨ PREMIUM'}</Text>}
             </View>
-            <Text style={styles.grau} numberOfLines={1}>{session ? email : 'Ohne Konto (Vorschau)'}</Text>
+            {!session && <Text style={styles.grau} numberOfLines={1}>Ohne Konto (Vorschau)</Text>}
           </View>
           {session ? (
             <Pressable onPress={() => abmelden()} style={styles.kontoKnopf}>
