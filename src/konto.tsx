@@ -94,7 +94,12 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: passwort,
-      options: { data: { name: name.trim() } },
+      options: {
+        data: { name: name.trim() },
+        // Nach dem Klick auf den Bestätigungslink erscheint diese schlichte Seite unserer Webseite
+        // („E-Mail bestätigt, öffne jetzt die App“), egal ob am Handy oder am Computer geöffnet.
+        emailRedirectTo: 'https://www.happily-reloved.com/willkommen',
+      },
     });
     if (error) return { fehler: aufDeutsch(error.message), bestaetigen: false };
     // Ohne Sitzung wartet Supabase auf die Bestätigung per E-Mail
