@@ -93,7 +93,7 @@ export default function ChatVerlauf() {
         )}
         {r.status === 'angenommen' && (
           <Text style={styles.grau}>
-            {n.von === 'ich' ? 'Der Artikel ist jetzt für dich reserviert.' : `Du hast den Artikel für ${g!.mit} reserviert.`} Vereinbart am besten gleich einen Termin.
+            {n.von === 'ich' ? 'Der Artikel ist jetzt für dich reserviert.' : `Du hast den Artikel für ${g!.mit} reserviert.`}
           </Text>
         )}
       </View>
