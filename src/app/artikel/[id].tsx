@@ -24,6 +24,7 @@ export default function ArtikelDetail() {
   const [vorschlagOffen, setVorschlagOffen] = useState(false);
   const [mappenOffen, setMappenOffen] = useState(false);
   const { width: breite } = useWindowDimensions();
+  const [fotoSeite, setFotoSeite] = useState(0);
   const a = alleArtikel.find((x) => x.id === id);
   // Ohne Premium: pro Woche nur zu einem neuen Artikel schreiben (siehe preise.ts)
   const { session, setGast } = useKonto();
@@ -59,13 +60,23 @@ export default function ArtikelDetail() {
   return (
     <View style={styles.seite}>
       <ScrollView>
-        <View style={[styles.bild, { backgroundColor: a.bildFarbe }]}>
+        {/* Fotos im Hochformat (3:4) und ganz sichtbar, nichts wird abgeschnitten */}
+        <View style={[styles.bild, { backgroundColor: a.bildFarbe }, a.fotos?.length ? { height: Math.round(breite * 4 / 3) } : null]}>
           {a.fotos?.length ? (
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={StyleSheet.absoluteFill}>
-              {a.fotos.map((uri, i) => (
-                <Image key={uri + i} source={{ uri }} style={{ width: breite, height: '100%' }} />
-              ))}
-            </ScrollView>
+            <>
+              <ScrollView
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                style={StyleSheet.absoluteFill}
+                onMomentumScrollEnd={(e) => setFotoSeite(Math.round(e.nativeEvent.contentOffset.x / breite))}
+              >
+                {a.fotos.map((uri, i) => (
+                  <Image key={uri + i} source={{ uri }} style={{ width: breite, height: '100%' }} resizeMode="contain" />
+                ))}
+              </ScrollView>
+              {a.fotos.length > 1 && <Text style={styles.fotoZaehler}>{fotoSeite + 1} / {a.fotos.length}</Text>}
+            </>
           ) : (
             <ArtikelZeichnung kategorie={a.kategorie} farbe={farben.gold} groesse={210} />
           )}
@@ -349,6 +360,10 @@ const styles = StyleSheet.create({
   meldenLink: { fontSize: 13, color: farben.grau, textDecorationLine: 'underline' },
   seite: { flex: 1, backgroundColor: farben.hintergrund },
   leer: { flex: 1, padding: 24, justifyContent: 'center' },
+  fotoZaehler: {
+    position: 'absolute', bottom: 12, right: 12, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden',
+    backgroundColor: 'rgba(30,20,24,0.55)', color: '#FFFFFF', fontSize: 12, fontWeight: '600',
+  },
   bild: { height: 320, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   inhalt: { padding: 20, gap: 22 },
   klein: { fontSize: 12, color: farben.grau },
