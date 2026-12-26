@@ -277,6 +277,7 @@ export async function fotoMerkmaleSpeichern(artikelId: string, fotoMerkmale: Non
   if (!data) return;
   const { error } = await supabase.from('artikel').update({ details: { ...(data.details ?? {}), fotoMerkmale } }).eq('id', artikelId);
   if (error) console.log('Fotomerkmale speichern fehlgeschlagen:', error.message);
+}
 
 /** Boost bis zu diesem Zeitpunkt (ms) speichern (nur bei eigenen Anzeigen erlaubt) */
 export async function boostSpeichern(artikelId: string, bis: number): Promise<void> {
