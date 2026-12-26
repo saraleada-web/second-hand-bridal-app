@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { istGeboostet, useAppZustand } from '../../appZustand';
+import { WochenlimitFehler } from '../../chatDienst';
 import { BOOSTER_TAGE, boosterPreis, euro } from '../../preise';
 import { useKonto } from '../../konto';
 import { ArtikelZeichnung } from '../../components/Icons';
@@ -19,7 +20,7 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, artikelBoosten, darfSchreiben, personBlockieren, premium } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben, personBlockieren, premium } = useAppZustand();
   const [meldenOffen, setMeldenOffen] = useState(false);
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [anprobePakete, setAnprobePakete] = useState(false);
@@ -34,7 +35,10 @@ export default function ArtikelDetail() {
   const zumChat = (id: Promise<string>) =>
     id
       .then((chatId) => router.push(`/chat/${chatId}`))
-      .catch((e) => Alert.alert('Das hat leider nicht geklappt', e instanceof Error ? e.message : ''));
+      .catch((e) => {
+        if (e instanceof WochenlimitFehler) setPremiumOffen(true);
+        else Alert.alert('Das hat leider nicht geklappt', e instanceof Error ? e.message : '');
+      });
   const anmeldenHinweis = (wofuer = 'Verkäuferinnen zu schreiben, Preise vorzuschlagen oder zu reservieren') =>
     Alert.alert('Kostenloses Konto', `Um ${wofuer}, brauchst du ein kostenloses Konto.`, [
       { text: 'Später', style: 'cancel' },

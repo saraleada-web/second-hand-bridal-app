@@ -1,16 +1,17 @@
 // Der "App-Zustand": Daten, die mehrere Bildschirme gemeinsam brauchen.
 // Zum Beispiel stellt der Filter-Bildschirm etwas ein, und die Startseite zeigt das Ergebnis.
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState } from 'react-native';
 import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern, boostSpeichern, anzeigeAktualisieren, anzeigeLoeschen } from './anzeigen';
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
+import { kaufen, Produkt, Stand, standLaden } from './kaeufe';
 import { standortHolen } from './standort';
 import { blockieren as blockierenSpeichern, blockierteLaden } from './sicherheit';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { BOOSTER_TAGE, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from './preise';
+import { boosterProdukt, BOOSTER_TAGE, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -202,16 +203,19 @@ const START_MAPPEN: Mappe[] = [
   { id: 'inspirationen', name: 'Gemeinsame Inspirationen', art: 'gemeinsam', inhalt: 'artikel', eintraege: [], mitglieder: [ICH], stimmen: {} },
 ];
 
+/** fehler = Anzeige nicht gespeichert; boostFehler = Anzeige gespeichert, nur der Boost hat nicht geklappt */
+export type SpeicherErgebnis = { fehler: string | null; boostFehler?: string | null };
+
 type AppZustand = {
   filter: Filter;
   setFilter: (aenderung: Partial<Filter>) => void;
   resetFilter: () => void;
   alleArtikel: Artikel[];
   gefilterteArtikel: Artikel[];
-  /** Neue Anzeige einstellen. Mit Konto wird sie in Supabase gespeichert. Gibt eine Fehlermeldung oder null zurück. */
-  artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => Promise<string | null>;
-  /** Eigene Anzeige ändern. Gibt eine Fehlermeldung zurück oder null. */
-  artikelAendern: (id: string, a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Neue Anzeige einstellen. Mit Konto wird sie in Supabase gespeichert. */
+  artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => Promise<SpeicherErgebnis>;
+  /** Eigene Anzeige ändern */
+  artikelAendern: (id: string, a: Omit<Artikel, 'id'>) => Promise<SpeicherErgebnis>;
   /** Eigene Anzeige löschen. Gibt eine Fehlermeldung zurück oder null. */
   artikelLoeschen: (id: string) => Promise<string | null>;
   /** Echte Anzeigen neu aus Supabase laden (z. B. beim Herunterziehen) */
@@ -253,8 +257,6 @@ type AppZustand = {
   reservierungBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
   /** Verkäuferin setzt ihren Artikel auf verfügbar, reserviert oder verkauft */
   artikelStatusSetzen: (artikelId: string, status: ArtikelStatus) => void;
-  /** Eigene Anzeige nachträglich boosten (7 Tage ab jetzt bzw. ab Ende des laufenden Boosts) */
-  artikelBoosten: (artikelId: string) => void;
   nachrichtSenden: (gespraechId: string, text: string) => void;
   standort: Standort;
   setStandort: (s: Standort) => void;
@@ -264,12 +266,12 @@ type AppZustand = {
   premium: boolean;
   /** Wie viele virtuelle Anproben sind noch übrig? */
   anprobenGuthaben: number;
-  /** Paket kaufen. Im Prototyp sofort freigeschaltet; echte Bezahlung kommt später (In-App-Kauf) */
-  planKaufen: (plan: Exclude<Plan, 'basis'>) => void;
-  /** Anprobe-Paket kaufen (Prototyp: sofort gutgeschrieben) */
-  anprobenKaufen: (anzahl: number) => void;
-  /** Eine Anprobe verbrauchen. false, wenn kein Guthaben mehr da ist. */
-  anprobeVerbrauchen: () => boolean;
+  /** Paket kaufen (siehe kaeufe.ts). false = hat nicht geklappt, die Nutzerin wurde schon informiert */
+  planKaufen: (plan: Exclude<Plan, 'basis'>) => Promise<boolean>;
+  /** Anprobe-Paket kaufen, sonst wie planKaufen */
+  anprobenKaufen: (anzahl: number) => Promise<boolean>;
+  /** Paket und Guthaben neu vom Server holen (z. B. nach einer Anprobe) */
+  standNeuLaden: () => Promise<void>;
   /** Darf ich zu diesem Artikel schreiben? Ohne Premium: neue Verkäuferinnen nur GRATIS_VERKAEUFERINNEN_PRO_WOCHE pro Woche */
   darfSchreiben: (artikelId: string) => boolean;
   mappen: Mappe[];
@@ -500,17 +502,60 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
     if (!a?.echt || !a.verkaeuferinId || !meineId) return null;
     return gespraechHolenOderAnlegen(artikelId, a.verkaeuferinId, meineId);
   }
-  // Käufe (Prototyp: nur auf dem Handy gespeichert; später serverseitig über In-App-Kauf geprüft)
-  const [kauf, setKauf] = useState<{ plan: Plan; guthaben: number }>({ plan: 'basis', guthaben: 0 });
+  // Paket und Guthaben kommen vom Server. Auf dem Handy liegt nur der letzte Stand, damit beim Start gleich etwas da ist.
+  const [letzterStand, setKauf] = useState<Stand>({ plan: 'basis', guthaben: 0 });
+  // false = 08_absicherung.sql fehlt noch: dann gelten Käufe wie im Prototyp nur auf diesem Handy
+  const [serverPrueft, setServerPrueft] = useState(true);
   useEffect(() => {
     AsyncStorage.getItem('kaeufe').then((t) => t && setKauf(JSON.parse(t))).catch(() => {});
   }, []);
-  const kaufSetzen = (f: (k: { plan: Plan; guthaben: number }) => { plan: Plan; guthaben: number }) =>
+  const kaufSetzen = useCallback((f: (k: Stand) => Stand) =>
     setKauf((alt) => {
       const neu = f(alt);
       AsyncStorage.setItem('kaeufe', JSON.stringify(neu)).catch(() => {});
       return neu;
+    }), []);
+  const kontoRef = useRef(meineId);
+  kontoRef.current = meineId;
+  const standNeuLaden = useCallback(async () => {
+    if (!meineId) return;
+    const s = await standLaden();
+    if (kontoRef.current !== meineId || s === null) return; // inzwischen abgemeldet oder keine Verbindung
+    setServerPrueft(s !== 'fehlt');
+    if (s !== 'fehlt') kaufSetzen(() => s);
+  }, [meineId, kaufSetzen]);
+  useEffect(() => {
+    standNeuLaden();
+    const abo = AppState.addEventListener('change', (z) => {
+      if (z === 'active') standNeuLaden();
     });
+    return () => abo.remove();
+  }, [standNeuLaden]);
+  // Ohne Konto gibt es immer nur die Basis
+  const kauf: Stand = useMemo(() => (meineId ? letzterStand : { plan: 'basis', guthaben: 0 }), [meineId, letzterStand]);
+
+  /** Kaufen und den neuen Stand holen. lokal = was im Prototyp ohne Server-Prüfung passiert */
+  async function einkaufen(produkt: Produkt, lokal: (k: Stand) => Stand): Promise<boolean> {
+    if (!meineId) {
+      anmeldenFragen('Pakete zu holen');
+      return false;
+    }
+    if (!serverPrueft) {
+      kaufSetzen(lokal);
+      return true;
+    }
+    const fehler = await kaufen(produkt);
+    if (fehler) Alert.alert('Noch nicht möglich', fehler);
+    else await standNeuLaden();
+    return !fehler;
+  }
+
+  /** Boost für eine gespeicherte Anzeige buchen */
+  async function boostBuchen(artikelId: string, preis: number): Promise<string | null> {
+    if (serverPrueft) return kaufen(boosterProdukt(preis), artikelId);
+    await boostSpeichern(artikelId, Date.now() + BOOSTER_TAGE * TAG);
+    return null;
+  }
   const premium = kauf.plan !== 'basis';
   // Zeitpunkte, an denen ich eine NEUE Verkäuferin angeschrieben habe
   // (auf dem Handy gespeichert, damit Neuladen nichts zurücksetzt; echte Chats zählen zusätzlich über den Server)
@@ -574,26 +619,30 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       artikelHinzufuegen: async (a) => {
         // Mit Konto: echt in Supabase speichern und danach neu laden
         if (meineId) {
-          const fehler = await anzeigeSpeichern(a, meineId);
-          if (!fehler) await anzeigenNeuLaden();
-          return fehler;
+          const neu = await anzeigeSpeichern(a, meineId);
+          if ('fehler' in neu) return neu;
+          const boostFehler = a.boostBis ? await boostBuchen(neu.id, a.preis) : null;
+          await anzeigenNeuLaden();
+          return { fehler: null, boostFehler };
         }
         const id = String(Date.now());
         setAlleArtikel((alt) => [{ ...a, id, likes: 0 }, ...alt]);
         // DEMO: Nach ein paar Sekunden merkt sich jemand deinen neuen Artikel, damit du die Mitteilung siehst.
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
-        return null;
+        return { fehler: null };
       },
       artikelAendern: async (id, a) => {
         const vorher = alleArtikel.find((x) => x.id === id);
-        if (!vorher) return 'Die Anzeige wurde nicht gefunden.';
+        if (!vorher) return { fehler: 'Die Anzeige wurde nicht gefunden.' };
         if (vorher.echt && meineId) {
           const fehler = await anzeigeAktualisieren(id, a, vorher, meineId);
-          if (!fehler) await anzeigenNeuLaden();
-          return fehler;
+          if (fehler) return { fehler };
+          const boostFehler = a.boostBis && a.boostBis !== vorher.boostBis ? await boostBuchen(id, a.preis) : null;
+          await anzeigenNeuLaden();
+          return { fehler: null, boostFehler };
         }
         setAlleArtikel((alt) => alt.map((x) => (x.id === id ? { ...x, ...a, id } : x)));
-        return null;
+        return { fehler: null };
       },
       artikelLoeschen: async (id) => {
         const vorher = alleArtikel.find((x) => x.id === id);
@@ -701,13 +750,6 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a)));
         if (alleArtikel.find((a) => a.id === artikelId)?.echt) statusSpeichern(artikelId, status);
       },
-      artikelBoosten: (artikelId) => {
-        const a = alleArtikel.find((x) => x.id === artikelId);
-        if (!a) return;
-        const bis = Math.max(Date.now(), a.boostBis ?? 0) + BOOSTER_TAGE * 24 * 60 * 60 * 1000;
-        setAlleArtikel((alt) => alt.map((x) => (x.id === artikelId ? { ...x, boostBis: bis } : x)));
-        if (a.echt) boostSpeichern(artikelId, bis);
-      },
       angebotBeantworten: (gespraechId, nachrichtId, status) => {
         if (gespraeche.find((x) => x.id === gespraechId)?.echt) antwortSpeichern(nachrichtId, status);
         setGespraeche((alt) =>
@@ -744,17 +786,13 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       premium,
       anprobenGuthaben: kauf.guthaben,
       planKaufen: (neu) =>
-        kaufSetzen((k) => ({
+        einkaufen(neu, (k) => ({
           // Gold bleibt Gold; Premium → Gold ist ein Upgrade
           plan: k.plan === 'gold' ? 'gold' : neu,
           guthaben: k.guthaben + PAKETE[neu].anproben,
         })),
-      anprobenKaufen: (anzahl) => kaufSetzen((k) => ({ ...k, guthaben: k.guthaben + anzahl })),
-      anprobeVerbrauchen: () => {
-        if (kauf.guthaben <= 0) return false;
-        kaufSetzen((k) => ({ ...k, guthaben: Math.max(0, k.guthaben - 1) }));
-        return true;
-      },
+      anprobenKaufen: (anzahl) => einkaufen(`anproben_${anzahl}`, (k) => ({ ...k, guthaben: k.guthaben + anzahl })),
+      standNeuLaden,
       // Frei: Premium, ein Chat, der schon läuft, eine Verkäuferin, die ich diese Woche schon angeschrieben habe,
       // oder noch eine freie Verkäuferin in dieser Woche. Wie viele Nachrichten, ist egal.
       darfSchreiben: (artikelId) => {
@@ -764,11 +802,13 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         const wer = a?.verkaeuferinId ?? a?.verkaeuferin;
         const meineKaeufe = gespraeche.filter((g) => !g.ichVerkaufe);
         if (meineKaeufe.some((g) => (g.verkaeuferinId ?? g.mit) === wer)) return true;
-        // Wen habe ich in den letzten 7 Tagen zum ersten Mal angeschrieben?
+        // Wen habe ich in den letzten 7 Tagen zum ersten Mal angeschrieben? (Echte Chats prüft zusätzlich der Server)
         const seit = Date.now() - 7 * TAG;
         const neueDieseWoche = new Set([
           ...anfragen.filter((x) => x.zeit > seit).map((x) => x.verkaeuferin),
-          ...meineKaeufe.filter((g) => g.echt && (g.erstellt ?? 0) > seit).map((g) => g.verkaeuferinId!),
+          ...meineKaeufe
+            .filter((g) => g.echt && !meineKaeufe.some((h) => h.verkaeuferinId === g.verkaeuferinId && (h.erstellt ?? 0) <= seit))
+            .map((g) => g.verkaeuferinId!),
         ]);
         return neueDieseWoche.size < GRATIS_VERKAEUFERINNEN_PRO_WOCHE;
       },
@@ -833,7 +873,7 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, kauf, premium, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden, chatGelesenBis],
+    [filter, alleArtikel, favoriten, favoritenDienstleister, eigeneMarken, mitteilungen, gespraeche, standort, kauf, premium, serverPrueft, standNeuLaden, anfragen, mappen, meineId, laedtAnzeigen, anzeigenNeuLaden, gespraecheNeuLaden, chatGelesenBis],
   );
 
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
