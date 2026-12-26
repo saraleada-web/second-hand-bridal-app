@@ -10,7 +10,7 @@ export function TraumfinderBanner() {
     <Link href="/traumfinder" asChild>
       <Pressable style={styles.streifen} accessibilityRole="button" accessibilityLabel="Traumfinder: mit einem Foto ähnliche Artikel finden">
         <BuegelRing groesse={46}>
-          <ArtikelZeichnung kategorie="Brautkleid" farbe={farben.bordeaux} groesse={30} />
+          <ArtikelZeichnung kategorie="Brautkleid" farbe={farben.gold} groesse={32} />
         </BuegelRing>
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={styles.titel}>Traumfinder</Text>

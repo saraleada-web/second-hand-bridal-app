@@ -117,7 +117,7 @@ export default function Traumfinder() {
           {foto ? (
             <Image source={{ uri: foto }} style={styles.foto} accessibilityLabel="Dein Foto" />
           ) : (
-            <ArtikelZeichnung kategorie="Brautkleid" farbe={farben.goldHell} groesse={150} />
+            <ArtikelZeichnung kategorie="Brautkleid" farbe="#C9A877" groesse={150} />
           )}
           {laeuft && (
             <View style={styles.schleier}>
