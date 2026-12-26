@@ -31,13 +31,14 @@ type Zeile = {
   laenge: number | null;
   status: ArtikelStatus;
   boost_bis: string | null;
+  versteckt?: boolean;
   erstellt_am: string;
   profile: { name: string; bild_url?: string | null } | null;
   likes: { nutzerin_id: string; erstellt_am: string; profile: { name: string } | null }[] | null;
 };
 
 // Diese Felder stehen in eigenen Spalten, alles andere kommt in "details"
-const SPALTEN_FELDER = ['id', 'kategorie', 'titel', 'marke', 'preis', 'deGroesse', 'zustand', 'beschreibung', 'fotos', 'ort', 'breite', 'laenge', 'status', 'boostBis', 'verkaeuferin', 'verkaeuferinId', 'km', 'likes', 'echt'] as const;
+const SPALTEN_FELDER = ['id', 'kategorie', 'titel', 'marke', 'preis', 'deGroesse', 'zustand', 'beschreibung', 'fotos', 'ort', 'breite', 'laenge', 'status', 'boostBis', 'versteckt', 'verkaeuferin', 'verkaeuferinId', 'km', 'likes', 'echt'] as const;
 
 function zuDetails(a: Partial<Artikel>): Partial<Artikel> {
   const d: Record<string, unknown> = { ...a };
@@ -70,6 +71,7 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
     km: lage ? Math.round(entfernungKm(mitte, lage)) : 0,
     status: z.status,
     boostBis: z.boost_bis ? new Date(z.boost_bis).getTime() : undefined,
+    versteckt: z.versteckt ?? false,
     verkaeuferinId: z.verkaeuferin_id,
     // Eigene Anzeigen heißen in der App "Ich" (so erkennen Profil und Detailansicht sie)
     verkaeuferin: z.verkaeuferin_id === meineId ? 'Ich' : z.profile?.name || 'Verkäuferin',

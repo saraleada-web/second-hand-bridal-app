@@ -258,6 +258,8 @@ export type Artikel = {
   verkaeuferinBild?: string | null;
   /** Booster gebucht: Artikel steht bei Käuferinnen weiter oben (bis zu diesem Zeitpunkt, ms) */
   boostBis?: number;
+  /** Nach mehreren Meldungen versteckt, bis wir geprüft haben. Nur die Verkäuferin selbst sieht die Anzeige noch. */
+  versteckt?: boolean;
   /** nur bei Brautkleidern als „Ganzes Set“: die weiteren Teile mit eigenen Fotos */
   setTeile?: SetTeil[];
   /** wie oft andere den Artikel gemerkt (geherzt) haben, ohne mich */

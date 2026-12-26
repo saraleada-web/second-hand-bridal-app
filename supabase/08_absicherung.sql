@@ -37,6 +37,10 @@ create table if not exists public.test_konten (
 -- Bis zu welchem Verkaufspreis gilt der laufende Boost? (leer = jeder Preis)
 alter table public.artikel add column if not exists boost_max_preis numeric(10, 2);
 
+-- Versteckt nach Meldungen (siehe 09_benachrichtigungen.sql). geprueft_am = zuletzt von dir entschieden.
+alter table public.artikel add column if not exists versteckt boolean not null default false;
+alter table public.artikel add column if not exists geprueft_am timestamptz;
+
 alter table public.pakete enable row level security;
 alter table public.kaeufe enable row level security;
 alter table public.test_konten enable row level security;
@@ -125,7 +129,7 @@ $$;
 drop trigger if exists gespraech_pruefen on public.gespraeche;
 create trigger gespraech_pruefen before insert on public.gespraeche for each row execute function public.gespraech_pruefen();
 
--- 5) Anzeigen: Boost und Einstell-Datum kann niemand selbst setzen ----------------
+-- 5) Anzeigen: Boost, Einstell-Datum und "versteckt" kann niemand selbst setzen ----------------
 -- current_user ist nur bei direkten Anfragen "authenticated" oder "anon". In den Funktionen oben nicht.
 create or replace function public.artikel_schuetzen()
 returns trigger language plpgsql set search_path = '' as $$
@@ -134,12 +138,16 @@ begin
   if tg_op = 'INSERT' then
     new.boost_bis := null;
     new.boost_max_preis := null;
+    new.versteckt := false;
+    new.geprueft_am := null;
     new.erstellt_am := now();
     return new;
   end if;
   new.boost_bis := old.boost_bis;
   new.boost_max_preis := old.boost_max_preis;
   new.erstellt_am := old.erstellt_am;
+  new.versteckt := old.versteckt;
+  new.geprueft_am := old.geprueft_am;
   -- Kleinen Boost kaufen und danach den Preis hochsetzen geht nicht
   if old.boost_bis > now() and new.preis > old.boost_max_preis and new.preis > old.preis then
     raise exception 'Solange dein Boost läuft, kann der Preis höchstens % € sein.', round(old.boost_max_preis);

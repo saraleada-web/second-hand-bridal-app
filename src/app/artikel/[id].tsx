@@ -286,6 +286,11 @@ export default function ArtikelDetail() {
               🚀 Boost läuft bis {new Date(a.boostBis!).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}. Dein Artikel steht so lange ganz oben.
             </Text>
           )}
+          {a.versteckt && (
+            <Text style={styles.boostLaeuft}>
+              Diese Anzeige wurde mehrmals gemeldet. Wir prüfen sie gerade, so lange sehen andere sie nicht. Fragen? Schreib uns über Profil → Support.
+            </Text>
+          )}
           <Text style={[styles.grau, { textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Verkauft. Nur du siehst diese Anzeige noch.' : a.status === 'reserviert' ? 'Diese Anzeige ist reserviert.' : 'Das ist deine eigene Anzeige.'}
           </Text>
