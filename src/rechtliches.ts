@@ -15,6 +15,9 @@ export const BETREIBERIN = {
 
 export type Abschnitt = { titel: string; text: string };
 
+/** Stand von AGB und Datenschutzerklärung. Bei jeder wesentlichen Änderung erhöhen, dann fragt die App erneut nach Zustimmung. */
+export const RECHTSTEXTE_FASSUNG = '2026-12-26';
+
 export const IMPRESSUM: Abschnitt[] = [
   {
     titel: 'Angaben gemäß § 5 DDG',

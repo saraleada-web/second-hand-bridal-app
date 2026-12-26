@@ -1,6 +1,6 @@
 // Tipps: Anzeigen von Fotografen, Juwelieren, Planern, Floristen usw. in der Nähe.
 import { useMemo, useState } from 'react';
-import { Alert, FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../../components/Chip';
@@ -133,12 +133,6 @@ export default function Tipps() {
               ) : (
                 <Text style={styles.preis}>{item.preisInfo ?? ''}</Text>
               )}
-              <Pressable
-                style={styles.knopf}
-                onPress={() => Alert.alert('Kommt bald', 'Anfragen an Dienstleister kommen zusammen mit dem Chat.')}
-              >
-                <Text style={styles.knopfText}>Anfragen</Text>
-              </Pressable>
             </View>
             <Pressable
               style={styles.partner}
@@ -187,11 +181,9 @@ const styles = StyleSheet.create({
   text: { fontSize: 14, lineHeight: 20, color: farben.text, fontFamily: schrift.text },
   fuss: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   preis: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
-  knopf: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: farben.bordeaux },
   punkte: { fontSize: 14, color: farben.grau, letterSpacing: 1, paddingHorizontal: 4 },
   quelle: { fontSize: 11, color: farben.grau, fontFamily: schrift.text },
   link: { fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
   partner: { borderTopWidth: 1, borderTopColor: farben.linie, paddingTop: 10 },
   partnerText: { fontSize: 12, lineHeight: 17, color: farben.grau, fontFamily: schrift.text },
-  knopfText: { color: farben.weiss, fontFamily: schrift.textMittel, fontSize: 13 },
 });

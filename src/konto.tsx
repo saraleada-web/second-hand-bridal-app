@@ -8,6 +8,7 @@ import { alleArtikelFotosLoeschen } from './anzeigen';
 import { partnerEintraegeEntfernen } from './dienstleisterDienst';
 import { mitAppleAnmelden } from './appleAnmeldung';
 import { profilbildAusGalerie, profilbilderLoeschen, profilbildEntfernen, profilbildHochladen } from './profilbild';
+import { RECHTSTEXTE_FASSUNG } from './rechtliches';
 import { supabase } from './supabase';
 
 export type Profil = { id: string; name: string; ort: string | null; rolle: Rolle | null; bild_url?: string | null };
@@ -23,6 +24,10 @@ type KontoWert = {
   /** bestaetigen = true heißt: Supabase hat eine Bestätigungs-Mail geschickt */
   registrieren: (name: string, email: string, passwort: string) => Promise<{ fehler: string | null; bestaetigen: boolean }>;
   abmelden: () => Promise<void>;
+  /** true, wenn das Konto der aktuellen Fassung von AGB und Datenschutz zugestimmt hat */
+  zugestimmt: boolean;
+  /** Zustimmung (Zeitpunkt + Fassung) beim Konto speichern. Gibt eine Fehlermeldung zurück oder null. */
+  zustimmungSpeichern: () => Promise<string | null>;
   /** „Mit Apple anmelden“: Fehlermeldung, 'abgebrochen' oder null bei Erfolg */
   appleAnmelden: () => Promise<string | null>;
   /** Passwort vergessen: schickt eine E-Mail mit Link, der die App öffnet. Gibt eine Fehlermeldung oder null zurück. */
@@ -95,7 +100,8 @@ export function KontoProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       password: passwort,
       options: {
-        data: { name: name.trim() },
+        // Zustimmung zu AGB und Datenschutz (Pflicht-Häkchen beim Registrieren): Zeitpunkt und Fassung
+        data: { name: name.trim(), agb_zugestimmt_am: new Date().toISOString(), agb_fassung: RECHTSTEXTE_FASSUNG },
         // Nach dem Klick auf den Bestätigungslink erscheint diese schlichte Seite unserer Webseite
         // („E-Mail bestätigt, öffne jetzt die App“), egal ob am Handy oder am Computer geöffnet.
         emailRedirectTo: 'https://www.happily-reloved.com/willkommen',
@@ -145,6 +151,12 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     return f;
   };
 
+  const zugestimmt = session?.user.user_metadata?.agb_fassung === RECHTSTEXTE_FASSUNG;
+  const zustimmungSpeichern = async () => {
+    const { error } = await supabase.auth.updateUser({ data: { agb_zugestimmt_am: new Date().toISOString(), agb_fassung: RECHTSTEXTE_FASSUNG } });
+    return error ? aufDeutsch(error.message) : null;
+  };
+
   const abmelden = async () => {
     await supabase.auth.signOut();
   };
@@ -191,7 +203,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
 
   return (
     <KontoKontext.Provider
-      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, appleAnmelden, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, profilbildWaehlen, profilbildLoeschen, gast, setGast }}
+      value={{ laedt, session, email: session?.user.email ?? null, profil, anmelden, registrieren, abmelden, appleAnmelden, zugestimmt, zustimmungSpeichern, passwortVergessen, passwortNeuSetzen, passwortNeuNoetig, rolleSpeichern, kontoLoeschen, profilbildWaehlen, profilbildLoeschen, gast, setGast }}
     >
       {children}
     </KontoKontext.Provider>

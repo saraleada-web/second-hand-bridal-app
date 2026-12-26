@@ -15,6 +15,7 @@ import { AppZustandProvider } from '../appZustand';
 import { Anleitung } from '../components/Anleitung';
 import { Begruessung } from '../components/Begruessung';
 import { ProfilbildFrage } from '../components/ProfilbildFrage';
+import { ZustimmungSeite } from '../components/Zustimmung';
 import { Rolle, Rollenwahl } from '../components/Rollenwahl';
 import { BildRechner } from '../fotosuche/BildRechner';
 import { EigeneFotosBeschreiben } from '../fotosuche/EigeneFotosBeschreiben';
@@ -70,7 +71,7 @@ export default function RootLayout() {
 // neues Konto (noch keine Wahl gespeichert) → Kaufen oder Verkaufen? → Sektgläser → Profilbild (optional) → kurze Anleitung
 // schon bekanntes Konto → direkt in die App
 function Inhalt() {
-  const { laedt, session, profil, gast, rolleSpeichern, passwortNeuNoetig } = useKonto();
+  const { laedt, session, profil, gast, rolleSpeichern, passwortNeuNoetig, zugestimmt } = useKonto();
   const [rollenwahl, setRollenwahl] = useState(false);
   const [rolle, setRolle] = useState<Rolle>('kaufen');
   const [begruessung, setBegruessung] = useState(false);
@@ -97,6 +98,8 @@ function Inhalt() {
   if (laedt) return <LogoBild />;
   if (passwortNeuNoetig) return <PasswortNeu />;
   if (!session && !gast) return <Anmeldung />;
+  // Ohne gespeicherte Zustimmung zu AGB und Datenschutz (z. B. erste Anmeldung mit Apple) erst zustimmen
+  if (session && !zugestimmt) return <ZustimmungSeite />;
 
   return (
     <AppZustandProvider>

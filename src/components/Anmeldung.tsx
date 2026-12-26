@@ -1,17 +1,18 @@
 // Anmelden oder Registrieren (mit E-Mail und Passwort), direkt nach dem Logo.
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { appleVerfuegbar } from '../appleAnmeldung';
 import { useKonto } from '../konto';
 import { farben, schrift } from '../theme';
 import { LogoZeichen } from './Logo';
-import { AGB, DATENSCHUTZ } from '../rechtliches';
-import { Rechtstext } from './Rechtstext';
+import { ZustimmungsKaestchen } from './Zustimmung';
 
 export function Anmeldung() {
-  const { anmelden, registrieren, setGast, passwortVergessen, appleAnmelden } = useKonto();
+  const { anmelden, registrieren, setGast, passwortVergessen, appleAnmelden, zustimmungSpeichern } = useKonto();
+  // Pflicht-Häkchen für AGB und Datenschutz beim Registrieren (nicht vorangekreuzt)
+  const [zustimmung, setZustimmung] = useState(false);
   const [apple, setApple] = useState(false);
   useEffect(() => {
     appleVerfuegbar().then(setApple);
@@ -20,8 +21,11 @@ export function Anmeldung() {
   async function mitApple() {
     setFehler(null);
     setHinweis(null);
+    if (neu && !zustimmung) return setFehler('Bitte akzeptiere zuerst die AGB und die Datenschutzerklärung.');
     const f = await appleAnmelden();
-    if (f && f !== 'abgebrochen') setFehler(f);
+    if (f && f !== 'abgebrochen') return setFehler(f);
+    // Beim Registrieren mit Apple gleich die Zustimmung beim Konto speichern
+    if (!f && neu && zustimmung) await zustimmungSpeichern();
   }
   const [modus, setModus] = useState<'registrieren' | 'anmelden' | 'vergessen'>('registrieren');
   const [name, setName] = useState('');
@@ -32,7 +36,6 @@ export function Anmeldung() {
   const [laeuft, setLaeuft] = useState(false);
 
   const neu = modus === 'registrieren';
-  const [rechtstext, setRechtstext] = useState<'agb' | 'datenschutz' | null>(null);
 
   // Passwort vergessen: E-Mail mit Link anfordern. Der Link öffnet die App, dort wählt man ein neues Passwort.
   const linkAnfordern = async () => {
@@ -66,7 +69,9 @@ export function Anmeldung() {
               autoComplete="email"
               textContentType="emailAddress"
             />
-            {fehler && <Text style={styles.fehler}>{fehler}</Text>}
+            {neu && <ZustimmungsKaestchen an={zustimmung} setAn={(b) => { setZustimmung(b); setFehler(null); }} />}
+
+          {fehler && <Text style={styles.fehler}>{fehler}</Text>}
             {hinweis && <Text style={styles.hinweis}>{hinweis}</Text>}
             <Pressable style={[styles.knopf, laeuft && { opacity: 0.7 }]} onPress={linkAnfordern} disabled={laeuft}>
               {laeuft ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>{hinweis ? 'Link noch einmal schicken' : 'Link schicken'}</Text>}
@@ -93,6 +98,7 @@ export function Anmeldung() {
     if (neu && !name.trim()) return setFehler('Bitte gib deinen Vornamen ein.');
     if (!email.includes('@')) return setFehler('Bitte gib deine E-Mail-Adresse ein.');
     if (passwort.length < 8) return setFehler('Das Passwort braucht mindestens 8 Zeichen.');
+    if (neu && !zustimmung) return setFehler('Bitte akzeptiere zuerst die AGB und die Datenschutzerklärung.');
     setLaeuft(true);
     if (neu) {
       const { fehler: f, bestaetigen } = await registrieren(name, email, passwort);
@@ -199,13 +205,6 @@ export function Anmeldung() {
             </>
           )}
 
-          {neu && (
-            <Text style={styles.rechtlich}>
-              Mit „Konto erstellen“ oder der Anmeldung mit Apple akzeptierst du unsere{' '}
-              <Text style={styles.link} onPress={() => setRechtstext('agb')}>Nutzungsbedingungen (AGB)</Text> und hast die{' '}
-              <Text style={styles.link} onPress={() => setRechtstext('datenschutz')}>Datenschutzerklärung</Text> gelesen.
-            </Text>
-          )}
 
           <Pressable
             onPress={() => {
@@ -227,15 +226,6 @@ export function Anmeldung() {
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
-      <Modal visible={!!rechtstext} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setRechtstext(null)}>
-        <View style={{ flex: 1, backgroundColor: farben.hintergrund }}>
-          <View style={styles.modalKopf}>
-            <Text style={styles.modalTitel}>{rechtstext === 'agb' ? 'Nutzungsbedingungen (AGB)' : 'Datenschutz'}</Text>
-            <Text style={styles.link} onPress={() => setRechtstext(null)}>Fertig</Text>
-          </View>
-          <Rechtstext abschnitte={rechtstext === 'agb' ? AGB : DATENSCHUTZ} />
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -258,9 +248,6 @@ const styles = StyleSheet.create({
   wechsel: { alignItems: 'center', padding: 6 },
   wechselText: { fontSize: 14, color: farben.grau, fontFamily: schrift.text },
   link: { color: farben.bordeaux, fontFamily: schrift.textMittel },
-  rechtlich: { fontSize: 12, lineHeight: 17, color: farben.grau, textAlign: 'center', fontFamily: schrift.text },
-  modalKopf: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: farben.linie },
-  modalTitel: { fontFamily: schrift.titel, fontSize: 22, color: farben.text },
   oderZeile: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
   oderLinie: { flex: 1, height: 1, backgroundColor: farben.linie },
   oderText: { fontSize: 13, color: farben.grau, fontFamily: schrift.text },
