@@ -70,3 +70,27 @@ export const DATENSCHUTZ: Abschnitt[] = [
   { titel: 'Wie lange wir Daten speichern', text: 'Solange dein Konto besteht. Löschst du dein Konto, entfernen wir Profil, Profilbild, Anzeigen mit Fotos, Herzen und Nachrichten, außer wir müssen etwas gesetzlich aufbewahren (z. B. Rechnungen).' },
   { titel: 'Deine Rechte', text: `Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Schreib uns an ${BETREIBERIN.email}. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.` },
 ];
+
+// Lizenzhinweise: Schriften, Symbole, Bilder und verwendete Software-Pakete
+export const LIZENZEN: Abschnitt[] = [
+  {
+    titel: 'Schriften',
+    text: 'Cormorant Garamond (Christian Thalmann, Catharsis Fonts) und Inter (Rasmus Andersson) stehen unter der SIL Open Font License 1.1 (OFL). Sie dürfen frei genutzt, auch in Apps eingebettet und weitergegeben werden. Eingebunden über die Pakete @expo-google-fonts (MIT-Lizenz). Lizenztext: openfontlicense.org',
+  },
+  {
+    titel: 'Logo, Symbole und Zeichnungen',
+    text: 'Das Logo, das App-Symbol, die Strich-Symbole und die Artikel-Zeichnungen wurden eigens für Happily Reloved gestaltet.',
+  },
+  {
+    titel: 'Bilder',
+    text: 'Die Bilder im Erklär-Clip zur virtuellen Anprobe sind KI-generiert und zeigen keine echte Person. Fotos in Anzeigen stammen von den jeweiligen Nutzerinnen.',
+  },
+  {
+    titel: 'Karten',
+    text: 'Karten zeigt der Kartendienst deines Handys (Apple Karten bzw. Google Maps) mit den Hinweisen des jeweiligen Anbieters direkt in der Karte.',
+  },
+  {
+    titel: 'Software',
+    text: 'Die App nutzt freie Software, unter anderem React und React Native (Meta Platforms, MIT), Expo mit Expo Router und weiteren Expo-Modulen (650 Industries, MIT), Supabase JS (Supabase, MIT), react-native-maps, react-native-svg, react-native-screens, react-native-safe-area-context, react-native-view-shot, react-native-url-polyfill und AsyncStorage (jeweils MIT). Weitere kleine Hilfspakete stehen unter MIT-, BSD-, ISC- oder Apache-2.0-Lizenz.\n\nMIT-Lizenz (Kurzfassung): Die Software darf kostenlos genutzt, verändert und weitergegeben werden, solange der Urheberrechtshinweis und der Lizenztext erhalten bleiben. Sie wird ohne Gewähr bereitgestellt. Die vollständigen Lizenztexte findest du in den Quellen der jeweiligen Projekte, zum Beispiel auf github.com oder npmjs.com.',
+  },
+];
