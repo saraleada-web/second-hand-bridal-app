@@ -25,10 +25,10 @@ export function ProfilbildFrage({ sichtbar, fertig }: { sichtbar: boolean; ferti
           </View>
           <Text style={styles.titel}>Möchtest du ein Profilbild?</Text>
           <Text style={styles.text}>
-            Mit Bild wirkst du für andere Bräute gleich viel persönlicher. Es ist freiwillig, und du kannst es jederzeit unter „Mein Profil“ ändern oder entfernen.
+            Ein Profilbild ist freiwillig, und du kannst es jederzeit unter „Mein Profil“ ändern oder entfernen.
           </Text>
           <Text style={styles.klein}>
-            Andere Nutzerinnen sehen dein Bild neben deinem Namen, zum Beispiel bei deinen Anzeigen und im Chat. Bitte nur ein Foto von dir selbst, ganz normal angezogen.
+            Andere Nutzerinnen sehen dein Bild neben deinem Namen, zum Beispiel bei deinen Anzeigen und im Chat.
           </Text>
           <Pressable style={styles.knopf} onPress={waehlen} disabled={laedt}>
             {laedt ? <ActivityIndicator color={farben.weiss} /> : <Text style={styles.knopfText}>Foto aus der Galerie wählen</Text>}
