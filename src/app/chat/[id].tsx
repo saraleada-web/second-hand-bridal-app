@@ -74,7 +74,7 @@ export default function ChatVerlauf() {
     return (
       <View key={n.id} style={[styles.angebot, n.von === 'ich' ? styles.rechts : styles.links]}>
         <Text style={styles.angebotTitel}>Reservierungsanfrage</Text>
-        <Text style={styles.text}>Könntest du mir den Artikel reservieren, bis wir uns zur Anprobe treffen?</Text>
+        <Text style={styles.text}>Könntest du mir den Artikel bitte reservieren?</Text>
         <Text style={[styles.status, r.status === 'angenommen' && { color: farben.salbeiText }]}>
           {r.status === 'offen' ? 'Wartet auf Antwort' : r.status === 'angenommen' ? 'Reserviert ✓' : 'Abgelehnt'}
         </Text>
