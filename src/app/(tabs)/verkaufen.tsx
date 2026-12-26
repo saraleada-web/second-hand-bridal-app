@@ -249,7 +249,7 @@ export default function Verkaufen() {
 
         <Feld titel={istKleid && umfang === 'Ganzes Set' ? 'Fotos vom Kleid *' : 'Fotos *'} fehlt={rot(fotos.length === 0)}>
           <FotoAuswahl fotos={fotos} aendern={setFotos} hintergruende={hintergruende} hintergruendeAendern={setHintergruende} />
-          <Text style={styles.klein}>Das erste Foto ist dein Titelbild. Am besten zeigt es das ganze Teil von vorne, so klappt auch die virtuelle Anprobe am besten. Bitte keine freizügigen Fotos. Unterwäsche und Lingerie zeigst du am besten ohne Person, zum Beispiel liegend oder auf einem Bügel.</Text>
+          <Text style={styles.klein}>Das erste Foto ist dein Titelbild. Am besten zeigt es das ganze Teil von vorne, so klappt auch die virtuelle Anprobe am besten. Bitte keine freizügigen Fotos.</Text>
         </Feld>
 
         <Feld titel="Kategorie">
