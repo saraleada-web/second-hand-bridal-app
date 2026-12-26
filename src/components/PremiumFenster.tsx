@@ -1,8 +1,7 @@
 // Pakete für Käuferinnen als Pop-up: drei Reiter "Basis", "Premium" und "Gold", darunter abgehakt (✓) oder
 // nicht (✕), was jeweils dabei ist. Premium und Gold kosten einmalig (kein Abo, siehe preise.ts).
 // Erscheint z. B., sobald eine Käuferin in derselben Woche eine dritte Verkäuferin anschreiben möchte.
-// Im Prototyp wird das Paket sofort ohne Bezahlung freigeschaltet. Die echte Bezahlung kommt später
-// als In-App-Kauf über den App Store / Google Play.
+// Die echte Bezahlung kommt später als In-App-Kauf über den App Store / Google Play (siehe kaeufe.ts).
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
@@ -39,6 +38,7 @@ const REITER: Record<Plan, string> = { basis: 'Basis', premium: '✨ Premium', g
 export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sichtbar: boolean; schliessen: () => void; grund?: PremiumGrund }) {
   const { plan: meinPlan, planKaufen } = useAppZustand();
   const [plan, setPlan] = useState<Plan>('premium');
+  const [kauft, setKauft] = useState(false);
   const [paketeOffen, setPaketeOffen] = useState(false);
   const [vorschauOffen, setVorschauOffen] = useState(false);
 
@@ -102,9 +102,12 @@ export function PremiumFenster({ sichtbar, schliessen, grund = 'info' }: { sicht
           ) : (
             <Pressable
               style={styles.knopf}
-              onPress={() => {
-                planKaufen(plan);
-                schliessen();
+              disabled={kauft}
+              onPress={async () => {
+                setKauft(true);
+                const ok = await planKaufen(plan);
+                setKauft(false);
+                if (ok) schliessen();
               }}
             >
               <Text style={styles.knopfText}>

@@ -26,6 +26,9 @@ import { farben, MAX_UMKREIS_KM, schrift, PLATZ_FUER_LEISTE } from '../../theme'
 
 const FARBEN_FUER_BILD = ['#F9E9EF', '#F5EFE6', '#F1ECE4', '#F3EDEE', '#F7F3EC'];
 
+/** Die Anzeige ist gespeichert, aber der Boost hat nicht geklappt */
+const boostHinweis = (fehler?: string | null) => (fehler ? `\n\nNur der Boost hat nicht geklappt: ${fehler}` : '');
+
 export default function Verkaufen() {
   return <AnzeigeFormular />;
 }
@@ -234,20 +237,20 @@ export function AnzeigeFormular({ bearbeitenId }: { bearbeitenId?: string }) {
     };
     if (bearbeiten) {
       // Änderungen speichern: Status, Herzen und Boost bleiben, wie sie sind
-      const f = await artikelAendern(bearbeiten.id, { ...daten, status: bearbeiten.status });
+      const { fehler: f, boostFehler } = await artikelAendern(bearbeiten.id, { ...daten, status: bearbeiten.status });
       setSpeichert(false);
       if (f) return Alert.alert('Das hat leider nicht geklappt', f);
-      Alert.alert('Gespeichert', 'Deine Änderungen sind jetzt für alle zu sehen.');
+      Alert.alert('Gespeichert', 'Deine Änderungen sind jetzt für alle zu sehen.' + boostHinweis(boostFehler));
       router.back();
       return;
     }
-    const fehlerBeimSpeichern = await artikelHinzufuegen(daten);
+    const { fehler: fehlerBeimSpeichern, boostFehler } = await artikelHinzufuegen(daten);
     setSpeichert(false);
     if (fehlerBeimSpeichern) {
       Alert.alert('Das hat leider nicht geklappt', fehlerBeimSpeichern);
       return;
     }
-    Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt für alle Käuferinnen zu sehen.');
+    Alert.alert('Eingestellt!', 'Dein Artikel ist jetzt für alle Käuferinnen zu sehen.' + boostHinweis(boostFehler));
     setTitel(''); setMarke(''); setPreis(''); setBeschreibung(''); setGereinigt(null); setUmfang(null); setSchnitt(null); setStile([]); setExtras([]); setFarbton(null); setSchuh(LEERER_SCHUH); setSchmuck(LEERER_SCHMUCK); setSchleier(LEERER_SCHLEIER); setSchleierCm(''); setZustand(null); setDeGroesse(null); setFotos([]); setBooster(false); setAnprobeVorOrt(false); setSetTeile([]); setHintergruende({}); setOrt(vorschlag()); setOrtAngefasst(false);
     router.navigate('/');
   }

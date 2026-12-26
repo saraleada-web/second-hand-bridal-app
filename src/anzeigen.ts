@@ -31,13 +31,14 @@ type Zeile = {
   laenge: number | null;
   status: ArtikelStatus;
   boost_bis: string | null;
+  versteckt?: boolean;
   erstellt_am: string;
   profile: { name: string; bild_url?: string | null } | null;
   likes: { nutzerin_id: string; erstellt_am: string; profile: { name: string } | null }[] | null;
 };
 
 // Diese Felder stehen in eigenen Spalten, alles andere kommt in "details"
-const SPALTEN_FELDER = ['id', 'kategorie', 'titel', 'marke', 'preis', 'deGroesse', 'zustand', 'beschreibung', 'fotos', 'ort', 'breite', 'laenge', 'status', 'boostBis', 'verkaeuferin', 'verkaeuferinId', 'km', 'likes', 'echt'] as const;
+const SPALTEN_FELDER = ['id', 'kategorie', 'titel', 'marke', 'preis', 'deGroesse', 'zustand', 'beschreibung', 'fotos', 'ort', 'breite', 'laenge', 'status', 'boostBis', 'versteckt', 'verkaeuferin', 'verkaeuferinId', 'km', 'likes', 'echt'] as const;
 
 function zuDetails(a: Partial<Artikel>): Partial<Artikel> {
   const d: Record<string, unknown> = { ...a };
@@ -70,6 +71,7 @@ function zuArtikel(z: Zeile, meineId: string | null, mitte: { breite: number; la
     km: lage ? Math.round(entfernungKm(mitte, lage)) : 0,
     status: z.status,
     boostBis: z.boost_bis ? new Date(z.boost_bis).getTime() : undefined,
+    versteckt: z.versteckt ?? false,
     verkaeuferinId: z.verkaeuferin_id,
     // Eigene Anzeigen heißen in der App "Ich" (so erkennen Profil und Detailansicht sie)
     verkaeuferin: z.verkaeuferin_id === meineId ? 'Ich' : z.profile?.name || 'Verkäuferin',
@@ -136,12 +138,12 @@ async function fotoHochladen(meineId: string, artikelId: string, uri: string, na
 
 /**
  * Neue Anzeige speichern: erst die Anzeige anlegen, dann die Fotos hochladen und eintragen.
- * Gibt eine Fehlermeldung zurück oder null, wenn alles geklappt hat.
+ * Gibt die Nummer der neuen Anzeige zurück oder eine Fehlermeldung. Ein Boost wird danach extra gebucht.
  */
 export async function anzeigeSpeichern(
   a: Omit<Artikel, 'id'> & { breite?: number; laenge?: number },
   meineId: string,
-): Promise<string | null> {
+): Promise<{ id: string } | { fehler: string }> {
   const { data, error } = await supabase
     .from('artikel')
     .insert({
@@ -156,11 +158,10 @@ export async function anzeigeSpeichern(
       ort: a.ort,
       breite: a.breite ?? null,
       laenge: a.laenge ?? null,
-      boost_bis: a.boostBis ? new Date(a.boostBis).toISOString() : null,
     })
     .select('id')
     .single();
-  if (error || !data) return error?.message ?? 'Speichern fehlgeschlagen';
+  if (error || !data) return { fehler: error?.message ?? 'Speichern fehlgeschlagen' };
   const id = (data as { id: string }).id;
 
   try {
@@ -188,9 +189,9 @@ export async function anzeigeSpeichern(
   } catch (e) {
     // Ohne Fotos soll keine halbe Anzeige stehen bleiben
     await supabase.from('artikel').delete().eq('id', id);
-    return 'Die Fotos konnten nicht hochgeladen werden. ' + (e instanceof Error ? e.message : '');
+    return { fehler: 'Die Fotos konnten nicht hochgeladen werden. ' + (e instanceof Error ? e.message : '') };
   }
-  return null;
+  return { id };
 }
 
 /** Pfad im Foto-Speicher aus der öffentlichen Adresse (nur für unsere eigenen Artikelfotos) */
@@ -240,7 +241,6 @@ export async function anzeigeAktualisieren(
         ort: a.ort,
         breite: a.breite ?? null,
         laenge: a.laenge ?? null,
-        boost_bis: a.boostBis ? new Date(a.boostBis).toISOString() : null,
         fotos,
       })
       .eq('id', id);
@@ -280,7 +280,7 @@ export async function fotoMerkmaleSpeichern(artikelId: string, fotoMerkmale: Non
   if (error) console.log('Fotomerkmale speichern fehlgeschlagen:', error.message);
 }
 
-/** Boost bis zu diesem Zeitpunkt (ms) speichern (nur bei eigenen Anzeigen erlaubt) */
+/** Nur solange 08_absicherung.sql noch fehlt: Boost direkt speichern. Danach ignoriert der Server das. */
 export async function boostSpeichern(artikelId: string, bis: number): Promise<void> {
   const { error } = await supabase.from('artikel').update({ boost_bis: new Date(bis).toISOString() }).eq('id', artikelId);
   if (error) console.log('Boost speichern fehlgeschlagen:', error.message);

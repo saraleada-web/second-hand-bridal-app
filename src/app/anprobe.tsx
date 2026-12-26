@@ -25,7 +25,7 @@ function anprobierbar(a: Artikel) {
 }
 
 export default function Anprobe() {
-  const { alleArtikel, favoriten, mappen, premium } = useAppZustand();
+  const { alleArtikel, favoriten, mappen, premium, anprobenGuthaben: gekauft, standNeuLaden } = useAppZustand();
   const { session } = useKonto();
   // Guthaben vom Server (null = wird noch geladen)
   const [anprobenGuthaben, setGuthaben] = useState<number | null>(null);
@@ -45,7 +45,7 @@ export default function Anprobe() {
   useEffect(() => {
     if (session) anprobenGuthabenLaden().then(setGuthaben).catch(() => setGuthaben(0));
     else setGuthaben(0);
-  }, [session]);
+  }, [session, gekauft]); // auch neu laden, wenn gerade etwas gekauft wurde
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [paketeOffen, setPaketeOffen] = useState(false);
   const [vorschauOffen, setVorschauOffen] = useState(false);
@@ -165,6 +165,7 @@ export default function Anprobe() {
     }
     const r = await anprobieren(teile.map((a) => ({ artikelId: a.id, fotoNr: fotoNrJe[a.id] ?? 0 })), foto, collage);
     setLaeuft(false);
+    standNeuLaden();
     if (r.ok) {
       setErgebnisBild(r.bild);
       setOriginalZeigen(false);

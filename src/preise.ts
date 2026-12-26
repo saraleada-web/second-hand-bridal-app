@@ -1,4 +1,5 @@
 // Preise und Freemium-Regeln an EINER Stelle. Hier ändern, dann gilt es überall in der App.
+// Achtung: Boost-Stufen, Anproben je Paket und die Wochenregel stehen auch auf dem Server (supabase/08_absicherung.sql).
 // Stand: Sara, 21.12.2026 (Basis / Premium / Gold + Anprobe-Pakete, Boost nach Artikelpreis gestaffelt)
 
 // ── Verkäuferinnen ──
@@ -15,6 +16,11 @@ export const BOOSTER_STUFEN: { bisEuro: number; euro: number }[] = [
 /** Boost-Preis, der für diesen Artikelpreis gilt */
 export function boosterPreis(artikelPreis: number): number {
   return (BOOSTER_STUFEN.find((s) => artikelPreis <= s.bisEuro) ?? BOOSTER_STUFEN[BOOSTER_STUFEN.length - 1]).euro;
+}
+
+/** Name dieser Boost-Stufe auf dem Server (supabase/08_absicherung.sql) */
+export function boosterProdukt(artikelPreis: number): 'boost_200' | 'boost_800' | 'boost_max' {
+  return artikelPreis <= 200 ? 'boost_200' : artikelPreis <= 800 ? 'boost_800' : 'boost_max';
 }
 
 // ── Käuferinnen ──

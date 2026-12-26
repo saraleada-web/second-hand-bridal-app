@@ -81,6 +81,9 @@ export async function gespraecheLaden(meineId: string): Promise<Gespraech[]> {
   return liste.sort((a, b) => zuletzt(b) - zuletzt(a));
 }
 
+/** In der Basis sind für diese Woche schon alle freien Verkäuferinnen angeschrieben (prüft der Server) */
+export class WochenlimitFehler extends Error {}
+
 /** Meinen Chat zu diesem Artikel holen oder neu anlegen. Gibt die Chat-Nummer zurück (oder wirft einen Fehler). */
 export async function gespraechHolenOderAnlegen(artikelId: string, verkaeuferinId: string, meineId: string): Promise<string> {
   const { data: da } = await supabase
@@ -95,6 +98,7 @@ export async function gespraechHolenOderAnlegen(artikelId: string, verkaeuferinI
     .insert({ artikel_id: artikelId, verkaeuferin_id: verkaeuferinId })
     .select('id')
     .single();
+  if (error?.hint === 'wochenlimit') throw new WochenlimitFehler(error.message);
   if (error || !data) throw new Error(error?.message ?? 'Chat konnte nicht angelegt werden');
   return (data as { id: string }).id;
 }

@@ -70,6 +70,8 @@ Dann erscheint ein QR-Code im Terminal. iPhone: mit der Kamera scannen. Android:
 - `src/components/Anmeldung.tsx`: Anmelde-/Registrier-Bildschirm nach dem Logo
 - `src/dienstleisterDienst.ts`: lädt die Dienstleister für „Tipps“ aus Supabase (in Bildschirmen `useDienstleister()` benutzen)
 - `supabase/01_grundlage.sql`: Tabellen, Regeln und Foto-Speicher, im Supabase SQL Editor ausführen
+- `supabase/08_absicherung.sql`: Pakete, Anproben, Boosts und das Wochenlimit prüft der Server, die App liest nur (`src/kaeufe.ts`). Zahlen dort und in `src/preise.ts` immer gemeinsam ändern
+- `supabase/09_benachrichtigungen.sql` + `supabase/functions/benachrichtigung`: E-Mail an uns bei neuen Meldungen und Einreichungen im Partnerbereich, verschickt über IONOS
 
 ## Partnerbereich für Dienstleister
 

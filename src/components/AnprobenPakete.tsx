@@ -1,5 +1,6 @@
 // Anprobe-Pakete: weitere virtuelle Anproben kaufen, wenn das Guthaben aufgebraucht ist (Preise in preise.ts).
-// Im Prototyp sofort gutgeschrieben; die echte Bezahlung kommt später als In-App-Kauf.
+// Die echte Bezahlung kommt später als In-App-Kauf (siehe kaeufe.ts).
+import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppZustand } from '../appZustand';
 import { ANPROBE_BUNDLES, euro } from '../preise';
@@ -7,6 +8,7 @@ import { farben, schrift } from '../theme';
 
 export function AnprobenPakete({ sichtbar, schliessen }: { sichtbar: boolean; schliessen: () => void }) {
   const { anprobenGuthaben, anprobenKaufen } = useAppZustand();
+  const [kauft, setKauft] = useState(false);
   const leer = anprobenGuthaben <= 0;
 
   return (
@@ -24,9 +26,12 @@ export function AnprobenPakete({ sichtbar, schliessen }: { sichtbar: boolean; sc
               <Pressable
                 key={b.anzahl}
                 style={styles.paket}
-                onPress={() => {
-                  anprobenKaufen(b.anzahl);
-                  schliessen();
+                disabled={kauft}
+                onPress={async () => {
+                  setKauft(true);
+                  const ok = await anprobenKaufen(b.anzahl);
+                  setKauft(false);
+                  if (ok) schliessen();
                 }}
               >
                 <Text style={styles.anzahl}>{b.anzahl}</Text>
