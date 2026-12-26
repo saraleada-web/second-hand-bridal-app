@@ -3,7 +3,8 @@ import { ProfilBild } from '../../components/ProfilBild';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useAppZustand } from '../../appZustand';
+import { istGeboostet, useAppZustand } from '../../appZustand';
+import { BOOSTER_TAGE, boosterPreis, euro } from '../../preise';
 import { useKonto } from '../../konto';
 import { ArtikelZeichnung } from '../../components/Icons';
 import { LikePille } from '../../components/LikePille';
@@ -18,7 +19,7 @@ const MATERIAL_FARBEN = [farben.bordeaux, '#C98A9C', farben.salbei, '#B9A27A', f
 
 export default function ArtikelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, darfSchreiben, personBlockieren, premium } = useAppZustand();
+  const { alleArtikel, likeAnzahl, angebotSenden, gespraechOeffnen, reservierungAnfragen, artikelStatusSetzen, artikelBoosten, darfSchreiben, personBlockieren, premium } = useAppZustand();
   const [meldenOffen, setMeldenOffen] = useState(false);
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [anprobePakete, setAnprobePakete] = useState(false);
@@ -275,9 +276,35 @@ export default function ArtikelDetail() {
       {a.verkaeuferin === 'Ich' ? (
         // Eigene Anzeige: Status ändern (verkauft bleibt im Profil ausgegraut sichtbar)
         <View style={[styles.fuss, { flexDirection: 'column' }]}>
+          {/* Boost: nachträglich buchen oder sehen, bis wann er läuft */}
+          {a.status !== 'verkauft' &&
+            (istGeboostet(a) ? (
+              <Text style={styles.boostLaeuft}>
+                🚀 Boost läuft bis {new Date(a.boostBis!).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}. Dein Artikel steht so lange ganz oben.
+              </Text>
+            ) : (
+              <Pressable
+                style={styles.reservieren}
+                onPress={() =>
+                  Alert.alert(
+                    `Artikel boosten für ${euro(boosterPreis(a.preis))}?`,
+                    `Dein Artikel steht ${BOOSTER_TAGE} Tage lang ganz oben bei den Käuferinnen und bekommt das Etikett „🚀 Boost“. Laufen mehrere Boosts gleichzeitig, wechseln sie sich oben ab.\n\nIn der Testversion ist der Boost noch kostenlos.`,
+                    [
+                      { text: 'Abbrechen', style: 'cancel' },
+                      { text: 'Boosten', onPress: () => artikelBoosten(a.id) },
+                    ],
+                  )
+                }
+              >
+                <Text style={styles.reservierenText}>🚀 Boosten · {euro(boosterPreis(a.preis))} für {BOOSTER_TAGE} Tage</Text>
+              </Pressable>
+            ))}
           <Text style={[styles.grau, { textAlign: 'center' }]}>
             {a.status === 'verkauft' ? 'Verkauft. Nur du siehst diese Anzeige noch.' : a.status === 'reserviert' ? 'Diese Anzeige ist reserviert.' : 'Das ist deine eigene Anzeige.'}
           </Text>
+          <Pressable style={styles.reservieren} onPress={() => router.push(`/bearbeiten/${a.id}`)}>
+            <Text style={styles.reservierenText}>Anzeige bearbeiten oder löschen</Text>
+          </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {a.status === 'reserviert' && (
               <Pressable style={[styles.knopf, styles.knopfHell]} onPress={() => artikelStatusSetzen(a.id, 'verfuegbar')}>
@@ -400,6 +427,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
     backgroundColor: farben.weiss, borderRadius: 16, borderWidth: 1, borderColor: farben.linie,
   },
+  boostLaeuft: { textAlign: 'center', fontSize: 13, color: farben.bordeaux, fontFamily: schrift.textMittel },
   fuss: {
     flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 32,
     backgroundColor: farben.weiss, borderTopWidth: 1, borderTopColor: farben.linie,

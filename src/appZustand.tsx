@@ -3,14 +3,14 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState } from 'react-native';
-import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern } from './anzeigen';
+import { anzeigeSpeichern, anzeigenLaden, BEISPIELE_ZEIGEN, HerzMitteilung, statusSpeichern, boostSpeichern, anzeigeAktualisieren, anzeigeLoeschen } from './anzeigen';
 import { antwortSpeichern, aufNachrichtenHoeren, gespraechHolenOderAnlegen, gespraecheLaden, herzSpeichern, nachrichtSchicken } from './chatDienst';
 import { useKonto } from './konto';
 import { standortHolen } from './standort';
 import { blockieren as blockierenSpeichern, blockierteLaden } from './sicherheit';
 import { Artikel, ArtikelStatus, BEISPIEL_ARTIKEL, Extra, Farbton, Kategorie, SchleierMerkmale, SchmuckMerkmale, Schnitt, SchuhMerkmale, Stil, Umfang, Zustand } from './daten';
 import { Groessensystem } from './groessen';
-import { GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from './preise';
+import { BOOSTER_TAGE, GRATIS_VERKAEUFERINNEN_PRO_WOCHE, PAKETE, Plan } from './preise';
 import { MAX_UMKREIS_KM, STANDARD_UMKREIS_KM } from './theme';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -210,6 +210,10 @@ type AppZustand = {
   gefilterteArtikel: Artikel[];
   /** Neue Anzeige einstellen. Mit Konto wird sie in Supabase gespeichert. Gibt eine Fehlermeldung oder null zurück. */
   artikelHinzufuegen: (a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Eigene Anzeige ändern. Gibt eine Fehlermeldung zurück oder null. */
+  artikelAendern: (id: string, a: Omit<Artikel, 'id'>) => Promise<string | null>;
+  /** Eigene Anzeige löschen. Gibt eine Fehlermeldung zurück oder null. */
+  artikelLoeschen: (id: string) => Promise<string | null>;
   /** Echte Anzeigen neu aus Supabase laden (z. B. beim Herunterziehen) */
   anzeigenNeuLaden: () => Promise<void>;
   /** true, solange Anzeigen geladen werden */
@@ -249,6 +253,8 @@ type AppZustand = {
   reservierungBeantworten: (gespraechId: string, nachrichtId: string, status: AngebotStatus) => void;
   /** Verkäuferin setzt ihren Artikel auf verfügbar, reserviert oder verkauft */
   artikelStatusSetzen: (artikelId: string, status: ArtikelStatus) => void;
+  /** Eigene Anzeige nachträglich boosten (7 Tage ab jetzt bzw. ab Ende des laufenden Boosts) */
+  artikelBoosten: (artikelId: string) => void;
   nachrichtSenden: (gespraechId: string, text: string) => void;
   standort: Standort;
   setStandort: (s: Standort) => void;
@@ -307,9 +313,9 @@ function kategorieWechseln(alt: Filter, neu: Filter): Filter {
 const Kontext = createContext<AppZustand | null>(null);
 
 /** Die wichtigste Regel der App: Was das hier nicht besteht, wird nie angezeigt. */
-/** Läuft für diesen Artikel gerade ein Booster? */
+/** Läuft für diesen Artikel gerade ein Booster? (Nach 7 Tagen endet er von selbst; verkaufte Artikel zählen nicht.) */
 export function istGeboostet(a: Artikel): boolean {
-  return (a.boostBis ?? 0) > Date.now();
+  return (a.boostBis ?? 0) > Date.now() && a.status !== 'verkauft';
 }
 
 /** Ranking: geboostete Artikel zuerst, danach nach Entfernung */
@@ -578,6 +584,26 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
         setTimeout(() => vonAnderenGemerkt(id, a.titel, 'Lena aus Augsburg (Demo)'), 8000);
         return null;
       },
+      artikelAendern: async (id, a) => {
+        const vorher = alleArtikel.find((x) => x.id === id);
+        if (!vorher) return 'Die Anzeige wurde nicht gefunden.';
+        if (vorher.echt && meineId) {
+          const fehler = await anzeigeAktualisieren(id, a, vorher, meineId);
+          if (!fehler) await anzeigenNeuLaden();
+          return fehler;
+        }
+        setAlleArtikel((alt) => alt.map((x) => (x.id === id ? { ...x, ...a, id } : x)));
+        return null;
+      },
+      artikelLoeschen: async (id) => {
+        const vorher = alleArtikel.find((x) => x.id === id);
+        if (vorher?.echt && meineId) {
+          const fehler = await anzeigeLoeschen(id, meineId);
+          if (fehler) return fehler;
+        }
+        setAlleArtikel((alt) => alt.filter((x) => x.id !== id));
+        return null;
+      },
       favoriten,
       favoritUmschalten: (id) => {
         const echt = alleArtikel.find((a) => a.id === id)?.echt;
@@ -674,6 +700,13 @@ export function AppZustandProvider({ children }: { children: ReactNode }) {
       artikelStatusSetzen: (artikelId, status) => {
         setAlleArtikel((alt) => alt.map((a) => (a.id === artikelId ? { ...a, status } : a)));
         if (alleArtikel.find((a) => a.id === artikelId)?.echt) statusSpeichern(artikelId, status);
+      },
+      artikelBoosten: (artikelId) => {
+        const a = alleArtikel.find((x) => x.id === artikelId);
+        if (!a) return;
+        const bis = Math.max(Date.now(), a.boostBis ?? 0) + BOOSTER_TAGE * 24 * 60 * 60 * 1000;
+        setAlleArtikel((alt) => alt.map((x) => (x.id === artikelId ? { ...x, boostBis: bis } : x)));
+        if (a.echt) boostSpeichern(artikelId, bis);
       },
       angebotBeantworten: (gespraechId, nachrichtId, status) => {
         if (gespraeche.find((x) => x.id === gespraechId)?.echt) antwortSpeichern(nachrichtId, status);

@@ -1,5 +1,5 @@
 // Startseite "Entdecken": Suche, Filter, Kategorien und Artikel in der Nähe.
-// Ohne Filter: bunt gemischt aus allen Kategorien (wie bei Vinted). Mit Filter: nach Entfernung sortiert.
+// Ohne Filter: bunt gemischt aus allen Kategorien. Mit Filter: nach Entfernung sortiert. Booster immer oben.
 import { Link } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -34,8 +34,14 @@ export default function Entdecken() {
   };
   const liste = useMemo(
     () => {
-      if (!ohneFilter) return gefilterteArtikel; // schon sortiert: Booster zuerst, dann Entfernung
-      // Bunter Mix, aber geboostete Artikel stehen trotzdem oben
+      // Geboostete Artikel stehen immer oben. Untereinander wechseln sie sich fair ab: bei jedem Laden
+      // (und jedem Herunterziehen) bekommen sie eine neue zufällige Reihenfolge, damit nicht immer dieselbe vorne steht.
+      if (!ohneFilter) {
+        // Mit Filter: Booster zuerst (abwechselnd), der Rest wie gehabt nach Entfernung
+        const boost = gefilterteArtikel.filter(istGeboostet).sort((x, y) => platz(x.id) - platz(y.id));
+        return [...boost, ...gefilterteArtikel.filter((x) => !istGeboostet(x))];
+      }
+      // Ohne Filter: bunter Mix, Booster trotzdem oben
       return [...gefilterteArtikel].sort((x, y) => Number(istGeboostet(y)) - Number(istGeboostet(x)) || platz(x.id) - platz(y.id));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

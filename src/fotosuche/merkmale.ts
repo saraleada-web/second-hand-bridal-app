@@ -2,6 +2,7 @@
 // desto ähnlicher sind ihre Merkmale. Die Wörter in texte.json sind mit demselben Modell berechnet
 // (werkzeuge/fotosuche_modell.py), darum kann man Fotos auch mit Wörtern vergleichen.
 import type { Artikel, Kategorie } from '../daten';
+import { fotoMerkmale } from './auftraege';
 import TEXTE from './texte.json';
 
 /** Bei einem neuen Modell erhöhen, dann werden alle Fotos neu beschrieben */
@@ -9,7 +10,22 @@ export const MODELL_VERSION = 1;
 /** So viele Fotos je Anzeige werden verglichen (die ersten, also Titelbild zuerst) */
 export const FOTOS_JE_ANZEIGE = 3;
 
-export type FotoMerkmale = { v: number; m: string[] };
+/** v = Modell-Version, fotos = Dateinamen der beschriebenen Fotos, m = Merkmale je Foto */
+export type FotoMerkmale = NonNullable<Artikel['fotoMerkmale']>;
+
+/** Die Fotos einer Anzeige, die für die Suche zählen */
+export const suchFotos = (a: Artikel): string[] => (a.fotos ?? []).slice(0, FOTOS_JE_ANZEIGE);
+const dateiname = (url: string) => url.split('/').pop() ?? url;
+
+/** Fotos einer Anzeige auf diesem Handy beschreiben. null, wenn kein Foto lesbar war. */
+export async function anzeigeBeschreiben(a: Artikel): Promise<FotoMerkmale | null> {
+  const m: string[] = [];
+  for (const url of suchFotos(a)) {
+    const eines = await fotoMerkmale(url).catch(() => null);
+    if (eines) m.push(eines);
+  }
+  return m.length ? { v: MODELL_VERSION, fotos: suchFotos(a).map(dateiname), m } : null;
+}
 
 /** Base64 (512 Bytes, um 128 verschoben) → Zahlen, Länge 1 */
 function lesen(text: string): Float32Array {
@@ -31,10 +47,11 @@ function vergleich(a: Float32Array, b: Float32Array): number {
   return s;
 }
 
-/** Hat die Anzeige schon Merkmale vom aktuellen Modell? */
-export function hatMerkmale(a: Artikel): boolean {
-  return a.fotoMerkmale?.v === MODELL_VERSION && a.fotoMerkmale.m.length > 0;
+/** Passen die Merkmale noch? Nein bei einem neuen Modell oder wenn die Fotos inzwischen geändert wurden. */
+export function passtNoch(a: Artikel, f: FotoMerkmale | undefined): f is FotoMerkmale {
+  return f?.v === MODELL_VERSION && f.m.length > 0 && f.fotos.join() === suchFotos(a).map(dateiname).join();
 }
+export const hatMerkmale = (a: Artikel): boolean => passtNoch(a, a.fotoMerkmale);
 
 /** Was ist auf dem Foto zu sehen? Im Zweifel ein Brautkleid, denn auf Kleiderfotos sieht man oft auch Schleier und Schmuck. */
 export function kategorieErkennen(merkmale: string): Kategorie {

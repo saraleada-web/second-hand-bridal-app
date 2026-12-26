@@ -1,11 +1,10 @@
 // Beschreibt im Hintergrund die Fotos meiner eigenen Anzeigen, damit andere sie über die Fotosuche finden.
-// Das passiert einmal je Anzeige: kurz nach dem Einstellen, bei älteren Anzeigen beim nächsten Öffnen der App.
+// Das passiert einmal je Anzeige: kurz nach dem Einstellen (oder nach neuen Fotos), bei älteren Anzeigen beim nächsten Öffnen der App.
 import { useEffect, useRef } from 'react';
 import { useAppZustand } from '../appZustand';
 import { fotoMerkmaleSpeichern } from '../anzeigen';
 import { useKonto } from '../konto';
-import { fotoMerkmale } from './auftraege';
-import { FOTOS_JE_ANZEIGE, hatMerkmale, MODELL_VERSION } from './merkmale';
+import { anzeigeBeschreiben, hatMerkmale, suchFotos } from './merkmale';
 
 export function EigeneFotosBeschreiben() {
   const { alleArtikel } = useAppZustand();
@@ -16,16 +15,11 @@ export function EigeneFotosBeschreiben() {
   useEffect(() => {
     if (!meineId) return;
     for (const a of alleArtikel) {
-      if (!a.echt || a.verkaeuferinId !== meineId || !a.fotos?.length || hatMerkmale(a) || versucht.current.has(a.id)) continue;
-      versucht.current.add(a.id);
-      (async () => {
-        const m: string[] = [];
-        for (const url of a.fotos!.slice(0, FOTOS_JE_ANZEIGE)) {
-          const eines = await fotoMerkmale(url).catch(() => null);
-          if (eines) m.push(eines);
-        }
-        if (m.length) await fotoMerkmaleSpeichern(a.id, { v: MODELL_VERSION, m });
-      })();
+      if (!a.echt || a.verkaeuferinId !== meineId || !a.fotos?.length || hatMerkmale(a)) continue;
+      const schluessel = `${a.id} ${suchFotos(a).join()}`;
+      if (versucht.current.has(schluessel)) continue;
+      versucht.current.add(schluessel);
+      anzeigeBeschreiben(a).then((m) => m && fotoMerkmaleSpeichern(a.id, m));
     }
   }, [alleArtikel, meineId]);
 

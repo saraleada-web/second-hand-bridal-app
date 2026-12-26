@@ -16,7 +16,7 @@ import { LikePille } from '../components/LikePille';
 import { UmkreisBubble } from '../components/UmkreisBubble';
 import { Artikel, Kategorie, KATEGORIEN, preisText } from '../daten';
 import { fotoMerkmale } from '../fotosuche/auftraege';
-import { aehnlichste, FotoMerkmale, FOTOS_JE_ANZEIGE, hatMerkmale, kategorieErkennen, MODELL_VERSION } from '../fotosuche/merkmale';
+import { aehnlichste, anzeigeBeschreiben, FotoMerkmale, hatMerkmale, kategorieErkennen, MODELL_VERSION, passtNoch } from '../fotosuche/merkmale';
 import { farben, schrift } from '../theme';
 
 const SPEICHER = `fotomerkmale-${MODELL_VERSION}`;
@@ -54,20 +54,16 @@ export default function Traumfinder() {
   useEffect(() => {
     if (!merkmale) return;
     const nr = ++suche.current;
-    const fehlend = imUmkreis.filter((a) => a.kategorie === kategorie && !hatMerkmale(a) && !selbst[a.id]).slice(0, NACHHOLEN);
+    const fehlend = imUmkreis.filter((a) => a.kategorie === kategorie && !hatMerkmale(a) && !passtNoch(a, selbst[a.id])).slice(0, NACHHOLEN);
     if (!fehlend.length) return setHoltNach(false);
     setHoltNach(true);
     (async () => {
       for (const a of fehlend) {
-        const m: string[] = [];
-        for (const url of a.fotos!.slice(0, FOTOS_JE_ANZEIGE)) {
-          const eines = await fotoMerkmale(url).catch(() => null);
-          if (suche.current !== nr) return;
-          if (eines) m.push(eines);
-        }
-        if (m.length) {
+        const m = await anzeigeBeschreiben(a);
+        if (suche.current !== nr) return;
+        if (m) {
           setSelbst((alt) => {
-            const neu = { ...alt, [a.id]: { v: MODELL_VERSION, m } };
+            const neu = { ...alt, [a.id]: m };
             AsyncStorage.setItem(SPEICHER, JSON.stringify(neu));
             return neu;
           });
