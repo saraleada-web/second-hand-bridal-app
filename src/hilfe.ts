@@ -20,7 +20,7 @@ export const FAQ: { frage: string; antwort: string }[] = [
   },
   {
     frage: 'Was sind Premium und Gold?',
-    antwort: 'Beides zahlst du nur einmal, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und bekommst Anproben für die virtuelle Anprobe dazu: Du probierst Brautkleider, Schuhe und Schmuck auf einem Foto von dir an. Premium kostet 1,99 € und enthält 10 Anproben, Gold kostet 2,99 € und enthält 20 Anproben. Sind deine Anproben aufgebraucht, holst du dir einfach ein Paket: 10 Anproben für 1,49 €, 20 für 2,49 €, 50 für 5,99 € oder 100 für 10,99 €.',
+    antwort: 'Beides zahlst du nur einmal, ohne Abo. Damit schreibst du so viele Verkäuferinnen an, wie du möchtest, und bekommst Anproben für die virtuelle Anprobe dazu: Du probierst Brautkleider, Schuhe und Schmuck auf einem Foto von dir an. Premium kostet 2,99 € und enthält 10 Anproben, Gold kostet 4,99 € und enthält 20 Anproben. Sind deine Anproben aufgebraucht, holst du dir einfach ein Paket: 10 Anproben für 1,99 €, 20 für 3,49 €, 50 für 7,99 € oder 100 für 14,99 €.',
   },
   {
     frage: 'Wie funktioniert die virtuelle Anprobe?',

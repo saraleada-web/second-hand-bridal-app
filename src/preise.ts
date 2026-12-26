@@ -1,6 +1,6 @@
 // Preise und Freemium-Regeln an EINER Stelle. Hier ändern, dann gilt es überall in der App.
 // Achtung: Boost-Stufen, Anproben je Paket und die Wochenregel stehen auch auf dem Server (supabase/08_absicherung.sql).
-// Stand: Sara, 21.12.2026 (Basis / Premium / Gold + Anprobe-Pakete, Boost nach Artikelpreis gestaffelt)
+// Stand: Sara, 26.12.2026 (neue Preise für Premium, Gold und Anprobe-Pakete; Boost nach Artikelpreis gestaffelt, unverändert)
 
 // ── Verkäuferinnen ──
 // Verkaufen (Einstellen) ist grundsätzlich kostenlos.
@@ -33,15 +33,15 @@ export const GRATIS_VERKAEUFERINNEN_PRO_WOCHE = 2;
 export type Plan = 'basis' | 'premium' | 'gold';
 /** Einmalige Pakete (kein Abo): unbegrenzt Nachrichten + Anproben als Startguthaben */
 export const PAKETE: Record<Exclude<Plan, 'basis'>, { name: string; zeichen: string; euro: number; anproben: number }> = {
-  premium: { name: 'Premium', zeichen: '✨', euro: 1.99, anproben: 10 },
-  gold: { name: 'Gold', zeichen: '👑', euro: 2.99, anproben: 20 },
+  premium: { name: 'Premium', zeichen: '✨', euro: 2.99, anproben: 10 },
+  gold: { name: 'Gold', zeichen: '👑', euro: 4.99, anproben: 20 },
 };
 /** Weitere Anproben, wenn das Guthaben aufgebraucht ist */
 export const ANPROBE_BUNDLES: { anzahl: number; euro: number }[] = [
-  { anzahl: 10, euro: 1.49 },
-  { anzahl: 20, euro: 2.49 },
-  { anzahl: 50, euro: 5.99 },
-  { anzahl: 100, euro: 10.99 },
+  { anzahl: 10, euro: 1.99 },
+  { anzahl: 20, euro: 3.49 },
+  { anzahl: 50, euro: 7.99 },
+  { anzahl: 100, euro: 14.99 },
 ];
 
 /** 2.99 → "2,99 €" */
