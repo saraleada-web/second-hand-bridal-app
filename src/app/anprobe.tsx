@@ -2,6 +2,7 @@
 // Die echte KI-Anprobe läuft über die Server-Funktion "anprobe" (FASHN), siehe src/anprobeDienst.ts.
 // Das Guthaben liegt auf dem Server (Tabelle anprobe_guthaben). Geht nur mit Konto und nur bei echten
 // Anzeigen mit Foto. Brautunterwäsche & Lingerie kann man bewusst NICHT anprobieren.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
@@ -46,6 +47,28 @@ export default function Anprobe() {
     if (session) anprobenGuthabenLaden().then(setGuthaben).catch(() => setGuthaben(0));
     else setGuthaben(0);
   }, [session, gekauft]); // auch neu laden, wenn gerade etwas gekauft wurde
+  // Zustimmung, dass das Foto an FASHN geht (je Konto auf diesem Handy gemerkt, jederzeit widerrufbar).
+  // Apple verlangt das ausdrücklich, bevor persönliche Daten an eine fremde KI gehen (Richtlinie 5.1.2 i).
+  const zustimmungsName = `anprobe-fashn-ok-${session?.user.id ?? ''}`;
+  const [fashnOk, setFashnOk] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(zustimmungsName).then((w) => setFashnOk(w === 'ja')).catch(() => {});
+  }, [zustimmungsName]);
+  const zustimmungFragen = (danach: () => void) =>
+    Alert.alert(
+      'Darf dein Foto an FASHN gehen?',
+      'Für die virtuelle Anprobe schicken wir dein Foto und das Artikelfoto an unseren Dienstleister FASHN (London). Dort erzeugt eine KI das Bild. Dein Foto wird nach der Anfrage gelöscht und nicht zum Trainieren der KI genutzt.',
+      [
+        { text: 'Zustimmen', onPress: () => { setFashnOk(true); AsyncStorage.setItem(zustimmungsName, 'ja').catch(() => {}); danach(); } },
+        { text: 'Datenschutz lesen', onPress: () => router.push('/datenschutz') },
+        { text: 'Nicht zustimmen', style: 'cancel' },
+      ],
+    );
+  const zustimmungWiderrufen = () => {
+    setFashnOk(false);
+    AsyncStorage.removeItem(zustimmungsName).catch(() => {});
+    Alert.alert('Zustimmung widerrufen', 'Vor deiner nächsten Anprobe fragen wir dich wieder.');
+  };
   const [premiumOffen, setPremiumOffen] = useState(false);
   const [paketeOffen, setPaketeOffen] = useState(false);
   const [vorschauOffen, setVorschauOffen] = useState(false);
@@ -149,6 +172,12 @@ export default function Anprobe() {
   async function los() {
     if (!foto || !kannAnprobieren) return;
     if (anprobenGuthaben === 0) { setPaketeOffen(true); return; }
+    if (!fashnOk) { zustimmungFragen(anprobeStarten); return; }
+    await anprobeStarten();
+  }
+
+  async function anprobeStarten() {
+    if (!foto) return;
     setLaeuft(true);
     setMeldung(null);
     setTechnik(null);
@@ -227,6 +256,7 @@ export default function Anprobe() {
       </Pressable>
 
       <Text style={styles.klein}>Dein Foto bleibt privat. Es wird nur für deine Anprobe an unseren Dienstleister FASHN geschickt, nirgends gezeigt und danach gelöscht. Mehr dazu im Datenschutz.</Text>
+      {fashnOk && <Text style={[styles.klein, { color: farben.bordeaux }]} onPress={zustimmungWiderrufen}>Zustimmung für FASHN widerrufen</Text>}
 
       <Text style={styles.schritt}>2. Was möchtest du anprobieren?</Text>
       <View style={styles.modusZeile}>

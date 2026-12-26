@@ -6,7 +6,8 @@ import type { Artikel, ArtikelStatus } from './daten';
 import { entfernungKm } from './orte';
 import { supabase } from './supabase';
 
-/** Beispiel-Artikel aus dem Prototyp zusätzlich zeigen, solange es noch wenige echte gibt. Vor dem Start auf false setzen. */
+/** Beispiel-Artikel aus dem Prototyp zusätzlich zeigen, solange es noch wenige echte gibt. Vor dem Start auf false setzen.
+ *  Damit verschwinden auch die Demo-Stimmen, die Demo-Freundin „Julia“ und das Demo-Herz (siehe appZustand.tsx). */
 export const BEISPIELE_ZEIGEN = true;
 
 const BUCKET = 'artikel-fotos';
